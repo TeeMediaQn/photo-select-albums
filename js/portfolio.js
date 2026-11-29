@@ -31,19 +31,19 @@
             navGallery: 'ẢNH ĐÃ CHỤP',
             navAbout: 'GIỚI THIỆU',
             navContact: 'LIÊN HỆ',
-            heroKicker: 'TEEMEDIA · Nhiếp Ảnh Nghệ Thuật & Kể Chuyện Bằng Hình Ảnh',
+            heroKicker: 'Picflowpro · Nhiếp Ảnh Nghệ Thuật & Kể Chuyện Bằng Hình Ảnh',
             heroDesc: 'Không gian triển lãm nhiếp ảnh tối giản và tinh tế — giúp bạn chọn nhanh bộ ảnh đúng với nhu cầu từ chân dung, phóng sự cưới, kỷ yếu đến sự kiện.',
             heroCta: 'KHÁM PHÁ BỘ SƯU TẬP',
             statCollections: 'Bộ sưu tập',
             statFrames: 'Khung hình',
             collectionsEyebrow: 'Chọn Theo Nhu Cầu',
             collectionsTitle: 'Bộ Sưu Tập Nổi Bật',
-            collectionsLead: 'Khám phá từng chủ đề chụp ảnh tại TEEMEDIA. Chạm vào bộ sưu tập phù hợp với nhu cầu của bạn để xem toàn bộ tác phẩm bên dưới.',
+            collectionsLead: 'Khám phá từng chủ đề chụp ảnh tại Picflowpro. Chạm vào bộ sưu tập phù hợp với nhu cầu của bạn để xem toàn bộ tác phẩm bên dưới.',
             loadingCollections: 'Đang tải các bộ sưu tập...',
             emptyCollections: 'Hiện chưa có bộ sưu tập nào được xuất bản lên Portfolio.',
             galleryEyebrowAll: 'Góc Nhìn Thực Tế',
             galleryTitleAll: 'Một Số Ảnh Theo Thể Loại Đã Chụp',
-            galleryDescAll: 'Xem nhanh một số khung hình thực tế trong các thể loại TEEMEDIA đã chụp, hoặc chọn riêng từng bộ sưu tập bên trên.',
+            galleryDescAll: 'Xem nhanh một số khung hình thực tế trong các thể loại Picflowpro đã chụp, hoặc chọn riêng từng bộ sưu tập bên trên.',
             galleryDescAlbum: 'Chạm vào từng bức ảnh để thưởng thức ở chế độ toàn màn hình.',
             loadingPhotos: 'Đang tải tác phẩm...',
             emptyPhotos: 'Chưa có khung hình nào trong bộ sưu tập này.',
@@ -51,10 +51,10 @@
             viewCollection: 'Xem bộ ảnh →',
             viewingCollection: 'Đang xem bộ ảnh ↓',
             allTab: 'Tất cả',
-            aboutEyebrow: 'Về TEEMEDIA',
+            aboutEyebrow: 'Về Picflowpro',
             aboutTitle: 'Nhiếp Ảnh Nghệ Thuật & Kể Chuyện Bằng Hình Ảnh',
             aboutQuote: '“Mỗi khung hình đều giữ lại một khoảng lặng, một nhịp thở và một câu chuyện sống mãi cùng thời gian.”',
-            aboutCopy1: '<strong>TEEMEDIA</strong> theo đuổi ngôn ngữ nhiếp ảnh tối giản và giàu tính điện ảnh — nơi bố cục tinh gọn, sắc độ trầm ấm và cảm xúc chân thực luôn được đặt lên hàng đầu.',
+            aboutCopy1: '<strong>Picflowpro</strong> theo đuổi ngôn ngữ nhiếp ảnh tối giản và giàu tính điện ảnh — nơi bố cục tinh gọn, sắc độ trầm ấm và cảm xúc chân thực luôn được đặt lên hàng đầu.',
             aboutCopy2: 'Từ chân dung nghệ thuật, phóng sự cưới, lễ tốt nghiệp cho đến sự kiện và hành trình du lịch, mỗi bộ sưu tập được biên tập như một ấn phẩm triển lãm độc bản dành riêng cho bạn.',
             pillar1Label: 'Triết lý',
             pillar1Value: 'Tối Giản Sang Trọng',
@@ -62,15 +62,15 @@
             pillar2Value: 'Kể Chuyện Tinh Tế',
             pillar3Label: 'Cam kết',
             pillar3Value: 'Ánh Sáng Vượt Thời Gian',
-            contactEyebrow: 'Liên Hệ TEEMEDIA',
+            contactEyebrow: 'Liên Hệ Picflowpro Studio',
             contactTitle: 'Bắt Đầu Câu Chuyện Hình Ảnh Của Bạn',
-            contactLead: 'Liên hệ trực tiếp với TEEMEDIA để được tư vấn gói chụp, ý tưởng bộ ảnh hoặc đặt lịch chụp riêng theo nhu cầu.',
+            contactLead: 'Liên hệ trực tiếp với Studio để được tư vấn gói chụp, ý tưởng bộ ảnh hoặc đặt lịch chụp riêng theo nhu cầu.',
             contactCta: 'Gửi Lời Nhắn Nhanh',
             footerTagline: 'Nhiếp Ảnh Nghệ Thuật & Kể Chuyện Bằng Hình Ảnh',
             chatToggle: 'Tư Vấn · Zalo',
-            chatSub: 'Liên hệ Zalo <strong>0386 038 930</strong> hoặc gửi lời nhắn trực tiếp bên dưới.',
-            chatZalo: 'Chat qua Zalo (0386 038 930)',
-            chatEmpty: 'Chia sẻ cùng TEEMEDIA nhu cầu chụp ảnh hoặc lịch dự kiến của bạn.',
+            chatSub: 'Liên hệ hotline hoặc gửi lời nhắn trực tiếp bên dưới.',
+            chatZalo: 'Chat qua Zalo',
+            chatEmpty: 'Chia sẻ cùng Studio nhu cầu chụp ảnh hoặc lịch dự kiến của bạn.',
             chatPlaceholder: 'Nội dung lời nhắn...',
             chatSend: 'Gửi tin nhắn'
         },
@@ -79,7 +79,7 @@
             navGallery: 'GALLERY',
             navAbout: 'ABOUT',
             navContact: 'CONTACT',
-            heroKicker: 'TEEMEDIA · Creative Photography & Visual Storytelling',
+            heroKicker: 'Picflowpro · Creative Photography & Visual Storytelling',
             heroDesc: 'A refined exhibition space crafted to help you browse curated collections first — from portraits, weddings and graduations to editorial events.',
             heroCta: 'EXPLORE COLLECTIONS',
             statCollections: 'Collections',
@@ -91,7 +91,7 @@
             emptyCollections: 'No collections have been published to the portfolio yet.',
             galleryEyebrowAll: 'Selected Moments',
             galleryTitleAll: 'Moments Across Genres',
-            galleryDescAll: 'Browse real photographs captured by TEEMEDIA across our photography genres, or filter by collection.',
+            galleryDescAll: 'Browse real photographs captured by Picflowpro across our photography genres, or filter by collection.',
             galleryDescAlbum: 'Tap any photograph to experience it in full-screen lightbox mode.',
             loadingPhotos: 'Loading photographs...',
             emptyPhotos: 'No frames available in this collection yet.',
@@ -99,10 +99,10 @@
             viewCollection: 'View Collection →',
             viewingCollection: 'Viewing Collection ↓',
             allTab: 'All',
-            aboutEyebrow: 'About TEEMEDIA',
+            aboutEyebrow: 'About Picflowpro',
             aboutTitle: 'Creative Photography & Visual Storytelling',
             aboutQuote: '“Every frame holds a silence, a breath, and a story that outlives the moment.”',
-            aboutCopy1: '<strong>TEEMEDIA</strong> embraces minimal luxury and cinematic visual storytelling — prioritizing clean composition, warm tonal depth, and honest emotion.',
+            aboutCopy1: '<strong>Picflowpro</strong> embraces minimal luxury and cinematic visual storytelling — prioritizing clean composition, warm tonal depth, and honest emotion.',
             aboutCopy2: 'From intimate portraits, weddings, and graduations to events and travel narratives, every album is curated as a timeless visual exhibition.',
             pillar1Label: 'Philosophy',
             pillar1Value: 'Minimal Luxury',
@@ -110,15 +110,15 @@
             pillar2Value: 'Editorial Eye',
             pillar3Label: 'Promise',
             pillar3Value: 'Timeless Light',
-            contactEyebrow: 'Contact TEEMEDIA',
+            contactEyebrow: 'Contact Studio',
             contactTitle: 'Begin Your Visual Story',
-            contactLead: 'Connect directly with TEEMEDIA to discuss creative concepts, packages, or reserve your upcoming session.',
+            contactLead: 'Connect directly with Studio to discuss creative concepts, packages, or reserve your upcoming session.',
             contactCta: 'Send Direct Note',
             footerTagline: 'Creative Photography & Visual Storytelling',
             chatToggle: 'Inquiry · Zalo',
-            chatSub: 'Reach us on Zalo <strong>0386 038 930</strong> or leave a direct message below.',
-            chatZalo: 'Chat via Zalo (0386 038 930)',
-            chatEmpty: 'Share your photography needs or preferred dates with TEEMEDIA.',
+            chatSub: 'Reach us or leave a direct message below.',
+            chatZalo: 'Chat via Zalo',
+            chatEmpty: 'Share your photography needs or preferred dates with Studio.',
             chatPlaceholder: 'Write your message...',
             chatSend: 'Send Message'
         }
@@ -136,10 +136,10 @@
     const state = {
         lang: getSavedLang(),
         studio: {
-            name: 'TEEMEDIA',
-            phone: '0386 038 930',
-            email: 'thongtrong10@gmail.com',
-            zalo: '0386038930',
+            name: 'Picflowpro Studio',
+            phone: '0901 234 567',
+            email: 'contact@picflowpro.com',
+            zalo: '0901234567',
             facebook: 'https://facebook.com',
             instagram: 'https://instagram.com'
         },
@@ -279,9 +279,9 @@
         if (albumStat) albumStat.textContent = String(state.albums.length).padStart(2, '0');
         if (photoStat) photoStat.textContent = String(state.photos.length).padStart(2, '0');
 
-        const cleanPhone = (!state.studio.phone || state.studio.phone === '0901 234 567') ? '0386 038 930' : state.studio.phone;
-        const cleanEmail = (!state.studio.email || state.studio.email === 'studio@gmail.com') ? 'thongtrong10@gmail.com' : state.studio.email;
-        const cleanZalo = String(state.studio.zalo || cleanPhone || '0386038930').replace(/\D+/g, '') || '0386038930';
+        const cleanPhone = state.studio.phone || '0901 234 567';
+        const cleanEmail = state.studio.email || 'contact@picflowpro.com';
+        const cleanZalo = String(state.studio.zalo || cleanPhone || '0901234567').replace(/\D+/g, '') || '0901234567';
 
         if (phoneEl) phoneEl.textContent = cleanPhone;
         if (emailTextEl) emailTextEl.textContent = cleanEmail;

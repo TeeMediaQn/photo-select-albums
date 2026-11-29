@@ -15,7 +15,7 @@
     const MOCK_STORAGE_KEY = 'photoSelectLocalMockState_v2';
     const CLOUD_CONFIG_KEY = 'photoSelectCloudConfig_v1';
     const DEFAULT_CLOUD_CONFIG = {
-        googleApiKey: 'AIzaSyDDu8gjk3fzCMdiDo7TIQ4nLJsNWRaK35Q',
+        googleApiKey: '',
         firebaseDbUrl: 'https://photo-select-albums-default-rtdb.asia-southeast1.firebasedatabase.app'
     };
     const STATIC_SESSION_KEY = 'photoSelectStaticUserId';
@@ -29,8 +29,15 @@
     function getCloudConfig() {
         try {
             const stored = JSON.parse(localStorage.getItem(CLOUD_CONFIG_KEY) || '{}');
+            let apiKey = String(stored.googleApiKey || DEFAULT_CLOUD_CONFIG.googleApiKey || '').trim();
+            // Xóa bỏ key cũ không hợp lệ nếu còn lưu trong trình duyệt của người dùng
+            if (apiKey === 'AIzaSyDDu8gjk3fzCMdiDo7TIQ4nLJsNWRaK35Q') {
+                apiKey = '';
+                stored.googleApiKey = '';
+                try { localStorage.setItem(CLOUD_CONFIG_KEY, JSON.stringify(stored)); } catch {}
+            }
             return {
-                googleApiKey: String(stored.googleApiKey || DEFAULT_CLOUD_CONFIG.googleApiKey || '').trim(),
+                googleApiKey: apiKey,
                 firebaseDbUrl: String(stored.firebaseDbUrl || DEFAULT_CLOUD_CONFIG.firebaseDbUrl || '').trim().replace(/\/+$/, '')
             };
         } catch {
@@ -159,13 +166,13 @@
             users: [
                 {
                     id: 1,
-                    name: 'TEEMEDIA',
-                    slug: 'teemedia',
+                    name: 'Picflowpro',
+                    slug: 'admin',
                     role: 'superadmin',
                     email: 'studio@gmail.com',
-                    phone: '0386 038 930',
-                    contactEmail: 'thongtrong10@gmail.com',
-                    zalo: '0386038930',
+                    phone: '0901 234 567',
+                    contactEmail: 'contact@picflowpro.com',
+                    zalo: '0901234567',
                     password: '123456',
                     status: 'active',
                     planId: 'vip',
@@ -217,17 +224,17 @@
                 { id: 101, user_id: 1, title: 'Khách hàng đã chọn xong ảnh', message: 'Album Pre-Wedding Minh & Lan - Đà Lạt vừa cập nhật 2 ảnh yêu thích và 2 bình luận mới.', created_at: '2026-10-02 09:25:00', is_read: 0 }
             ],
             chatMessages: [
-                { sender_type: 'admin', message: 'Xin chào! Chào mừng bạn đến với TEEMEDIA phiên bản Static / GitHub Pages.' }
+                { sender_type: 'admin', message: 'Xin chào! Chào mừng bạn đến với nền tảng Picflowpro.' }
             ],
             photographers: [
-                { id: 1, user_id: 1, name: 'Nguyễn Minh Anh', role: 'Chụp ảnh cưới chính', phone: '0903 111 222', email: 'minhanh@teemedia.vn', zalo: '0903111222', facebook: 'minhanh.photo', shootLocation: 'Đà Lạt / TP.HCM', shootDates: [soonDate, laterDate], status: 'active' },
-                { id: 2, user_id: 1, name: 'Trần Quốc Thịnh', role: 'Phóng sự cưới', phone: '0908 333 444', email: 'quocthinh@teemedia.vn', zalo: '0908333444', facebook: 'quocthinh.studio', shootLocation: 'Quận 1, TP.HCM', shootDates: [laterDate], status: 'active' },
-                { id: 3, user_id: 1, name: 'Lê Hà Linh', role: 'Chân dung & Studio', phone: '0912 555 666', email: 'halinh@teemedia.vn', zalo: '0912555666', facebook: 'halinh.portrait', shootLocation: 'Studio Quận 3', shootDates: [], status: 'leave' }
+                { id: 1, user_id: 1, name: 'Nguyễn Minh Anh', role: 'Chụp ảnh cưới chính', phone: '0903 111 222', email: 'minhanh@picflowpro.com', zalo: '0903111222', facebook: 'minhanh.photo', shootLocation: 'Đà Lạt / TP.HCM', shootDates: [soonDate, laterDate], status: 'active' },
+                { id: 2, user_id: 1, name: 'Trần Quốc Thịnh', role: 'Phóng sự cưới', phone: '0908 333 444', email: 'quocthinh@picflowpro.com', zalo: '0908333444', facebook: 'quocthinh.studio', shootLocation: 'Quận 1, TP.HCM', shootDates: [laterDate], status: 'active' },
+                { id: 3, user_id: 1, name: 'Lê Hà Linh', role: 'Chân dung & Studio', phone: '0912 555 666', email: 'halinh@picflowpro.com', zalo: '0912555666', facebook: 'halinh.portrait', shootLocation: 'Studio Quận 3', shootDates: [], status: 'leave' }
             ],
             contracts: [
                 {
-                    id: 1, user_id: 1, studioName: 'TEEMEDIA', contractNumber: 'PS-20261002-001',
-                    studioAddress: '12 Nguyễn Huệ, Quận 1, TP.HCM', studioPhone: '0386 038 930', contractDate: '2026-10-02',
+                    id: 1, user_id: 1, studioName: 'Picflowpro Studio', contractNumber: 'PS-20261002-001',
+                    studioAddress: '12 Nguyễn Huệ, Quận 1, TP.HCM', studioPhone: '0901 234 567', contractDate: '2026-10-02',
                     clientName: 'Trần Minh & Ngọc Lan', clientPhone: '0987 654 321', clientEmail: 'minhlan@gmail.com',
                     servicePreset: 'Gói chụp ảnh cưới trọn gói', serviceName: 'Gói chụp ảnh cưới trọn gói', eventType: 'Chụp cưới',
                     shootDate: soonDate, shootDateSecondary: '', shootLocation: 'Đồi thông Đà Lạt & Studio', shootSchedule: 'Chụp ngoại cảnh Đà Lạt',
@@ -248,12 +255,12 @@
                     user_id: 1,
                     invoiceNumber: 'HD-20261128-001',
                     issueDate: '2026-11-28',
-                    studioName: 'TEEMEDIA',
-                    studioAddress: '81/62 Ngô Mây, Quy Nhơn Nam',
-                    studioPhone: '0386038930',
+                    studioName: 'Picflowpro Studio',
+                    studioAddress: '12 Nguyễn Huệ, Quận 1, TP.HCM',
+                    studioPhone: '0901234567',
                     clientName: 'Trần Minh & Ngọc Lan',
                     clientPhone: '0987 654 321',
-                    clientAddress: 'Quy Nhơn, Bình Định',
+                    clientAddress: 'TP.HCM',
                     items: [
                         { name: 'Album Photobook 25×35 cm (20 trang)', qty: 1, price: 1800000, note: 'Bìa da cao cấp' },
                         { name: 'Ảnh cổng Pha lê 60×90 cm', qty: 1, price: 950000, note: 'Kèm khung' },
@@ -437,8 +444,8 @@
             if (!Array.isArray(parsed.users)) parsed.users = seeded.users;
 
             parsed.users.forEach(u => {
-                if (Number(u?.id) === 1 && /(hd[\s-]*design|photo[\s-]*select|luna[\s-]*frame|selectphoto|teemedia)/i.test(String(u?.name || ''))) {
-                    u.name = 'TEEMEDIA';
+                if (Number(u?.id) === 1 && /(hd[\s-]*design|photo[\s-]*select|luna[\s-]*frame|selectphoto|teemedia|picflowpro)/i.test(String(u?.name || ''))) {
+                    u.name = 'Picflowpro';
                 }
                 if (!u.slug) u.slug = toCleanSlug(u.name || `studio-${u.id}`, `studio-${u.id}`);
                 if (!u.planId) u.planId = Number(u.id) === 1 ? 'vip' : 'pro';
@@ -952,10 +959,10 @@
             }
 
             case 'register':
-                return { success: false, message: 'Chức năng tự đăng ký tài khoản hiện đã đóng. Vui lòng liên hệ quản trị viên TEEMEDIA để được cấp tài khoản.' };
+                return { success: false, message: 'Chức năng tự đăng ký tài khoản hiện đã đóng. Vui lòng liên hệ quản trị viên Picflowpro để được cấp tài khoản.' };
 
             case 'forgot':
-                return { success: false, message: 'Vui lòng liên hệ trực tiếp quản trị viên TEEMEDIA để được cấp lại mật khẩu.' };
+                return { success: false, message: 'Vui lòng liên hệ trực tiếp quản trị viên Picflowpro để được cấp lại mật khẩu.' };
 
             case 'logout':
                 sessionStorage.removeItem(IMPERSONATE_STUDIO_KEY);
@@ -1017,14 +1024,13 @@
 
             case 'load_public_portfolio': {
                 const portfolio = normalizePortfolioConfig(state.portfolio);
-                const primaryUser = (state.users || [])[0] || { name: 'TEEMEDIA', phone: '0386 038 930', contactEmail: 'thongtrong10@gmail.com' };
-                const studioName = /(hd[\s-]*design|photo[\s-]*select|luna[\s-]*frame|selectphoto|teemedia)/i.test(String(primaryUser.name || ''))
-                    ? 'TEEMEDIA'
-                    : (primaryUser.name || 'TEEMEDIA');
-                const resolvedPhone = (!primaryUser.phone || primaryUser.phone === '0901 234 567') ? '0386 038 930' : primaryUser.phone;
-                const resolvedEmail = primaryUser.contactEmail
-                    || ((!primaryUser.email || primaryUser.email === 'studio@gmail.com') ? 'thongtrong10@gmail.com' : primaryUser.email);
-                const resolvedZalo = String(primaryUser.zalo || resolvedPhone || '0386038930').replace(/\D+/g, '') || '0386038930';
+                const primaryUser = (state.users || [])[0] || { name: 'Picflowpro', phone: '0901 234 567', contactEmail: 'contact@picflowpro.com' };
+                const studioName = /(hd[\s-]*design|photo[\s-]*select|luna[\s-]*frame|selectphoto|teemedia|picflowpro)/i.test(String(primaryUser.name || ''))
+                    ? 'Picflowpro'
+                    : (primaryUser.name || 'Picflowpro');
+                const resolvedPhone = primaryUser.phone || '0901 234 567';
+                const resolvedEmail = primaryUser.contactEmail || primaryUser.email || 'contact@picflowpro.com';
+                const resolvedZalo = String(primaryUser.zalo || resolvedPhone || '0901234567').replace(/\D+/g, '') || '0901234567';
 
                 const visibleAlbums = portfolio.albums
                     .filter(a => a.visible !== false && Array.isArray(a.photos) && a.photos.length > 0)
@@ -1157,7 +1163,7 @@
                 const code = String(payload.access_code || '').trim();
                 const cloudCfg = getCloudConfig();
                 const albumName = album?.album_name || 'Album ảnh';
-                const ownerName = user?.name || 'TEEMEDIA';
+                const ownerName = user?.name || 'Picflowpro';
                 const allowSave = album ? (Number(album.allow_save) === 1 ? 1 : 0) : 1;
                 const codeHash = code ? await sha256Hex(code) : '';
 
@@ -1227,7 +1233,7 @@
                             folder_id: String(matchedBySlug.folder_id),
                             album_name: matchedBySlug.album_name || 'Album ảnh',
                             allow_save: Number(matchedBySlug.allow_save) === 1 ? 1 : 0,
-                            owner_name: 'TEEMEDIA',
+                            owner_name: 'Picflowpro',
                             access_code_hash: '',
                             requires_code: false
                         };
@@ -2063,9 +2069,17 @@
                         }
                     };
                 }
-                return { ok: false, result: { error: { message: data?.error?.message || `Google Drive API lỗi (${res.status}). Hãy đảm bảo thư mục Drive đã bật quyền "Bất kỳ ai có đường liên kết đều có thể xem".` } } };
+                let errDetail = data?.error?.message || '';
+                if (/permission denied|access denied|forbidden/i.test(errDetail)) {
+                    errDetail = 'Google Drive API Key hiện tại chưa được cấp quyền (hoặc dự án Google Cloud chưa kích hoạt Google Drive API v3). Vui lòng cấu hình API Key hợp lệ trong phần Cài đặt, hoặc sử dụng tính năng Upload ảnh trực tiếp.';
+                } else if (/key not valid|api key/i.test(errDetail)) {
+                    errDetail = 'Google Drive API Key không hợp lệ. Vui lòng kiểm tra lại API Key trong Cài đặt.';
+                } else if (!errDetail) {
+                    errDetail = `Google Drive API lỗi (${res.status}). Hãy đảm bảo thư mục Drive đã bật quyền "Bất kỳ ai có đường liên kết đều có thể xem".`;
+                }
+                return { ok: false, result: { error: { message: errDetail } } };
             }
-            return { ok: false, result: { error: { message: 'Trên GitHub Pages, cần cấu hình Google Drive API Key trong Cài đặt để đọc thư mục Google Drive công khai.' } } };
+            return { ok: false, result: { error: { message: 'Chưa cấu hình Google Drive API Key. Bạn có thể nhập API Key trong phần Cài đặt (⚙️), hoặc nhấn nút "Upload ảnh" để tải trực tiếp ảnh từ máy tính vào Album.' } } };
         }
         const tokenQuery = pageToken ? `&page_token=${encodeURIComponent(pageToken)}` : '';
         const response = await nativeFetch(`${CONFIG.endpoint}?drive_proxy=list&folder_id=${encodeURIComponent(folderId)}${tokenQuery}`);
@@ -2215,11 +2229,11 @@
             const accCopyStrong = document.querySelector('.sidebar-account-copy strong');
             const accCopySmall = document.querySelector('.sidebar-account-copy small');
             const accMark = document.querySelector('.sidebar-account-mark');
-            if (accCopyStrong) accCopyStrong.textContent = user.name || 'TEEMEDIA';
+            if (accCopyStrong) accCopyStrong.textContent = user.name || 'Picflowpro';
             if (accCopySmall) accCopySmall.textContent = `${plan?.name || 'Gói Studio'} · ${usedGb}/${limitGb} GB`;
             if (accMark) {
-                const initials = String(user.name || 'TM').split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
-                accMark.textContent = initials || 'TM';
+                const initials = String(user.name || 'PF').split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+                accMark.textContent = initials || 'PF';
             }
 
             const brandEl = document.querySelector('header .brand, header .header-left');

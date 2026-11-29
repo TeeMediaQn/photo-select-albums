@@ -445,10 +445,10 @@
         const sheet = byId('invoicePreviewSheet');
         if (!sheet) return;
 
-        const studioName = byId('invStudioName').value.trim() || 'TEEMEDIA';
-        const studioAddress = byId('invStudioAddress').value.trim() || '81/62 Ngô Mây, Quy Nhơn Nam';
-        const studioPhone = byId('invStudioPhone').value.trim() || '0386038930';
-        const studioEmail = byId('invStudioEmail')?.value.trim() || 'thongtrong10@gmail.com';
+        const studioName = byId('invStudioName').value.trim() || 'Picflowpro Studio';
+        const studioAddress = byId('invStudioAddress').value.trim() || '12 Nguyễn Huệ, Quận 1, TP.HCM';
+        const studioPhone = byId('invStudioPhone').value.trim() || '0901234567';
+        const studioEmail = byId('invStudioEmail')?.value.trim() || 'contact@picflowpro.com';
         const invNumber = byId('invNumber').value.trim() || computeDefaultInvoiceNumber();
         const issueDate = formatDateVi(byId('invIssueDate').value);
 
@@ -472,7 +472,7 @@
         sheet.innerHTML = `
             <div class="sheet-head">
                 <div class="sheet-brand">
-                    <img src="photowedding/logo/teemedia-monogram.svg" alt="">
+                    <img src="photowedding/logo/picflowpro-monogram.svg" alt="">
                     <div>
                         <h2>${escapeHtml(studioName)}</h2>
                         <div class="sheet-studio-meta">
@@ -524,10 +524,10 @@
             id: pageState.activeId || undefined,
             invoiceNumber: byId('invNumber').value.trim(),
             issueDate: byId('invIssueDate').value,
-            studioName: byId('invStudioName').value.trim() || 'TEEMEDIA',
-            studioAddress: byId('invStudioAddress').value.trim() || '81/62 Ngô Mây, Quy Nhơn Nam',
-            studioPhone: byId('invStudioPhone').value.trim() || '0386038930',
-            studioEmail: byId('invStudioEmail')?.value.trim() || 'thongtrong10@gmail.com',
+            studioName: byId('invStudioName').value.trim() || 'Picflowpro Studio',
+            studioAddress: byId('invStudioAddress').value.trim() || '12 Nguyễn Huệ, Quận 1, TP.HCM',
+            studioPhone: byId('invStudioPhone').value.trim() || '0901234567',
+            studioEmail: byId('invStudioEmail')?.value.trim() || 'contact@picflowpro.com',
             clientName: byId('invClientName').value.trim(),
             clientPhone: byId('invClientPhone').value.trim(),
             clientAddress: byId('invClientAddress').value.trim(),
@@ -546,10 +546,10 @@
         byId('invNumber').value = inv?.invoiceNumber || computeDefaultInvoiceNumber();
         const todayIso = new Date().toISOString().slice(0, 10);
         byId('invIssueDate').value = inv?.issueDate || todayIso;
-        byId('invStudioName').value = inv?.studioName || 'TEEMEDIA';
-        byId('invStudioAddress').value = inv?.studioAddress || '81/62 Ngô Mây, Quy Nhơn Nam';
-        byId('invStudioPhone').value = inv?.studioPhone || '0386038930';
-        if (byId('invStudioEmail')) byId('invStudioEmail').value = inv?.studioEmail || 'thongtrong10@gmail.com';
+        byId('invStudioName').value = inv?.studioName || 'Picflowpro Studio';
+        byId('invStudioAddress').value = inv?.studioAddress || '12 Nguyễn Huệ, Quận 1, TP.HCM';
+        byId('invStudioPhone').value = inv?.studioPhone || '0901234567';
+        if (byId('invStudioEmail')) byId('invStudioEmail').value = inv?.studioEmail || 'contact@picflowpro.com';
         byId('invClientName').value = inv?.clientName || '';
         byId('invClientPhone').value = inv?.clientPhone || '';
         byId('invClientAddress').value = inv?.clientAddress || '';
@@ -570,10 +570,10 @@
             id: null,
             invoiceNumber: computeDefaultInvoiceNumber(),
             issueDate: new Date().toISOString().slice(0, 10),
-            studioName: 'TEEMEDIA',
-            studioAddress: '81/62 Ngô Mây, Quy Nhơn Nam',
-            studioPhone: '0386038930',
-            studioEmail: 'thongtrong10@gmail.com',
+            studioName: 'Picflowpro Studio',
+            studioAddress: '12 Nguyễn Huệ, Quận 1, TP.HCM',
+            studioPhone: '0901234567',
+            studioEmail: 'contact@picflowpro.com',
             items: [{ mode: 'preset', name: firstCat.name, qty: 1, price: firstCat.price, note: firstCat.note || '' }]
         });
         setStatusBanner('Đã tạo mẫu phiếu mới.');

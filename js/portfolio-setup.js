@@ -143,10 +143,10 @@
         return {
             updated_at: full.updated_at,
             studio: {
-                name: global.__APP_USER__?.name || 'TEEMEDIA',
-                phone: (!global.__APP_USER__?.phone || global.__APP_USER__?.phone === '0901 234 567') ? '0386 038 930' : global.__APP_USER__.phone,
-                email: (!global.__APP_USER__?.email || global.__APP_USER__?.email === 'studio@gmail.com') ? 'thongtrong10@gmail.com' : global.__APP_USER__.email,
-                zalo: '0386038930'
+                name: global.__APP_USER__?.name || 'Picflowpro Studio',
+                phone: global.__APP_USER__?.phone || '0901 234 567',
+                email: global.__APP_USER__?.email || 'contact@picflowpro.com',
+                zalo: String(global.__APP_USER__?.zalo || '0901234567').replace(/\D+/g, '') || '0901234567'
             },
             albums: visibleAlbums.map(a => ({
                 ...a,

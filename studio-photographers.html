@@ -3,9 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta name="description" content="Quản lý đội ngũ thợ chụp studio của TEEMEDIA.">
-    <link rel="icon" type="image/svg+xml" href="photowedding/logo/teemedia-monogram.svg">
-    <title>Quản lý thợ studio - TEEMEDIA</title>
+    <meta name="description" content="Quản lý đội ngũ thợ chụp studio trên Picflowpro.">
+    <link rel="icon" type="image/svg+xml" href="photowedding/logo/picflowpro-monogram.svg">
+    <title>Quản lý thợ studio - Picflowpro</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
@@ -628,7 +628,7 @@
 </head>
 <body>
 <header>
-        <a class="brand" href="./" aria-label="Về trang chủ"><img class="brand-logo" src="photowedding/logo/teemedia-monogram.svg" alt="">TEEMEDIA</a>
+        <a class="brand" href="./" aria-label="Về trang chủ"><img class="brand-logo" src="photowedding/logo/picflowpro-monogram.svg" alt="">Picflowpro</a>
         <nav class="header-actions" aria-label="Điều hướng">
             <a class="button" href="./">Trang chủ</a>
             
@@ -708,8 +708,8 @@
             </button>
         </nav>
         <div class="sidebar-account">
-            <span class="sidebar-account-mark" aria-hidden="true">TM</span>
-            <span class="sidebar-account-copy"><strong>TEEMEDIA</strong><small>Không gian làm việc</small></span>
+            <span class="sidebar-account-mark" aria-hidden="true">PF</span>
+            <span class="sidebar-account-copy"><strong>Picflowpro</strong><small>Không gian làm việc</small></span>
         </div>
     </aside>
 <main>
@@ -807,9 +807,9 @@
                 const name = String(user.name || 'Người dùng').trim();
                 const email = String(user.email || '').trim();
                 document.getElementById('userNameText').textContent = name;
-                document.getElementById('userEmailText').textContent = email || 'Tài khoản TEEMEDIA';
+                document.getElementById('userEmailText').textContent = email || 'Tài khoản Picflowpro';
                 document.getElementById('greetingName').textContent = name;
-                document.getElementById('greetingEmail').textContent = email || 'Tài khoản TEEMEDIA';
+                document.getElementById('greetingEmail').textContent = email || 'Tài khoản Picflowpro';
                 const initials = name.charAt(0).toUpperCase() || 'U';
                 ['userAvatar', 'accountAvatar'].forEach(id => {
                     const avatar = document.getElementById(id);
@@ -820,7 +820,7 @@
 
             async function loadDashboardUser() {
                 if (window.location.protocol === 'file:') {
-                    dashboardUserLoadError = 'Thông tin tài khoản sẽ tải khi trang được mở từ máy chủ TEEMEDIA.';
+                    dashboardUserLoadError = 'Thông tin tài khoản sẽ tải khi trang được mở từ máy chủ Picflowpro.';
                     return;
                 }
                 try {
@@ -1057,7 +1057,7 @@
 
             async function requestPhotographerApi(action, data = {}) {
                 if (window.location.protocol === 'file:') {
-                    throw new Error('Mở trang qua website TEEMEDIA để kết nối và lưu dữ liệu vào database.');
+                    throw new Error('Mở trang qua website Picflowpro để kết nối và lưu dữ liệu vào database.');
                 }
                 const response = await fetch('photowedding/app.php', {
                     method: 'POST',

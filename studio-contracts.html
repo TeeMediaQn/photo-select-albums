@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Soạn hợp đồng dịch vụ studio và in hoặc lưu thành PDF.">
-    <link rel="icon" type="image/svg+xml" href="photowedding/logo/teemedia-monogram.svg">
-    <title>Hợp đồng studio - TEEMEDIA</title>
+    <link rel="icon" type="image/svg+xml" href="photowedding/logo/picflowpro-monogram.svg">
+    <title>Hợp đồng studio - Picflowpro</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
@@ -376,8 +376,8 @@
 <body>
     <header class="topbar">
         <a class="brand" href="./">
-            <img src="photowedding/logo/teemedia-monogram.svg" alt="">
-            <span>TEEMEDIA</span>
+            <img src="photowedding/logo/picflowpro-monogram.svg" alt="">
+            <span>Picflowpro</span>
         </a>
         <a href="studio-photographers">← Quản lý thợ studio</a>
     </header>
@@ -424,8 +424,8 @@
                 </button>
             </nav>
             <div class="sidebar-account">
-                <span class="sidebar-account-mark" aria-hidden="true">TM</span>
-                <span class="sidebar-account-copy"><strong>TEEMEDIA</strong><small>Không gian làm việc</small></span>
+                <span class="sidebar-account-mark" aria-hidden="true">PF</span>
+                <span class="sidebar-account-copy"><strong>Picflowpro</strong><small>Không gian làm việc</small></span>
             </div>
         </aside>
     <main>
@@ -449,7 +449,7 @@
                     <div class="form-grid">
                         <div class="form-section-label">Thông tin các bên</div>
                         <label>Tên studio *
-                            <input id="studioName" value="TEEMEDIA" required maxlength="120">
+                            <input id="studioName" value="Picflowpro Studio" required maxlength="120">
                         </label>
                         <label>Mã hợp đồng
                             <input id="contractNumber" maxlength="40">
@@ -458,7 +458,7 @@
                             <input id="studioAddress" value="12 Nguyễn Huệ, Quận 1, TP.HCM" placeholder="Địa chỉ liên hệ">
                         </label>
                         <label>Điện thoại studio
-                            <input id="studioPhone" type="tel" value="0386 038 930" placeholder="Số điện thoại">
+                            <input id="studioPhone" type="tel" value="0901 234 567" placeholder="Số điện thoại">
                         </label>
                         <label>Ngày ký
                             <input id="contractDate" type="date" required>
@@ -508,7 +508,7 @@
                             <input id="shootDateSecondary" type="date">
                         </label>
                         <label class="wide">Địa điểm chụp *
-                            <input id="shootLocation" required maxlength="255" value="TEEMEDIA, TP.HCM" placeholder="Địa chỉ hoặc địa điểm chụp">
+                            <input id="shootLocation" required maxlength="255" value="Studio, TP.HCM" placeholder="Địa chỉ hoặc địa điểm chụp">
                         </label>
                         <label class="wide">Lịch chụp chi tiết
                             <textarea id="shootSchedule" placeholder="Ví dụ: Ngày cưới: 20/12/2026; Đám hỏi: 15/12/2026; Chụp ngoại cảnh: 18/12/2026">Ngày cưới: 20/12/2026; Chụp studio: 17/12/2026</textarea>
@@ -610,7 +610,7 @@
 
                     <div class="contract-meta-row">
                         <div><span class="contract-meta-label">Mã HĐ:</span><strong id="previewNumber">Chưa cấp</strong></div>
-                        <div><span class="contract-meta-label">Đơn vị:</span><strong id="previewStudioName">TEEMEDIA</strong></div>
+                        <div><span class="contract-meta-label">Đơn vị:</span><strong id="previewStudioName">Picflowpro Studio</strong></div>
                         <div><span class="contract-meta-label">Ngày ký:</span><span id="previewContractDate">Chưa xác định</span></div>
                     </div>
 
@@ -618,7 +618,7 @@
                         <div class="contract-party-block">
                             <div>
                                 <p class="party-title">BÊN A - BÊN CUNG CẤP DỊCH VỤ</p>
-                                <p>Đơn vị: <strong id="previewStudioNameParty">TEEMEDIA</strong></p>
+                                <p>Đơn vị: <strong id="previewStudioNameParty">Picflowpro Studio</strong></p>
                                 <p>SĐT: <span id="previewStudioPhoneParty">Chưa cập nhật</span></p>
                                 <p>Địa chỉ: <span id="previewStudioAddressParty">Chưa cập nhật</span></p>
                             </div>
@@ -688,7 +688,7 @@
                                 <strong>ĐẠI DIỆN BÊN A</strong>
                                 <p>(Ký, ghi rõ họ tên)</p>
                                 <div class="signature-space"></div>
-                                <span id="previewSignStudio">TEEMEDIA</span>
+                                <span id="previewSignStudio">Picflowpro Studio</span>
                             </div>
                             <div>
                                 <strong>ĐẠI DIỆN BÊN B</strong>
@@ -737,7 +737,7 @@
         (() => {
             const form = document.getElementById('contractForm');
             const fields = {
-                studioName: 'TEEMEDIA',
+                studioName: 'Picflowpro Studio',
                 contractNumber: '',
                 studioAddress: 'Chưa cập nhật',
                 studioPhone: 'Chưa cập nhật',
@@ -855,7 +855,7 @@
             }
             async function loadDashboardUser() {
                 if (window.location.protocol === 'file:') {
-                    dashboardUserLoadError = 'Thông tin tài khoản sẽ tải khi trang được mở từ máy chủ TEEMEDIA.';
+                    dashboardUserLoadError = 'Thông tin tài khoản sẽ tải khi trang được mở từ máy chủ Picflowpro.';
                     return;
                 }
                 try {
@@ -988,13 +988,13 @@
                 const scheduleText = (values.shootSchedule || '').trim();
                 const shootDateDisplay = scheduleText ? scheduleText : `${eventLabel}: ${primaryShootDate}${secondaryShootDate}`;
                 byId('deposit').setCustomValidity(deposit > total ? 'Tiền đặt cọc không thể lớn hơn tổng giá trị hợp đồng.' : '');
-                setText('previewStudioName', values.studioName, 'TEEMEDIA');
+                setText('previewStudioName', values.studioName, 'Picflowpro Studio');
                 setText('previewStudioAddress', values.studioAddress, '');
                 setText('previewStudioPhone', values.studioPhone, '');
                 setText('previewNumber', values.contractNumber, 'Chưa cấp');
                 setText('previewContractDate', formatDate(values.contractDate), 'Chưa xác định');
                 setText('previewDateText', formatDate(values.contractDate), 'Chưa xác định');
-                setText('previewStudioNameParty', values.studioName, 'TEEMEDIA');
+                setText('previewStudioNameParty', values.studioName, 'Picflowpro Studio');
                 setText('previewStudioAddressParty', values.studioAddress, 'Chưa cập nhật');
                 setText('previewStudioPhoneParty', values.studioPhone, 'Chưa cập nhật');
                 setText('previewClientName', values.clientName, 'Chưa nhập');
@@ -1132,9 +1132,9 @@
             form.addEventListener('input', updatePreview);
             form.addEventListener('change', updatePreview);
             form.addEventListener('reset', () => setTimeout(() => {
-                byId('studioName').value = 'TEEMEDIA';
+                byId('studioName').value = 'Picflowpro Studio';
                 byId('studioAddress').value = '12 Nguyễn Huệ, Quận 1, TP.HCM';
-                byId('studioPhone').value = '0386 038 930';
+                byId('studioPhone').value = '0901 234 567';
                 byId('clientName').value = 'Nguyễn Văn A';
                 byId('clientPhone').value = '0987 654 321';
                 byId('clientEmail').value = 'khachhang@gmail.com';
@@ -1143,7 +1143,7 @@
                 byId('eventType').value = 'Chụp cưới';
                 byId('shootDate').value = '';
                 byId('shootDateSecondary').value = '';
-                byId('shootLocation').value = 'TEEMEDIA, TP.HCM';
+                byId('shootLocation').value = 'Studio, TP.HCM';
                 byId('shootSchedule').value = 'Ngày cưới: 20/12/2026; Chụp studio: 17/12/2026';
                 byId('deliverables').value = '01 buổi chụp trong studio; 02 concept / 02 trang phục; 30 ảnh lớn 30x45; 80 ảnh nhỏ 10x15; 200 ảnh đã chỉnh sửa; 01 bộ hình nền / 01 album online; 01 video teaser 15-30 giây.';
                 byId('weddingAddon').value = 'Nếu khách hàng đồng ý bổ sung chụp ngày cưới, gói sẽ tăng thêm 01 buổi chụp cưới, 100 ảnh đã chỉnh sửa, 20 ảnh lớn 30x45, 40 ảnh nhỏ 10x15, 01 video highlight ngắn và 01 album online riêng theo phong cách studio.';

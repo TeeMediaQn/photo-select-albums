@@ -131,5 +131,5 @@ INSERT OR IGNORE INTO admin_users (id, email, password_hash, name, role) VALUES
 
 INSERT OR IGNORE INTO studios (id, slug, name, email, password_hash, phone, plan_id, status, storage_used_bytes, storage_limit_mb) VALUES
 (1, 'studio-a', 'Studio A - Áo Cưới Paris', 'admin@studio-a.vn', '123456', '0901234567', 'pro', 'active', 1258291200, 51200),
-(2, 'teemedia', 'TeeMedia Wedding Film', 'studio@teemedia.vn', '123456', '0386038930', 'business', 'active', 4718592000, 512000),
+(2, 'studio-b', 'Studio B - Wedding Film', 'studio-b@gmail.com', '123456', '0908123456', 'business', 'active', 4718592000, 512000),
 (3, 'lumina-photo', 'Lumina Bridal Concept', 'contact@lumina.vn', '123456', '0912345678', 'free', 'suspended', 1887436800, 2048);
