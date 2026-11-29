@@ -302,29 +302,42 @@
             }
             albumViewerStatus.textContent = `${files.length} ảnh · ❤️ ${state.selectedViewerFiles.size} ảnh khách đã chọn`;
             renderGuestSelectionsPanel(state.viewerSelectionRecords || [], state.viewerSelectionSummary || {});
+
+            // Thông báo thân thiện khi album đang hiển thị ảnh mẫu
+            const isDemo = files.some(f => String(f.id || '').startsWith('demo-') || String(f.id || '').startsWith('img-dl-') || String(f.id || '').startsWith('img-tc-') || String(f.id || '').startsWith('img-st-'));
+            let demoNoticeEl = document.getElementById('viewerDemoNotice');
+            if (isDemo) {
+                if (!demoNoticeEl) {
+                    demoNoticeEl = document.createElement('div');
+                    demoNoticeEl.id = 'viewerDemoNotice';
+                    demoNoticeEl.style.cssText = 'margin: .75rem 0 1rem; padding: .75rem 1.15rem; background: var(--surface-soft, rgba(0,0,0,0.03)); border: 1.5px dashed var(--border, #ccc); border-radius: 14px; display: flex; align-items: center; justify-content: space-between; font-size: .88rem; gap: .75rem; flex-wrap: wrap;';
+                    albumViewerGrid.parentElement.insertBefore(demoNoticeEl, albumViewerGrid);
+                }
+                demoNoticeEl.innerHTML = `
+                    <span>💡 <strong>Album đang dùng bộ ảnh mẫu</strong> để bạn trải nghiệm chọn ảnh, lọc ảnh và xuất file .txt. Bạn có thể tải ảnh thật từ máy tính bất kỳ lúc nào!</span>
+                    <button type="button" class="button button-primary" id="viewerNoticeUploadBtn" style="padding: .45rem .95rem; font-size: .82rem; font-weight: 700;">📤 Tải ảnh thật từ máy tính</button>
+                `;
+                document.getElementById('viewerNoticeUploadBtn')?.addEventListener('click', () => {
+                    document.getElementById('viewerInlineFileInput')?.click();
+                });
+            } else if (demoNoticeEl) {
+                demoNoticeEl.remove();
+            }
+
             renderViewerPhotos();
-        } catch (error) {
-            albumViewerStatus.textContent = 'Không thể tải ảnh';
-            albumViewerGrid.innerHTML = `
-                <div class="viewer-empty" style="max-width: 640px; margin: 2rem auto; text-align: center; padding: 2.2rem 1.8rem; background: var(--surface-soft, rgba(0,0,0,0.03)); border: 1.5px dashed var(--border, #ccc); border-radius: 18px;">
-                    <div style="font-size: 2.4rem; margin-bottom: .75rem;">📁⚠️</div>
-                    <h3 style="margin: 0 0 .6rem; font-size: 1.18rem; font-weight: 700; color: var(--text);">Không thể tải ảnh từ Google Drive</h3>
-                    <p style="margin: 0 0 1.35rem; font-size: .88rem; line-height: 1.6; color: var(--muted);">${error.message || 'Lỗi kết nối tới thư mục Google Drive.'}</p>
-                    <div style="display: flex; gap: .75rem; justify-content: center; flex-wrap: wrap;">
-                        <button type="button" class="button button-primary" id="viewerUploadPhotosInlineBtn" style="padding: .65rem 1.25rem; font-weight: 700;">
-                            📤 Upload ảnh trực tiếp vào Album này
-                        </button>
-                        <button type="button" class="button" id="viewerOpenSettingsBtn" style="padding: .65rem 1.25rem;">
-                            ⚙️ Cài đặt Google Drive API Key
-                        </button>
-                    </div>
-                    <input type="file" id="viewerInlineFileInput" accept="image/*" multiple hidden>
-                </div>
-            `;
-            document.getElementById('viewerUploadPhotosInlineBtn')?.addEventListener('click', () => {
-                document.getElementById('viewerInlineFileInput')?.click();
-            });
-            document.getElementById('viewerInlineFileInput')?.addEventListener('change', async (e) => {
+
+            // Khởi tạo input upload ảnh ẩn sẵn sàng cho mọi thao tác tải ảnh vào album này
+            let fileInput = document.getElementById('viewerInlineFileInput');
+            if (!fileInput) {
+                fileInput = document.createElement('input');
+                fileInput.type = 'file';
+                fileInput.id = 'viewerInlineFileInput';
+                fileInput.accept = 'image/*';
+                fileInput.multiple = true;
+                fileInput.hidden = true;
+                document.body.appendChild(fileInput);
+            }
+            fileInput.onchange = async (e) => {
                 const selectedFiles = Array.from(e.target.files || []);
                 if (!selectedFiles.length) return;
                 albumViewerStatus.textContent = `Đang tải lên ${selectedFiles.length} ảnh...`;
@@ -353,6 +366,67 @@
                 } catch (err) {
                     alert('Lỗi tải ảnh: ' + (err.message || err));
                 }
+            };
+
+            // Hỗ trợ Kéo & Thả ảnh trực tiếp vào khu vực hiển thị ảnh
+            albumViewerGrid.ondragover = (e) => {
+                e.preventDefault();
+                albumViewerGrid.style.outline = '2px dashed var(--primary, #3b82f6)';
+            };
+            albumViewerGrid.ondragleave = () => {
+                albumViewerGrid.style.outline = '';
+            };
+            albumViewerGrid.ondrop = async (e) => {
+                e.preventDefault();
+                albumViewerGrid.style.outline = '';
+                const files = Array.from(e.dataTransfer?.files || []).filter(f => f.type.startsWith('image/'));
+                if (!files.length) return;
+                albumViewerStatus.textContent = `Đang tải lên ${files.length} ảnh thả vào album...`;
+                try {
+                    const uploaded = await Promise.all(files.map((file, idx) => new Promise(res => {
+                        const r = new FileReader();
+                        r.onload = () => res({
+                            id: `up-${Date.now()}-${idx}`,
+                            name: file.name,
+                            size: file.size,
+                            mimeType: file.type || 'image/jpeg',
+                            dataUrl: String(r.result || '')
+                        });
+                        r.onerror = () => res(null);
+                        r.readAsDataURL(file);
+                    })));
+                    const valid = uploaded.filter(Boolean);
+                    await API.callJson({
+                        action: 'save_album',
+                        folder_id: album.folder_id,
+                        album_name: album.album_name,
+                        allow_save: true,
+                        uploaded_files: valid
+                    });
+                    global.PhotoSelectViewer.openAlbumInline(album);
+                } catch (err) {
+                    alert('Lỗi tải ảnh: ' + (err.message || err));
+                }
+            };
+        } catch (error) {
+            albumViewerStatus.textContent = 'Không thể tải ảnh';
+            albumViewerGrid.innerHTML = `
+                <div class="viewer-empty" style="max-width: 640px; margin: 2rem auto; text-align: center; padding: 2.2rem 1.8rem; background: var(--surface-soft, rgba(0,0,0,0.03)); border: 1.5px dashed var(--border, #ccc); border-radius: 18px;">
+                    <div style="font-size: 2.4rem; margin-bottom: .75rem;">📁⚠️</div>
+                    <h3 style="margin: 0 0 .6rem; font-size: 1.18rem; font-weight: 700; color: var(--text);">Không thể tải ảnh từ Google Drive</h3>
+                    <p style="margin: 0 0 1.35rem; font-size: .88rem; line-height: 1.6; color: var(--muted);">${error.message || 'Lỗi kết nối tới thư mục Google Drive.'}</p>
+                    <div style="display: flex; gap: .75rem; justify-content: center; flex-wrap: wrap;">
+                        <button type="button" class="button button-primary" id="viewerUploadPhotosInlineBtn" style="padding: .65rem 1.25rem; font-weight: 700;">
+                            📤 Upload ảnh trực tiếp vào Album này
+                        </button>
+                        <button type="button" class="button" id="viewerOpenSettingsBtn" style="padding: .65rem 1.25rem;">
+                            ⚙️ Cài đặt Google Drive API Key
+                        </button>
+                    </div>
+                </div>
+            `;
+            document.getElementById('viewerUploadPhotosInlineBtn')?.addEventListener('click', () => {
+                document.getElementById('viewerInlineFileInput')?.click();
             });
             document.getElementById('viewerOpenSettingsBtn')?.addEventListener('click', () => {
                 document.getElementById('settingsBtn')?.click() || document.querySelector('.header-btn[title="Cài đặt"]')?.click();

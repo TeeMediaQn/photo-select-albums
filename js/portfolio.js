@@ -259,11 +259,11 @@
         if (heroImg && primaryCover) {
             heroImg.onload = () => heroImg.classList.add('is-loaded');
             API.bindDriveImage(heroImg, primaryCover, 'full', () => heroImg.classList.add('is-loaded'));
-            heroImg.alt = `${primaryCover.albumName || 'TEEMEDIA'} — Every Frame. A Story.`;
+            heroImg.alt = `${primaryCover.albumName || 'Picflowpro'} — Every Frame. A Story.`;
         }
         if (aboutImg && secondaryPhoto) {
             API.bindDriveImage(aboutImg, secondaryPhoto, 'full');
-            aboutImg.alt = `${secondaryPhoto.albumName || 'TEEMEDIA'} Editorial`;
+            aboutImg.alt = `${secondaryPhoto.albumName || 'Picflowpro'} Editorial`;
         }
     }
 
@@ -410,7 +410,7 @@
             if (coverPhoto) {
                 const img = document.createElement('img');
                 img.className = 'tm-collection-cover';
-                img.alt = album.album_name || 'TEEMEDIA Collection Cover';
+                img.alt = album.album_name || 'Picflowpro Collection Cover';
                 img.loading = idx < 2 ? 'eager' : 'lazy';
                 img.decoding = 'async';
                 API.bindDriveImage(img, coverPhoto, 'full');
@@ -533,7 +533,7 @@
             tile.className = 'tm-photo-tile';
 
             const img = document.createElement('img');
-            img.alt = photo.albumName || 'TEEMEDIA Photograph';
+            img.alt = photo.albumName || 'Picflowpro Photograph';
             img.loading = idx < 6 ? 'eager' : 'lazy';
             img.decoding = 'async';
             API.bindDriveImage(img, photo, 'thumb');
@@ -561,10 +561,10 @@
         const counter = document.getElementById('portfolioLightboxCounter');
         if (!modal || !img) return;
         API.bindDriveImage(img, photo, 'full');
-        img.alt = photo.albumName || 'TEEMEDIA Photograph';
+        img.alt = photo.albumName || 'Picflowpro Photograph';
         if (title) {
             const cat = photo.categoryCode ? getCategoryLabel(photo.categoryCode) : '';
-            title.textContent = `${photo.albumName || 'TEEMEDIA'}${cat ? ` · ${cat}` : ''}`;
+            title.textContent = `${photo.albumName || 'Picflowpro'}${cat ? ` · ${cat}` : ''}`;
         }
         if (counter) {
             counter.textContent = `${String(index + 1).padStart(2, '0')} / ${String(photos.length).padStart(2, '0')}`;
@@ -614,7 +614,7 @@
                 if (statusEl) statusEl.textContent = state.lang === 'en' ? 'Please enter your message.' : 'Vui lòng nhập nội dung tin nhắn.';
                 return;
             }
-            if (statusEl) statusEl.textContent = state.lang === 'en' ? 'Sending to TEEMEDIA...' : 'Đang gửi cho TEEMEDIA...';
+            if (statusEl) statusEl.textContent = state.lang === 'en' ? 'Sending to Picflowpro...' : 'Đang gửi cho Picflowpro...';
             try {
                 const { ok, result } = await API.callJson({
                     action: 'send_chat_message',
@@ -632,7 +632,7 @@
                     messagesEl.scrollTop = messagesEl.scrollHeight;
                 }
                 if (input) input.value = '';
-                if (statusEl) statusEl.textContent = state.lang === 'en' ? 'Sent to TEEMEDIA.' : 'Đã gửi lời nhắn tới TEEMEDIA.';
+                if (statusEl) statusEl.textContent = state.lang === 'en' ? 'Sent to Picflowpro.' : 'Đã gửi lời nhắn tới Picflowpro.';
             } catch (err) {
                 if (statusEl) statusEl.textContent = err.message || 'Không thể gửi tin nhắn.';
             }

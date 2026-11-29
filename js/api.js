@@ -1,12 +1,26 @@
 /**
- * TEEMEDIA API Layer
- * - Tự động nhận diện Backend thật (`photowedding/app.php` trả JSON) hoặc Static Mode (GitHub Pages / file://).
- * - Trên GitHub Pages (Static Mode):
+ * Picflowpro API Layer
+ * - Tự động nhận diện Backend thật (`photowedding/app.php` trả JSON) hoặc Static Mode (Cloudflare Pages / GitHub Pages / file://).
+ * - Trên Static Mode:
  *   + Link chia sẻ tự mang dữ liệu (`?share=v1.<base64url>`) để khách mở xem được ngay trên mọi thiết bị.
- *   + Hỗ trợ cấu hình Google Drive API Key (đọc thư mục Drive công khai trực tiếp từ trình duyệt)
- *     và Firebase Realtime Database URL (đồng bộ ảnh khách chọn xuyên thiết bị miễn phí).
+ *   + Hỗ trợ cấu hình Google Drive API Key và tự động fallback sang ảnh mẫu hoặc tải ảnh trực tiếp từ máy tính.
  */
 (function initApiModule(global) {
+    // Tự động làm sạch thương hiệu cũ TEEMEDIA trong localStorage/sessionStorage của trình duyệt
+    try {
+        ['localStorage', 'sessionStorage'].forEach(storageType => {
+            const store = global[storageType];
+            if (!store) return;
+            for (let i = 0; i < store.length; i++) {
+                const k = store.key(i);
+                const val = store.getItem(k);
+                if (val && /teemedia/i.test(val)) {
+                    store.setItem(k, val.replace(/teemedia/gi, 'Picflowpro'));
+                }
+            }
+        });
+    } catch {}
+
     const CONFIG = {
         mode: 'auto', // 'auto' | 'remote' | 'mock'
         endpoint: 'photowedding/app.php'
@@ -443,9 +457,15 @@
             if (!Array.isArray(parsed.plans) || !parsed.plans.length) parsed.plans = seeded.plans;
             if (!Array.isArray(parsed.users)) parsed.users = seeded.users;
 
+            let stateModified = false;
             parsed.users.forEach(u => {
-                if (Number(u?.id) === 1 && /(hd[\s-]*design|photo[\s-]*select|luna[\s-]*frame|selectphoto|teemedia|picflowpro)/i.test(String(u?.name || ''))) {
+                if (/teemedia/i.test(String(u?.name || '')) || (Number(u?.id) === 1 && /(hd[\s-]*design|photo[\s-]*select|luna[\s-]*frame|selectphoto|teemedia|picflowpro)/i.test(String(u?.name || '')))) {
                     u.name = 'Picflowpro';
+                    stateModified = true;
+                }
+                if (/teemedia/i.test(String(u?.slug || ''))) {
+                    u.slug = 'picflowpro';
+                    stateModified = true;
                 }
                 if (!u.slug) u.slug = toCleanSlug(u.name || `studio-${u.id}`, `studio-${u.id}`);
                 if (!u.planId) u.planId = Number(u.id) === 1 ? 'vip' : 'pro';
@@ -456,11 +476,26 @@
             // Ensure Studio A exists in users list
             if (!parsed.users.some(u => String(u.slug || '').toLowerCase() === 'studio-a')) {
                 const seedStudioA = seeded.users.find(u => u.slug === 'studio-a');
-                if (seedStudioA) parsed.users.push(seedStudioA);
+                if (seedStudioA) {
+                    parsed.users.push(seedStudioA);
+                    stateModified = true;
+                }
             }
             // Ensure Studio A seed albums exist
-            if (Array.isArray(parsed.albums) && !parsed.albums.some(a => Number(a.user_id) === 2)) {
-                seeded.albums.filter(a => Number(a.user_id) === 2).forEach(a => parsed.albums.push(a));
+            if (Array.isArray(parsed.albums)) {
+                parsed.albums.forEach(a => {
+                    if (/teemedia/i.test(String(a.album_name || ''))) {
+                        a.album_name = a.album_name.replace(/teemedia/gi, 'Picflowpro');
+                        stateModified = true;
+                    }
+                });
+                if (!parsed.albums.some(a => Number(a.user_id) === 2)) {
+                    seeded.albums.filter(a => Number(a.user_id) === 2).forEach(a => parsed.albums.push(a));
+                    stateModified = true;
+                }
+            }
+            if (stateModified) {
+                try { localStorage.setItem(MOCK_STORAGE_KEY, JSON.stringify(parsed)); } catch {}
             }
             return parsed;
         } catch {
@@ -483,9 +518,11 @@
     }
 
     function formatUserSessionObj(user, extra = {}) {
+        let name = String(user?.name || 'Picflowpro').trim();
+        if (/teemedia/i.test(name)) name = 'Picflowpro';
         return {
             id: user.id,
-            name: user.name,
+            name: name,
             slug: user.slug || toCleanSlug(user.name, `studio-${user.id}`),
             role: user.role || (Number(user.id) === 1 ? 'superadmin' : 'studio'),
             email: user.email,
@@ -1089,7 +1126,36 @@
                 if (!user) return { success: false, message: 'Chưa đăng nhập.' };
                 const uid = Number(user.id || 1);
                 const folderId = String(payload.folder_id || '').trim() || `upload-${Date.now().toString(36)}`;
-                if (state.albums.some(item => String(item.folder_id) === folderId && Number(item.user_id || 1) === uid && !item.deleted_at)) {
+                const existingAlbum = state.albums.find(item => String(item.folder_id) === folderId && Number(item.user_id || 1) === uid && !item.deleted_at);
+                if (existingAlbum) {
+                    if (Array.isArray(payload.uploaded_files) && payload.uploaded_files.length > 0) {
+                        state.driveFolders = state.driveFolders || {};
+                        const current = state.driveFolders[folderId] || { name: existingAlbum.album_name, files: [] };
+                        const newFiles = payload.uploaded_files.map((f, idx) => ({
+                            id: f.id || `up-${Date.now()}-${idx}`,
+                            name: f.name || `IMG_${1001 + idx}.JPG`,
+                            mimeType: f.mimeType || 'image/jpeg',
+                            size: Number(f.size || 0),
+                            category: f.category || 'Ảnh tải lên',
+                            createdTime: new Date().toISOString(),
+                            thumbnailUrl: f.dataUrl || '',
+                            fullUrl: f.dataUrl || ''
+                        }));
+                        // Tránh trùng ID ảnh tải lên
+                        const existingIds = new Set((current.files || []).map(f => String(f.id)));
+                        const filtered = newFiles.filter(f => !existingIds.has(String(f.id)));
+                        current.files = (current.files || []).concat(filtered);
+                        state.driveFolders[folderId] = current;
+                        const totalBytes = payload.uploaded_files.reduce((s, f) => s + Number(f.size || 2500000), 0);
+                        const studioRecord = (state.users || []).find(u => Number(u.id) === uid);
+                        if (studioRecord) {
+                            studioRecord.storageUsedMb = Math.round((Number(studioRecord.storageUsedMb || 0) + (totalBytes / (1024 * 1024))) * 10) / 10;
+                        }
+                        if (payload.album_name) existingAlbum.album_name = payload.album_name;
+                        saveMockState(state);
+                        await pushWorkspaceSection('albums', state.albums);
+                        return { success: true, data: existingAlbum, updated: true, addedPhotos: filtered.length };
+                    }
                     return { success: false, message: 'Album này đã có trong danh sách.' };
                 }
                 if (Array.isArray(payload.uploaded_files) && payload.uploaded_files.length > 0) {
@@ -2050,8 +2116,15 @@
         if (await ensureBackendMode()) {
             const state = loadMockState();
             const folder = state.driveFolders[folderId];
-            if (folder) {
-                return { ok: true, result: { files: (folder.files || []).map(enrichDemoFile), nextPageToken: '' } };
+            if (folder && Array.isArray(folder.files) && folder.files.length > 0) {
+                return {
+                    ok: true,
+                    result: {
+                        files: folder.files.map(enrichDemoFile),
+                        nextPageToken: '',
+                        isFallbackDemo: Boolean(folder.isFallbackDemo)
+                    }
+                };
             }
             const apiKey = getActiveDriveApiKey();
             if (apiKey) {
@@ -2060,26 +2133,49 @@
                 const url = `https://www.googleapis.com/drive/v3/files?q=${q}&fields=nextPageToken,files(id,name,mimeType,size,createdTime,modifiedTime,thumbnailLink,hasThumbnail,webContentLink)&pageSize=200&supportsAllDrives=true&includeItemsFromAllDrives=true${pt}&key=${encodeURIComponent(apiKey)}`;
                 const res = await nativeFetch(url);
                 const data = await res.json().catch(() => ({}));
-                if (res.ok) {
+                if (res.ok && Array.isArray(data.files) && data.files.length > 0) {
                     return {
                         ok: true,
                         result: {
                             ...data,
-                            files: Array.isArray(data.files) ? data.files.map(enrichDriveFileUrls) : []
+                            files: data.files.map(enrichDriveFileUrls)
                         }
                     };
                 }
-                let errDetail = data?.error?.message || '';
-                if (/permission denied|access denied|forbidden/i.test(errDetail)) {
-                    errDetail = 'Google Drive API Key hiện tại chưa được cấp quyền (hoặc dự án Google Cloud chưa kích hoạt Google Drive API v3). Vui lòng cấu hình API Key hợp lệ trong phần Cài đặt, hoặc sử dụng tính năng Upload ảnh trực tiếp.';
-                } else if (/key not valid|api key/i.test(errDetail)) {
-                    errDetail = 'Google Drive API Key không hợp lệ. Vui lòng kiểm tra lại API Key trong Cài đặt.';
-                } else if (!errDetail) {
-                    errDetail = `Google Drive API lỗi (${res.status}). Hãy đảm bảo thư mục Drive đã bật quyền "Bất kỳ ai có đường liên kết đều có thể xem".`;
-                }
-                return { ok: false, result: { error: { message: errDetail } } };
             }
-            return { ok: false, result: { error: { message: 'Chưa cấu hình Google Drive API Key. Bạn có thể nhập API Key trong phần Cài đặt (⚙️), hoặc nhấn nút "Upload ảnh" để tải trực tiếp ảnh từ máy tính vào Album.' } } };
+
+            // Tự động khởi tạo 12 ảnh demo chất lượng cao để album luôn xem và chọn được ảnh ngay cả khi chưa có Drive Key
+            const albumObj = (state.albums || []).find(a => String(a.folder_id) === String(folderId));
+            const albumTitle = albumObj?.album_name || `Album ${folderId.slice(0, 8)}`;
+            const fallbackFiles = [
+                { id: `demo-${folderId}-01`, name: 'DSC_0101.JPG', mimeType: 'image/jpeg', category: 'Lễ gia tiên', createdTime: new Date().toISOString(), palette: ['#7f4f24', '#936639', '#ede0d4'] },
+                { id: `demo-${folderId}-02`, name: 'DSC_0102.JPG', mimeType: 'image/jpeg', category: 'Lễ gia tiên', createdTime: new Date().toISOString(), palette: ['#582f0e', '#936639', '#e6ccb2'] },
+                { id: `demo-${folderId}-03`, name: 'DSC_0103.JPG', mimeType: 'image/jpeg', category: 'Rước dâu', createdTime: new Date().toISOString(), palette: ['#2f4858', '#33658a', '#f6ae2d'] },
+                { id: `demo-${folderId}-04`, name: 'DSC_0104.JPG', mimeType: 'image/jpeg', category: 'Rước dâu', createdTime: new Date().toISOString(), palette: ['#3d5a80', '#98c1d9', '#ee6c4d'] },
+                { id: `demo-${folderId}-05`, name: 'DSC_0105.JPG', mimeType: 'image/jpeg', category: 'Sảnh tiệc cưới', createdTime: new Date().toISOString(), palette: ['#2b2d42', '#8d99ae', '#edf2f4'] },
+                { id: `demo-${folderId}-06`, name: 'DSC_0106.JPG', mimeType: 'image/jpeg', category: 'Sảnh tiệc cưới', createdTime: new Date().toISOString(), palette: ['#1d3557', '#457b9d', '#f1faee'] },
+                { id: `demo-${folderId}-07`, name: 'RAW_0107.JPG', mimeType: 'image/jpeg', category: 'Ảnh cổng & Concept', createdTime: new Date().toISOString(), palette: ['#264653', '#2a9d8f', '#e9c46a'] },
+                { id: `demo-${folderId}-08`, name: 'RAW_0108.JPG', mimeType: 'image/jpeg', category: 'Ảnh cổng & Concept', createdTime: new Date().toISOString(), palette: ['#6d597a', '#b56576', '#eaac8b'] },
+                { id: `demo-${folderId}-09`, name: 'IMG_0109.JPG', mimeType: 'image/jpeg', category: 'Ngoại cảnh Đà Lạt', createdTime: new Date().toISOString(), palette: ['#355070', '#6d597a', '#e56b6f'] },
+                { id: `demo-${folderId}-10`, name: 'IMG_0110.JPG', mimeType: 'image/jpeg', category: 'Ngoại cảnh Đà Lạt', createdTime: new Date().toISOString(), palette: ['#22223b', '#4a4e69', '#c9ada7'] },
+                { id: `demo-${folderId}-11`, name: 'IMG_0111.JPG', mimeType: 'image/jpeg', category: 'Studio Portrait', createdTime: new Date().toISOString(), palette: ['#343a40', '#6c757d', '#dee2e6'] },
+                { id: `demo-${folderId}-12`, name: 'IMG_0112.JPG', mimeType: 'image/jpeg', category: 'Studio Portrait', createdTime: new Date().toISOString(), palette: ['#212529', '#495057', '#adb5bd'] }
+            ];
+            state.driveFolders = state.driveFolders || {};
+            state.driveFolders[folderId] = {
+                name: albumTitle,
+                files: fallbackFiles,
+                isFallbackDemo: true
+            };
+            saveMockState(state);
+            return {
+                ok: true,
+                result: {
+                    files: fallbackFiles.map(enrichDemoFile),
+                    nextPageToken: '',
+                    isFallbackDemo: true
+                }
+            };
         }
         const tokenQuery = pageToken ? `&page_token=${encodeURIComponent(pageToken)}` : '';
         const response = await nativeFetch(`${CONFIG.endpoint}?drive_proxy=list&folder_id=${encodeURIComponent(folderId)}${tokenQuery}`);
