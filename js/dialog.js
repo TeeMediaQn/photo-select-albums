@@ -42,8 +42,14 @@
             },
             account: {
                 title: 'Tài khoản & Cấp quyền truy cập',
-                html: Number(user.id) === 1
-                    ? `<p class="dashboard-dialog-message" style="margin-bottom:.85rem;">Hệ thống đã khóa đăng ký tự do và đăng nhập Google công khai. Chỉ chủ Studio và các tài khoản được cấp bên dưới mới có thể đăng nhập quản trị.</p>
+                html: user.role === 'admin'
+                    ? `<p class="dashboard-dialog-message" style="margin-bottom:.85rem;">Hệ thống áp dụng mô hình 01 ADMIN chính và các USER con được cấp quyền chi tiết. Không cho phép tự đăng ký công khai.</p>
+                    <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem;">
+                        <a class="button button-primary" href="admin">Mở Admin Dashboard</a>
+                        <a class="button" href="admin/users">Quản lý USER</a>
+                        <a class="button" href="admin/permissions">Ma trận phân quyền</a>
+                        <a class="button" href="admin/albums">Cấp quyền Album</a>
+                    </div>
                     <form class="dashboard-password-form" id="dashboardCreateStaffForm" style="margin-bottom:1rem;">
                         <label>Tên nhân sự / cộng tác viên
                             <input name="name" type="text" required placeholder="VD: Minh Anh Photographer">
@@ -61,7 +67,12 @@
                         <p class="dashboard-password-status" id="dashboardStaffStatus" role="status"></p>
                     </form>
                     <div id="dashboardStaffList" class="dashboard-staff-list" style="display:flex;flex-direction:column;gap:.5rem;">Đang tải danh sách tài khoản...</div>`
-                    : '<p class="dashboard-dialog-message">Tài khoản nội bộ do quản trị viên TEEMEDIA cấp. Bạn có thể đổi mật khẩu tại mục Bảo mật.</p>'
+                    : `<p class="dashboard-dialog-message" style="margin-bottom:.85rem;">Tài khoản nội bộ do ADMIN TEEMEDIA cấp. Bạn có thể xem quyền hạn và đổi mật khẩu tại trang Hồ sơ cá nhân.</p>
+                    <div style="display:flex;gap:.5rem;flex-wrap:wrap;">
+                        <a class="button button-primary" href="dashboard">Dashboard cá nhân</a>
+                        <a class="button" href="my-albums">Album của tôi</a>
+                        <a class="button" href="profile">Thông tin cá nhân</a>
+                    </div>`
             },
             settings: {
                 title: 'Cài đặt giao diện',
