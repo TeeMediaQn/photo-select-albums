@@ -695,6 +695,27 @@
         });
     }
 
+    async function createPasswordRecord(rawPassword) {
+        const bytes = new Uint8Array(8);
+        if (global.crypto?.getRandomValues) {
+            global.crypto.getRandomValues(bytes);
+        } else {
+            for (let i = 0; i < bytes.length; i += 1) bytes[i] = Math.floor(Math.random() * 256);
+        }
+        const salt = [...bytes].map(b => b.toString(16).padStart(2, '0')).join('');
+        const hash = await sha256Hex(`${salt}:${rawPassword}`);
+        return { passwordSalt: salt, passwordHash: hash };
+    }
+
+    async function verifyUserPassword(userRecord, rawPassword) {
+        if (!userRecord) return false;
+        if (userRecord.passwordHash) {
+            const expected = await sha256Hex(`${userRecord.passwordSalt || ''}:${rawPassword}`);
+            return expected === userRecord.passwordHash;
+        }
+        return String(userRecord.password || '') === String(rawPassword || '');
+    }
+
     async function handleMockAction(payload) {
         const state = loadMockState();
         const action = payload?.action;
@@ -725,6 +746,7 @@
             await ensureWorkspaceSynced(
                 state,
                 action === 'login' ||
+                    action === 'register' ||
                     action === 'load_albums' ||
                     action === 'list_staff_accounts' ||
                     action === 'load_portfolio_setup' ||
@@ -740,17 +762,58 @@
             case 'login': {
                 const loginId = String(payload.login_id || payload.email || '').trim().toLowerCase();
                 const pw = String(payload.password || '');
-                const found = (state.users || []).find(u =>
-                    (String(u.email).toLowerCase() === loginId || String(u.id) === loginId) && String(u.password) === pw
-                );
-                if (!found) return { success: false, message: 'Email/ID hoặc mật khẩu không đúng. Chỉ tài khoản được cấp mới có thể đăng nhập.' };
+                let found = null;
+                for (const u of (state.users || [])) {
+                    const idMatch = String(u.email || '').toLowerCase() === loginId || String(u.id) === loginId;
+                    if (idMatch && await verifyUserPassword(u, pw)) {
+                        found = u;
+                        break;
+                    }
+                }
+                if (!found) return { success: false, message: 'Email/ID hoặc mật khẩu không đúng.' };
                 if (found.status === 'disabled') return { success: false, message: 'Tài khoản này đang bị tạm khóa. Vui lòng liên hệ quản trị viên.' };
                 localStorage.setItem(STATIC_SESSION_KEY, String(found.id));
-                return { success: true, message: 'Đăng nhập thành công.', user: { id: found.id, name: found.name, email: found.email, phone: found.phone, status: found.status || 'active' } };
+                return { success: true, message: 'Đăng nhập thành công.', user: { id: found.id, name: found.name, email: found.email, phone: found.phone, status: found.status || 'active', avatar: found.avatar || '' } };
             }
 
-            case 'register':
-                return { success: false, message: 'Chức năng đăng ký tự do đã tắt. Chỉ quản trị viên TEEMEDIA mới có quyền cấp tài khoản.' };
+            case 'register': {
+                const name = String(payload.name || '').trim();
+                const email = String(payload.email || '').trim().toLowerCase();
+                const phone = String(payload.phone || '').trim();
+                const pw = String(payload.password || '');
+                const confirmPw = payload.confirm_password === undefined ? pw : String(payload.confirm_password || '');
+                if (name.length < 2) return { success: false, message: 'Vui lòng nhập họ tên hoặc tên Studio (tối thiểu 2 ký tự).' };
+                if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { success: false, message: 'Email đăng ký không hợp lệ.' };
+                if (pw.length < 6) return { success: false, message: 'Mật khẩu phải có ít nhất 6 ký tự.' };
+                if (pw !== confirmPw) return { success: false, message: 'Mật khẩu xác nhận không khớp.' };
+                if ((state.users || []).some(u => String(u.email || '').trim().toLowerCase() === email)) {
+                    return { success: false, message: 'Email này đã được đăng ký. Hãy đăng nhập hoặc dùng email khác.' };
+                }
+                const pwRecord = await createPasswordRecord(pw);
+                const maxId = (state.users || []).reduce((m, u) => Math.max(m, Number(u?.id || 0)), 0);
+                const newId = Math.max(maxId + 1, ++state.nextId);
+                const newUser = {
+                    id: newId,
+                    name,
+                    email,
+                    phone,
+                    passwordSalt: pwRecord.passwordSalt,
+                    passwordHash: pwRecord.passwordHash,
+                    status: 'active',
+                    avatar: '',
+                    created_at: new Date().toISOString()
+                };
+                state.users = Array.isArray(state.users) ? state.users : [];
+                state.users.push(newUser);
+                saveMockState(state);
+                await pushWorkspaceSection('users', state.users);
+                localStorage.setItem(STATIC_SESSION_KEY, String(newUser.id));
+                return {
+                    success: true,
+                    message: 'Đăng ký tài khoản thành công!',
+                    user: { id: newUser.id, name: newUser.name, email: newUser.email, phone: newUser.phone, status: 'active', avatar: '' }
+                };
+            }
 
             case 'forgot':
                 return { success: false, message: 'Vui lòng liên hệ trực tiếp quản trị viên TEEMEDIA để được cấp lại mật khẩu.' };
@@ -1446,10 +1509,13 @@
                 if (!target) {
                     return { ok: false, text: 'Vui lòng đăng nhập lại.' };
                 }
-                if (oldPw && String(target.password) !== oldPw) {
+                if (oldPw && !(await verifyUserPassword(target, oldPw))) {
                     return { ok: false, text: 'Mật khẩu hiện tại không đúng.' };
                 }
-                target.password = newPw;
+                const pwRecord = await createPasswordRecord(newPw);
+                delete target.password;
+                target.passwordSalt = pwRecord.passwordSalt;
+                target.passwordHash = pwRecord.passwordHash;
                 saveMockState(state);
                 await pushWorkspaceSection('users', state.users);
                 return { ok: true, text: 'success' };
@@ -1718,7 +1784,9 @@
             try { bodyObj = JSON.parse(init.body); } catch {}
         }
         const result = await handleMockAction(bodyObj);
-        const status = result && result.success === false && bodyObj.action === 'login' ? 401 : 200;
+        const status = result && result.success === false && (bodyObj.action === 'login' || bodyObj.action === 'register')
+            ? (bodyObj.action === 'login' ? 401 : 400)
+            : 200;
         return new Response(JSON.stringify(result), { status, headers: { 'Content-Type': 'application/json; charset=utf-8' } });
     };
 
