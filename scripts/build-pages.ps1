@@ -1,4 +1,4 @@
-param(
+﻿param(
     [string]$Root = (Split-Path -Parent $PSScriptRoot),
     [string]$OutDir = (Join-Path (Split-Path -Parent $PSScriptRoot) 'dist')
 )
@@ -38,6 +38,9 @@ foreach ($f in $topFiles) {
 Copy-Item (Join-Path $Root 'css\*') (Join-Path $OutDir 'css') -Recurse -Force
 Copy-Item (Join-Path $Root 'js\*') (Join-Path $OutDir 'js') -Recurse -Force
 Copy-Item (Join-Path $Root 'photowedding\index.js') (Join-Path $OutDir 'photowedding\index.js') -Force
+if (Test-Path (Join-Path $Root 'photowedding\public-portfolio.json')) {
+    Copy-Item (Join-Path $Root 'photowedding\public-portfolio.json') (Join-Path $OutDir 'photowedding\public-portfolio.json') -Force
+}
 Copy-Item (Join-Path $Root 'photowedding\logo\*') (Join-Path $OutDir 'photowedding\logo') -Recurse -Force
 
 Write-Host "Built static GitHub Pages bundle at: $OutDir"
