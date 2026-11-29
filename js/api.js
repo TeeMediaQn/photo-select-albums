@@ -469,25 +469,13 @@
         }
     }
 
-    function getStaticSessionUser(state) {
-        const urlSlug = detectStudioSlugFromLocation();
-        if (urlSlug) {
-            const matchedStudio = (state.users || []).find(u =>
-                String(u.slug || toCleanSlug(u.name)).toLowerCase() === urlSlug
-            );
-            if (matchedStudio) {
-                if (matchedStudio.status === 'disabled') {
-                    return null;
-                }
-                localStorage.setItem(STATIC_SESSION_KEY, String(matchedStudio.id));
-            }
-        }
-        const raw = localStorage.getItem(STATIC_SESSION_KEY);
-        if (raw === '0') return null;
-        const storedId = raw === null ? 1 : Number(raw);
-        if (!storedId || storedId <= 0) return null;
-        const user = (state.users || []).find(u => Number(u.id) === storedId) || (state.users || [])[0];
-        if (!user || user.status === 'disabled') return null;
+    const IMPERSONATE_STUDIO_KEY = 'photoSelectAdminViewStudioId';
+
+    function isSuperAdminUser(u) {
+        return Boolean(u && (u.role === 'superadmin' || Number(u.id) === 1));
+    }
+
+    function formatUserSessionObj(user, extra = {}) {
         return {
             id: user.id,
             name: user.name,
@@ -499,9 +487,98 @@
             storageLimitGb: user.storageLimitGb || 50,
             storageUsedMb: user.storageUsedMb || 0,
             status: user.status || 'active',
-            avatar: user.avatar || ''
+            avatar: user.avatar || '',
+            ...extra
         };
     }
+
+    function getAuthenticatedUser(state) {
+        const raw = localStorage.getItem(STATIC_SESSION_KEY);
+        const storedId = raw === null ? 0 : Number(raw);
+        if (!storedId || storedId <= 0) return null;
+        const user = (state.users || []).find(u => Number(u.id) === storedId);
+        if (!user || user.status === 'disabled') return null;
+        return formatUserSessionObj(user);
+    }
+
+    function getStaticSessionUser(state) {
+        const authUser = getAuthenticatedUser(state);
+        if (!authUser) return null;
+
+        // Super Admin may inspect a specific studio via URL slug or impersonation key
+        if (isSuperAdminUser(authUser)) {
+            const pathname = String(global.location.pathname || '').toLowerCase();
+            if (/^\/admin(\.html|\/)?$/i.test(pathname)) {
+                sessionStorage.removeItem(IMPERSONATE_STUDIO_KEY);
+                return authUser;
+            }
+            const urlSlug = detectStudioSlugFromLocation();
+            if (urlSlug) {
+                const matched = (state.users || []).find(u =>
+                    String(u.slug || toCleanSlug(u.name)).toLowerCase() === urlSlug
+                );
+                if (matched) {
+                    sessionStorage.setItem(IMPERSONATE_STUDIO_KEY, String(matched.id));
+                    return formatUserSessionObj(matched, { isSuperAdminViewing: true, realAdminId: authUser.id });
+                }
+            }
+            const impId = Number(sessionStorage.getItem(IMPERSONATE_STUDIO_KEY) || 0);
+            if (impId > 0) {
+                const impStudio = (state.users || []).find(u => Number(u.id) === impId);
+                if (impStudio) {
+                    return formatUserSessionObj(impStudio, { isSuperAdminViewing: true, realAdminId: authUser.id });
+                }
+            }
+            return authUser;
+        }
+
+        // Regular Studio user: strictly isolated to their own account only
+        sessionStorage.removeItem(IMPERSONATE_STUDIO_KEY);
+        return authUser;
+    }
+
+    function enforceRouteAccessControl() {
+        if (global.location.protocol === 'file:') return;
+        const pathname = String(global.location.pathname || '/');
+        const lowerPath = pathname.toLowerCase();
+        const search = String(global.location.search || '');
+        const params = new URLSearchParams(search);
+
+        // Public routes that never require login
+        if (/^\/login(\.html)?$/i.test(lowerPath)) return;
+        if (/^\/portfolio(\.html)?$/i.test(lowerPath)) return;
+        if ((lowerPath === '/' || /^\/index(\.html)?$/i.test(lowerPath)) && (params.has('a') || params.has('share') || params.has('s'))) {
+            return;
+        }
+        if (params.get('logout') === '1') return;
+
+        const state = loadMockState();
+        const authUser = getAuthenticatedUser(state);
+        const isAdminPage = /^\/admin(\.html|\/)?$/i.test(lowerPath);
+        const urlSlug = detectStudioSlugFromLocation();
+
+        // 1. Not logged in -> ALWAYS require login
+        if (!authUser) {
+            const target = pathname.replace(/^\/+/, '') || '';
+            const nextUrl = target ? `/login?to=${encodeURIComponent(target)}` : '/login';
+            global.location.replace(nextUrl);
+            return;
+        }
+
+        // 2. Logged in as Studio user trying to access /admin -> DENY and redirect to their own studio
+        if (isAdminPage && !isSuperAdminUser(authUser)) {
+            global.location.replace(`/${encodeURIComponent(authUser.slug)}`);
+            return;
+        }
+
+        // 3. Logged in as Studio user trying to access ANOTHER studio's URL (/studio-b) -> DENY and ask to login
+        if (urlSlug && !isSuperAdminUser(authUser) && String(authUser.slug).toLowerCase() !== urlSlug) {
+            global.location.replace(`/login?switch=1&to=${encodeURIComponent(urlSlug)}`);
+            return;
+        }
+    }
+
+    enforceRouteAccessControl();
 
     function enrichDemoFile(file) {
         const url = createDemoSvgDataUrl(file.name, file.category || 'Album', file.palette);
@@ -869,8 +946,9 @@
                 }
                 if (!found) return { success: false, message: 'Email/ID hoặc mật khẩu không đúng.' };
                 if (found.status === 'disabled') return { success: false, message: 'Tài khoản này đang bị tạm khóa. Vui lòng liên hệ quản trị viên.' };
+                sessionStorage.removeItem(IMPERSONATE_STUDIO_KEY);
                 localStorage.setItem(STATIC_SESSION_KEY, String(found.id));
-                return { success: true, message: 'Đăng nhập thành công.', user: { id: found.id, name: found.name, email: found.email, phone: found.phone, status: found.status || 'active', avatar: found.avatar || '' } };
+                return { success: true, message: 'Đăng nhập thành công.', user: formatUserSessionObj(found) };
             }
 
             case 'register':
@@ -880,6 +958,7 @@
                 return { success: false, message: 'Vui lòng liên hệ trực tiếp quản trị viên TEEMEDIA để được cấp lại mật khẩu.' };
 
             case 'logout':
+                sessionStorage.removeItem(IMPERSONATE_STUDIO_KEY);
                 localStorage.setItem(STATIC_SESSION_KEY, '0');
                 return { success: true };
 
@@ -1491,6 +1570,9 @@
             }
 
             case 'admin_overview': {
+                if (!isSuperAdminUser(getAuthenticatedUser(state))) {
+                    return { success: false, message: 'Bạn không có quyền truy cập trang Quản trị hệ thống.' };
+                }
                 const plans = Array.isArray(state.plans) ? state.plans : buildSeedMockState().plans;
                 const studios = (state.users || []).map(u => {
                     const uid = Number(u.id);
@@ -1526,6 +1608,9 @@
             }
 
             case 'admin_create_studio': {
+                if (!isSuperAdminUser(getAuthenticatedUser(state))) {
+                    return { success: false, message: 'Bạn không có quyền tạo tài khoản Studio.' };
+                }
                 const name = String(payload.name || '').trim();
                 const slug = toCleanSlug(payload.slug || name, `studio-${Date.now().toString(36)}`);
                 const email = String(payload.email || '').trim().toLowerCase();
@@ -1572,6 +1657,9 @@
             }
 
             case 'admin_update_studio': {
+                if (!isSuperAdminUser(getAuthenticatedUser(state))) {
+                    return { success: false, message: 'Bạn không có quyền cập nhật Studio.' };
+                }
                 const target = (state.users || []).find(u => Number(u.id) === Number(payload.studio_id));
                 if (!target) return { success: false, message: 'Không tìm thấy Studio.' };
                 if (payload.name) target.name = String(payload.name).trim();
@@ -1594,6 +1682,9 @@
             }
 
             case 'admin_toggle_studio': {
+                if (!isSuperAdminUser(getAuthenticatedUser(state))) {
+                    return { success: false, message: 'Bạn không có quyền khóa/mở tài khoản Studio.' };
+                }
                 const target = (state.users || []).find(u => Number(u.id) === Number(payload.studio_id));
                 if (!target) return { success: false, message: 'Không tìm thấy Studio.' };
                 if (Number(target.id) === 1) return { success: false, message: 'Không thể khóa tài khoản Super Admin gốc.' };
@@ -1615,6 +1706,9 @@
             }
 
             case 'admin_delete_studio': {
+                if (!isSuperAdminUser(getAuthenticatedUser(state))) {
+                    return { success: false, message: 'Bạn không có quyền xóa Studio.' };
+                }
                 const targetId = Number(payload.studio_id);
                 if (targetId === 1) return { success: false, message: 'Không thể xóa tài khoản quản trị hệ thống.' };
                 state.users = (state.users || []).filter(u => Number(u.id) !== targetId);
@@ -1627,6 +1721,9 @@
             }
 
             case 'admin_save_plan': {
+                if (!isSuperAdminUser(getAuthenticatedUser(state))) {
+                    return { success: false, message: 'Bạn không có quyền sửa gói dịch vụ.' };
+                }
                 state.plans = Array.isArray(state.plans) ? state.plans : buildSeedMockState().plans;
                 const pId = toCleanSlug(payload.id || payload.name, `plan-${Date.now()}`);
                 const planObj = {
@@ -1646,13 +1743,16 @@
             }
 
             case 'admin_switch_studio': {
+                if (!isSuperAdminUser(getAuthenticatedUser(state))) {
+                    return { success: false, message: 'Bạn không có quyền chuyển không gian Studio.' };
+                }
                 const target = (state.users || []).find(u =>
                     Number(u.id) === Number(payload.studio_id) ||
                     String(u.slug || '').toLowerCase() === String(payload.slug || '').toLowerCase()
                 );
                 if (!target) return { success: false, message: 'Không tìm thấy Studio.' };
                 if (target.status === 'disabled') return { success: false, message: `Tài khoản ${target.name} đang bị khóa.` };
-                localStorage.setItem(STATIC_SESSION_KEY, String(target.id));
+                sessionStorage.setItem(IMPERSONATE_STUDIO_KEY, String(target.id));
                 return { success: true, studio: target };
             }
 
@@ -2070,25 +2170,40 @@
             const href = link.getAttribute('href') || '';
             if (href.includes('logout=1') && (await ensureBackendMode())) {
                 event.preventDefault();
+                sessionStorage.removeItem(IMPERSONATE_STUDIO_KEY);
                 localStorage.setItem(STATIC_SESSION_KEY, '0');
-                global.location.href = global.location.protocol === 'file:' ? 'login.html' : 'login';
+                global.location.href = global.location.protocol === 'file:' ? 'login.html' : '/login';
             }
         });
 
         function syncStudioWorkspaceUI() {
             const state = loadMockState();
+            const authUser = getAuthenticatedUser(state);
             const user = getStaticSessionUser(state);
             const sidebarNav = document.querySelector('.sidebar-nav');
-            if (sidebarNav && !sidebarNav.querySelector('[data-admin-nav-link]')) {
-                const adminLink = document.createElement('a');
-                adminLink.className = 'sidebar-link';
-                adminLink.href = global.location.protocol === 'file:' ? 'admin.html' : '/admin?v=2';
-                adminLink.setAttribute('data-admin-nav-link', '1');
-                if (/\/admin(\.html)?$/i.test(global.location.pathname)) {
-                    adminLink.setAttribute('aria-current', 'page');
+
+            if (sidebarNav) {
+                const existingAdminLink = sidebarNav.querySelector('[data-admin-nav-link]');
+                if (!isSuperAdminUser(authUser)) {
+                    // Studio accounts NEVER see the Super Admin tab
+                    if (existingAdminLink) existingAdminLink.remove();
+                } else if (!existingAdminLink) {
+                    // Place below .sidebar-divider (above Settings) so main menu items NEVER jump
+                    const adminLink = document.createElement('a');
+                    adminLink.className = 'sidebar-link';
+                    adminLink.href = global.location.protocol === 'file:' ? 'admin.html' : '/admin';
+                    adminLink.setAttribute('data-admin-nav-link', '1');
+                    if (/^\/admin(\.html|\/)?$/i.test(global.location.pathname)) {
+                        adminLink.setAttribute('aria-current', 'page');
+                    }
+                    adminLink.innerHTML = '<span class="sidebar-icon" aria-hidden="true">admin_panel_settings</span><span>Quản trị Studio (Admin)</span>';
+                    const divider = sidebarNav.querySelector('.sidebar-divider');
+                    if (divider && divider.nextSibling) {
+                        sidebarNav.insertBefore(adminLink, divider.nextSibling);
+                    } else {
+                        sidebarNav.appendChild(adminLink);
+                    }
                 }
-                adminLink.innerHTML = '<span class="sidebar-icon" aria-hidden="true">admin_panel_settings</span><span>Quản trị Studio (Admin)</span>';
-                sidebarNav.insertBefore(adminLink, sidebarNav.firstChild);
             }
             if (!user) return;
 

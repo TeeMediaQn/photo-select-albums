@@ -294,17 +294,24 @@
         (() => {
             const params = new URLSearchParams(window.location.search);
             const isFileProto = window.location.protocol === 'file:';
-            const normalizeTarget = (raw) => {
-                const v = String(raw || '').trim().replace(/^\/+/, '');
-                if (!v || v === 'index.html' || v === './' || v === './?home=1') {
-                    return isFileProto ? 'index.html' : './';
-                }
-                if (!isFileProto && v.endsWith('.html')) return v.slice(0, -5);
-                return v;
-            };
-            const redirectTarget = normalizeTarget(params.get('to') || params.get('redirect'));
+            const rawTo = String(params.get('to') || params.get('redirect') || '').trim().replace(/^\/+/, '');
             const forceSwitch = params.get('switch') === '1';
             const statusEl = document.getElementById('loginStatus');
+
+            const STUDIO_PAGES = new Set(['albums', 'studio-contracts', 'studio-invoices', 'studio-photographers', 'studio-customers', 'studio-reports', 'portfolio']);
+            const resolvePostLoginUrl = (user) => {
+                const isAdmin = Boolean(user && (user.role === 'superadmin' || Number(user.id) === 1));
+                const cleanTarget = rawTo.replace(/\.html$/i, '');
+                if (isAdmin) {
+                    if (!cleanTarget || cleanTarget === 'index' || cleanTarget === './') return isFileProto ? 'admin.html' : '/admin';
+                    return isFileProto ? `${cleanTarget}.html` : `/${cleanTarget}`;
+                }
+                const slug = user?.slug || 'albums';
+                if (STUDIO_PAGES.has(cleanTarget.toLowerCase())) {
+                    return isFileProto ? `${cleanTarget}.html` : `/${cleanTarget}`;
+                }
+                return isFileProto ? 'albums.html' : `/${slug}`;
+            };
 
             async function checkExistingSession() {
                 try {
@@ -315,14 +322,19 @@
                     });
                     const data = await res.json();
                     if (data?.user?.id) {
+                        const dest = resolvePostLoginUrl(data.user);
                         if (!forceSwitch) {
-                            window.location.replace(redirectTarget);
+                            window.location.replace(dest);
                             return;
                         }
                         document.getElementById('activeSessionName').textContent = `Đang đăng nhập: ${data.user.name}`;
                         document.getElementById('activeSessionEmail').textContent = data.user.email || '';
-                        document.getElementById('continueDashboardBtn').href = redirectTarget;
+                        document.getElementById('continueDashboardBtn').href = dest;
                         document.getElementById('activeSessionBox').classList.add('is-visible');
+                        if (rawTo) {
+                            statusEl.textContent = `Tài khoản hiện tại không có quyền truy cập /${rawTo}. Vui lòng đăng nhập bằng tài khoản của Studio đó.`;
+                            statusEl.className = 'login-status is-error';
+                        }
                     }
                 } catch {}
             }
@@ -344,7 +356,7 @@
                     }
                     statusEl.textContent = result.message || 'Đăng nhập thành công!';
                     statusEl.className = 'login-status is-success';
-                    window.location.replace(redirectTarget);
+                    window.location.replace(resolvePostLoginUrl(result.user));
                 } catch (err) {
                     statusEl.textContent = err.message || 'Lỗi kết nối máy chủ.';
                     statusEl.className = 'login-status is-error';
