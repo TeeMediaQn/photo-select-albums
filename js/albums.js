@@ -287,7 +287,6 @@
                         <p class="add-album-message" id="inlineLoginStatus" role="status"></p>
                         <div style="display:flex;gap:.5rem;flex-wrap:wrap;">
                             <button class="button button-primary" type="submit" style="flex:1;">Đăng nhập</button>
-                            <a class="button" href="login?tab=register">Đăng ký</a>
                             <a class="button" href="portfolio">Xem Portfolio</a>
                         </div>
                     </form>

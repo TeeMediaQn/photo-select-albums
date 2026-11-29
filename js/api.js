@@ -746,7 +746,6 @@
             await ensureWorkspaceSynced(
                 state,
                 action === 'login' ||
-                    action === 'register' ||
                     action === 'load_albums' ||
                     action === 'list_staff_accounts' ||
                     action === 'load_portfolio_setup' ||
@@ -776,44 +775,8 @@
                 return { success: true, message: 'Đăng nhập thành công.', user: { id: found.id, name: found.name, email: found.email, phone: found.phone, status: found.status || 'active', avatar: found.avatar || '' } };
             }
 
-            case 'register': {
-                const name = String(payload.name || '').trim();
-                const email = String(payload.email || '').trim().toLowerCase();
-                const phone = String(payload.phone || '').trim();
-                const pw = String(payload.password || '');
-                const confirmPw = payload.confirm_password === undefined ? pw : String(payload.confirm_password || '');
-                if (name.length < 2) return { success: false, message: 'Vui lòng nhập họ tên hoặc tên Studio (tối thiểu 2 ký tự).' };
-                if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { success: false, message: 'Email đăng ký không hợp lệ.' };
-                if (pw.length < 6) return { success: false, message: 'Mật khẩu phải có ít nhất 6 ký tự.' };
-                if (pw !== confirmPw) return { success: false, message: 'Mật khẩu xác nhận không khớp.' };
-                if ((state.users || []).some(u => String(u.email || '').trim().toLowerCase() === email)) {
-                    return { success: false, message: 'Email này đã được đăng ký. Hãy đăng nhập hoặc dùng email khác.' };
-                }
-                const pwRecord = await createPasswordRecord(pw);
-                const maxId = (state.users || []).reduce((m, u) => Math.max(m, Number(u?.id || 0)), 0);
-                const newId = Math.max(maxId + 1, ++state.nextId);
-                const newUser = {
-                    id: newId,
-                    name,
-                    email,
-                    phone,
-                    passwordSalt: pwRecord.passwordSalt,
-                    passwordHash: pwRecord.passwordHash,
-                    status: 'active',
-                    avatar: '',
-                    created_at: new Date().toISOString()
-                };
-                state.users = Array.isArray(state.users) ? state.users : [];
-                state.users.push(newUser);
-                saveMockState(state);
-                await pushWorkspaceSection('users', state.users);
-                localStorage.setItem(STATIC_SESSION_KEY, String(newUser.id));
-                return {
-                    success: true,
-                    message: 'Đăng ký tài khoản thành công!',
-                    user: { id: newUser.id, name: newUser.name, email: newUser.email, phone: newUser.phone, status: 'active', avatar: '' }
-                };
-            }
+            case 'register':
+                return { success: false, message: 'Chức năng tự đăng ký tài khoản hiện đã đóng. Vui lòng liên hệ quản trị viên TEEMEDIA để được cấp tài khoản.' };
 
             case 'forgot':
                 return { success: false, message: 'Vui lòng liên hệ trực tiếp quản trị viên TEEMEDIA để được cấp lại mật khẩu.' };
@@ -1785,7 +1748,7 @@
         }
         const result = await handleMockAction(bodyObj);
         const status = result && result.success === false && (bodyObj.action === 'login' || bodyObj.action === 'register')
-            ? (bodyObj.action === 'login' ? 401 : 400)
+            ? (bodyObj.action === 'login' ? 401 : 403)
             : 200;
         return new Response(JSON.stringify(result), { status, headers: { 'Content-Type': 'application/json; charset=utf-8' } });
     };
