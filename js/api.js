@@ -114,8 +114,19 @@
         return (h >>> 0).toString(16);
     }
 
+    function escapeXmlText(str) {
+        return String(str ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
     function createDemoSvgDataUrl(title, subtitle, palette) {
         const [bgStart, bgEnd, accent] = palette || ['#334155', '#64748b', '#f8fafc'];
+        const safeTitle = escapeXmlText(title);
+        const safeSubtitle = escapeXmlText(subtitle);
         const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="900" height="900" viewBox="0 0 900 900">
             <defs>
                 <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
@@ -127,8 +138,8 @@
             <circle cx="450" cy="360" r="145" fill="${accent}" opacity="0.22"/>
             <circle cx="450" cy="360" r="98" fill="${accent}" opacity="0.35"/>
             <path d="M190 710 Q450 520 710 710 Z" fill="${accent}" opacity="0.25"/>
-            <text x="450" y="376" font-family="sans-serif" font-size="44" font-weight="700" fill="#ffffff" text-anchor="middle">${title}</text>
-            <text x="450" y="428" font-family="sans-serif" font-size="24" fill="#ffffff" opacity="0.88" text-anchor="middle">${subtitle}</text>
+            <text x="450" y="376" font-family="sans-serif" font-size="44" font-weight="700" fill="#ffffff" text-anchor="middle">${safeTitle}</text>
+            <text x="450" y="428" font-family="sans-serif" font-size="24" fill="#ffffff" opacity="0.88" text-anchor="middle">${safeSubtitle}</text>
         </svg>`;
         return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
     }
@@ -625,6 +636,11 @@
     enforceRouteAccessControl();
 
     function enrichDemoFile(file) {
+        if (file && (file.thumbnailUrl || file.fullUrl || file.dataUrl)) {
+            const thumb = file.thumbnailUrl || file.dataUrl || file.fullUrl;
+            const full = file.fullUrl || file.dataUrl || file.thumbnailUrl;
+            return { ...file, thumbnailUrl: thumb, fullUrl: full };
+        }
         const url = createDemoSvgDataUrl(file.name, file.category || 'Album', file.palette);
         return { ...file, thumbnailUrl: url, fullUrl: url };
     }
@@ -1141,10 +1157,12 @@
                             thumbnailUrl: f.dataUrl || '',
                             fullUrl: f.dataUrl || ''
                         }));
-                        // Tránh trùng ID ảnh tải lên
-                        const existingIds = new Set((current.files || []).map(f => String(f.id)));
+                        // Nếu đang dùng ảnh mẫu fallback thì thay thế hoàn toàn bằng ảnh thật tải lên
+                        const baseFiles = current.isFallbackDemo ? [] : (current.files || []);
+                        const existingIds = new Set(baseFiles.map(f => String(f.id)));
                         const filtered = newFiles.filter(f => !existingIds.has(String(f.id)));
-                        current.files = (current.files || []).concat(filtered);
+                        current.files = baseFiles.concat(filtered);
+                        current.isFallbackDemo = false;
                         state.driveFolders[folderId] = current;
                         const totalBytes = payload.uploaded_files.reduce((s, f) => s + Number(f.size || 2500000), 0);
                         const studioRecord = (state.users || []).find(u => Number(u.id) === uid);
@@ -2100,7 +2118,16 @@
         if (await ensureBackendMode()) {
             const state = loadMockState();
             const existing = state.driveFolders[folderId];
-            if (existing) return { ok: true, result: { id: folderId, name: existing.name } };
+            if (existing && !existing.isFallbackDemo) return { ok: true, result: { id: folderId, name: existing.name } };
+            if (global.location.protocol !== 'file:') {
+                try {
+                    const proxyRes = await nativeFetch(`/api/drive?mode=meta&folder_id=${encodeURIComponent(folderId)}`);
+                    if (proxyRes.ok) {
+                        const proxyData = await proxyRes.json().catch(() => null);
+                        if (proxyData && proxyData.name) return { ok: true, result: proxyData };
+                    }
+                } catch {}
+            }
             const apiKey = getActiveDriveApiKey();
             if (apiKey) {
                 const res = await nativeFetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(folderId)}?fields=id,name&supportsAllDrives=true&includeItemsFromAllDrives=true&key=${encodeURIComponent(apiKey)}`);
@@ -2116,16 +2143,43 @@
         if (await ensureBackendMode()) {
             const state = loadMockState();
             const folder = state.driveFolders[folderId];
-            if (folder && Array.isArray(folder.files) && folder.files.length > 0) {
+            if (folder && !folder.isFallbackDemo && Array.isArray(folder.files) && folder.files.length > 0) {
                 return {
                     ok: true,
                     result: {
                         files: folder.files.map(enrichDemoFile),
                         nextPageToken: '',
-                        isFallbackDemo: Boolean(folder.isFallbackDemo)
+                        isFallbackDemo: false
                     }
                 };
             }
+
+            // 1. Ưu tiên đọc trực tiếp thư mục Google Drive công khai qua Cloudflare Pages Function (/api/drive)
+            if (global.location.protocol !== 'file:' && !/^demo-|^upload-/i.test(String(folderId))) {
+                try {
+                    const ptQuery = pageToken ? `&page_token=${encodeURIComponent(pageToken)}` : '';
+                    const proxyRes = await nativeFetch(`/api/drive?mode=list&folder_id=${encodeURIComponent(folderId)}${ptQuery}`);
+                    if (proxyRes.ok) {
+                        const proxyData = await proxyRes.json().catch(() => null);
+                        if (proxyData && Array.isArray(proxyData.files) && proxyData.files.length > 0) {
+                            if (folder && folder.isFallbackDemo) {
+                                delete state.driveFolders[folderId];
+                                saveMockState(state);
+                            }
+                            return {
+                                ok: true,
+                                result: {
+                                    ...proxyData,
+                                    files: proxyData.files.map(enrichDriveFileUrls),
+                                    isFallbackDemo: false
+                                }
+                            };
+                        }
+                    }
+                } catch {}
+            }
+
+            // 2. Nếu có Google Drive API Key cá nhân, gọi trực tiếp Drive API v3
             const apiKey = getActiveDriveApiKey();
             if (apiKey) {
                 const q = encodeURIComponent(`'${folderId}' in parents and trashed = false`);
@@ -2134,17 +2188,22 @@
                 const res = await nativeFetch(url);
                 const data = await res.json().catch(() => ({}));
                 if (res.ok && Array.isArray(data.files) && data.files.length > 0) {
+                    if (folder && folder.isFallbackDemo) {
+                        delete state.driveFolders[folderId];
+                        saveMockState(state);
+                    }
                     return {
                         ok: true,
                         result: {
                             ...data,
-                            files: data.files.map(enrichDriveFileUrls)
+                            files: data.files.map(enrichDriveFileUrls),
+                            isFallbackDemo: false
                         }
                     };
                 }
             }
 
-            // Tự động khởi tạo 12 ảnh demo chất lượng cao để album luôn xem và chọn được ảnh ngay cả khi chưa có Drive Key
+            // 3. Fallback: Tự động khởi tạo 12 ảnh demo để không bị màn hình lỗi nếu thư mục Drive đang để chế độ riêng tư
             const albumObj = (state.albums || []).find(a => String(a.folder_id) === String(folderId));
             const albumTitle = albumObj?.album_name || `Album ${folderId.slice(0, 8)}`;
             const fallbackFiles = [
@@ -2154,8 +2213,8 @@
                 { id: `demo-${folderId}-04`, name: 'DSC_0104.JPG', mimeType: 'image/jpeg', category: 'Rước dâu', createdTime: new Date().toISOString(), palette: ['#3d5a80', '#98c1d9', '#ee6c4d'] },
                 { id: `demo-${folderId}-05`, name: 'DSC_0105.JPG', mimeType: 'image/jpeg', category: 'Sảnh tiệc cưới', createdTime: new Date().toISOString(), palette: ['#2b2d42', '#8d99ae', '#edf2f4'] },
                 { id: `demo-${folderId}-06`, name: 'DSC_0106.JPG', mimeType: 'image/jpeg', category: 'Sảnh tiệc cưới', createdTime: new Date().toISOString(), palette: ['#1d3557', '#457b9d', '#f1faee'] },
-                { id: `demo-${folderId}-07`, name: 'RAW_0107.JPG', mimeType: 'image/jpeg', category: 'Ảnh cổng & Concept', createdTime: new Date().toISOString(), palette: ['#264653', '#2a9d8f', '#e9c46a'] },
-                { id: `demo-${folderId}-08`, name: 'RAW_0108.JPG', mimeType: 'image/jpeg', category: 'Ảnh cổng & Concept', createdTime: new Date().toISOString(), palette: ['#6d597a', '#b56576', '#eaac8b'] },
+                { id: `demo-${folderId}-07`, name: 'RAW_0107.JPG', mimeType: 'image/jpeg', category: 'Ảnh cổng - Concept', createdTime: new Date().toISOString(), palette: ['#264653', '#2a9d8f', '#e9c46a'] },
+                { id: `demo-${folderId}-08`, name: 'RAW_0108.JPG', mimeType: 'image/jpeg', category: 'Ảnh cổng - Concept', createdTime: new Date().toISOString(), palette: ['#6d597a', '#b56576', '#eaac8b'] },
                 { id: `demo-${folderId}-09`, name: 'IMG_0109.JPG', mimeType: 'image/jpeg', category: 'Ngoại cảnh Đà Lạt', createdTime: new Date().toISOString(), palette: ['#355070', '#6d597a', '#e56b6f'] },
                 { id: `demo-${folderId}-10`, name: 'IMG_0110.JPG', mimeType: 'image/jpeg', category: 'Ngoại cảnh Đà Lạt', createdTime: new Date().toISOString(), palette: ['#22223b', '#4a4e69', '#c9ada7'] },
                 { id: `demo-${folderId}-11`, name: 'IMG_0111.JPG', mimeType: 'image/jpeg', category: 'Studio Portrait', createdTime: new Date().toISOString(), palette: ['#343a40', '#6c757d', '#dee2e6'] },
