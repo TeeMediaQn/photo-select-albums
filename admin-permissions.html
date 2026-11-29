@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="photowedding/logo/teemedia-monogram.svg">
+    <title>Phân quyền chi tiết - TEEMEDIA Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Cormorant+Garamond:wght@600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0" rel="stylesheet">
+    <script src="js/theme-init.js"></script>
+    <link rel="stylesheet" href="css/tokens.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/studio-rbac.css">
+</head>
+<body class="auth-pending" data-auth-role="admin">
+    <div id="appShellRoot">
+        <section class="rbac-page-head">
+            <div>
+                <p class="rbac-eyebrow">Admin / Permissions</p>
+                <h1>Phân quyền chi tiết từng tài khoản</h1>
+                <p class="lead">Bật hoặc tắt trực tiếp 7 quyền nghiệp vụ cho từng tài khoản USER con. Thay đổi được kiểm tra đồng thời ở Backend.</p>
+            </div>
+            <a class="rbac-btn" href="albums">Cấp quyền theo từng Album →</a>
+        </section>
+
+        <div class="rbac-alert" id="permPageAlert" role="status"></div>
+
+        <section class="rbac-panel">
+            <div class="rbac-panel-header">
+                <h2>Ma trận phân quyền tài khoản</h2>
+            </div>
+            <div class="rbac-table-wrap">
+                <table class="rbac-table">
+                    <thead>
+                        <tr>
+                            <th>Tài khoản USER</th>
+                            <th style="text-align:center;">Xem album</th>
+                            <th style="text-align:center;">Tạo album</th>
+                            <th style="text-align:center;">Sửa album</th>
+                            <th style="text-align:center;">Xóa album</th>
+                            <th style="text-align:center;">Tải ảnh lên</th>
+                            <th style="text-align:center;">Tải ảnh xuống</th>
+                            <th style="text-align:center;">QL Khách hàng</th>
+                            <th>Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody id="permMatrixBody">
+                        <tr><td colspan="9" style="text-align:center;color:var(--muted);padding:1.4rem;">Đang tải ma trận phân quyền...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <script src="js/api.js?v=20261129i"></script>
+    <script src="js/theme.js"></script>
+    <script src="js/auth-guard.js?v=20261129i"></script>
+    <script src="js/studio-shell.js?v=20261129i"></script>
+    <script src="js/admin-pages.js?v=20261129i"></script>
+    <script>window.PhotoSelectAdminPages.initPermissions();</script>
+</body>
+</html>

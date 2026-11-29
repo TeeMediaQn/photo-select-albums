@@ -1,0 +1,31 @@
+Options -Indexes
+RewriteEngine On
+
+# Chặn truy cập trực tiếp vào dữ liệu nội bộ, backend script và file cấu hình
+RewriteRule ^(data|backend|scripts|\.git)(/|$) - [F,L,NC]
+RewriteRule \.(sqlite|db|ps1|bat|sql)$ - [F,L,NC]
+
+# Ánh xạ tài nguyên cho route lồng nhau (/admin/*)
+RewriteRule ^admin/(css|js|photowedding)/(.*)$ $1/$2 [L,NC]
+
+# Rút gọn link chia sẻ & portfolio
+RewriteRule ^a/([^/]+)/?$ index.html?a=$1 [L,QSA]
+RewriteRule ^portfolio/([^/]+)/?$ portfolio.html?album=$1 [L,QSA]
+
+# Các trang hệ thống chính
+RewriteRule ^login/?$ login.html [L,QSA]
+RewriteRule ^admin/?$ admin.html [L,QSA]
+RewriteRule ^admin/users/?$ admin-users.html [L,QSA]
+RewriteRule ^admin/permissions/?$ admin-permissions.html [L,QSA]
+RewriteRule ^admin/albums/?$ admin-albums.html [L,QSA]
+RewriteRule ^dashboard/?$ dashboard.html [L,QSA]
+RewriteRule ^my-albums/?$ my-albums.html [L,QSA]
+RewriteRule ^profile/?$ profile.html [L,QSA]
+
+RewriteRule ^albums/?$ albums.html [L,QSA]
+RewriteRule ^portfolio/?$ portfolio.html [L,QSA]
+RewriteRule ^(contracts|hop-dong|studio-contracts)/?$ studio-contracts.html [L,QSA]
+RewriteRule ^(invoices|hoa-don|bao-gia|studio-invoices)/?$ studio-invoices.html [L,QSA]
+RewriteRule ^(team|photographers|tho|studio-photographers)/?$ studio-photographers.html [L,QSA]
+RewriteRule ^(customers|khach-hang|studio-customers)/?$ studio-customers.html [L,QSA]
+RewriteRule ^(reports|bao-cao|studio-reports)/?$ studio-reports.html [L,QSA]

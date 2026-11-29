@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="photowedding/logo/teemedia-monogram.svg">
+    <title>Admin Dashboard - TEEMEDIA Studio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Cormorant+Garamond:wght@600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0" rel="stylesheet">
+    <script src="js/theme-init.js"></script>
+    <link rel="stylesheet" href="css/tokens.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/studio-rbac.css">
+</head>
+<body class="auth-pending" data-auth-role="admin">
+    <div id="appShellRoot">
+        <section class="rbac-page-head">
+            <div>
+                <p class="rbac-eyebrow">Admin Control Center</p>
+                <h1>Tổng quan hệ thống</h1>
+                <p class="lead">Theo dõi toàn bộ tài khoản USER con, album được cấp quyền và nhật ký bảo mật.</p>
+            </div>
+            <div class="rbac-toolbar">
+                <a class="rbac-btn rbac-btn-primary" href="admin/users">+ Tạo tài khoản USER</a>
+                <a class="rbac-btn" href="admin/permissions">Ma trận phân quyền</a>
+                <a class="rbac-btn" href="admin/albums">Cấp quyền Album</a>
+            </div>
+        </section>
+
+        <section class="rbac-stats-grid" aria-label="Thống kê quản trị">
+            <article class="rbac-stat-card"><span class="rbac-stat-label">Tổng User con</span><strong class="rbac-stat-value" id="statTotalUsers">--</strong></article>
+            <article class="rbac-stat-card"><span class="rbac-stat-label">Đang hoạt động</span><strong class="rbac-stat-value" id="statActiveUsers">--</strong></article>
+            <article class="rbac-stat-card"><span class="rbac-stat-label">Đang bị khóa</span><strong class="rbac-stat-value" id="statLockedUsers">--</strong></article>
+            <article class="rbac-stat-card"><span class="rbac-stat-label">Tổng Album</span><strong class="rbac-stat-value" id="statTotalAlbums">--</strong></article>
+            <article class="rbac-stat-card"><span class="rbac-stat-label">Ảnh tải lên</span><strong class="rbac-stat-value" id="statTotalPhotos">--</strong></article>
+            <article class="rbac-stat-card"><span class="rbac-stat-label">Lượt ảnh khách chọn</span><strong class="rbac-stat-value" id="statTotalSelections">--</strong></article>
+        </section>
+
+        <section class="rbac-panel">
+            <div class="rbac-panel-header">
+                <h2>Nhật ký hoạt động (ADMIN &amp; USER)</h2>
+                <select class="rbac-select" id="auditUserFilter" aria-label="Lọc theo người dùng">
+                    <option value="0">Tất cả tài khoản</option>
+                </select>
+            </div>
+            <div class="rbac-table-wrap">
+                <table class="rbac-table">
+                    <thead>
+                        <tr>
+                            <th>Thời gian</th>
+                            <th>Người thực hiện</th>
+                            <th>Hành động</th>
+                            <th>Chi tiết</th>
+                            <th>IP</th>
+                        </tr>
+                    </thead>
+                    <tbody id="adminAuditBody">
+                        <tr><td colspan="5" style="text-align:center;color:var(--muted);padding:1.4rem;">Đang tải nhật ký...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <script src="js/api.js?v=20261129i"></script>
+    <script src="js/theme.js"></script>
+    <script src="js/auth-guard.js?v=20261129i"></script>
+    <script src="js/studio-shell.js?v=20261129i"></script>
+    <script src="js/admin-pages.js?v=20261129i"></script>
+    <script>window.PhotoSelectAdminPages.initDashboard();</script>
+</body>
+</html>

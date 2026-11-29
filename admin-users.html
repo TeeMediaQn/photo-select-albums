@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="photowedding/logo/teemedia-monogram.svg">
+    <title>Quản lý tài khoản - TEEMEDIA Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Cormorant+Garamond:wght@600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0" rel="stylesheet">
+    <script src="js/theme-init.js"></script>
+    <link rel="stylesheet" href="css/tokens.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/studio-rbac.css">
+</head>
+<body class="auth-pending" data-auth-role="admin">
+    <div id="appShellRoot">
+        <section class="rbac-page-head">
+            <div>
+                <p class="rbac-eyebrow">Admin / Users</p>
+                <h1>Quản lý tài khoản USER</h1>
+                <p class="lead">Tạo tài khoản nhân sự con, đặt lại mật khẩu, khóa/mở khóa và theo dõi lịch sử đăng nhập.</p>
+            </div>
+            <button class="rbac-btn rbac-btn-primary" id="openCreateUserBtn" type="button">+ Tạo tài khoản USER mới</button>
+        </section>
+
+        <div class="rbac-alert" id="usersPageAlert" role="status"></div>
+
+        <section class="rbac-panel">
+            <div class="rbac-panel-header">
+                <h2>Danh sách tài khoản hệ thống</h2>
+                <div class="rbac-toolbar">
+                    <input class="rbac-input" id="userSearchInput" type="search" placeholder="Tìm tên, username, email...">
+                    <select class="rbac-select" id="userStatusFilter" aria-label="Lọc trạng thái">
+                        <option value="all">Tất cả trạng thái</option>
+                        <option value="active">Đang hoạt động</option>
+                        <option value="locked">Đang khóa</option>
+                    </select>
+                </div>
+            </div>
+            <div class="rbac-table-wrap">
+                <table class="rbac-table">
+                    <thead>
+                        <tr>
+                            <th>Họ tên &amp; Username</th>
+                            <th>Email / SĐT</th>
+                            <th>Vai trò</th>
+                            <th>Quyền &amp; Album</th>
+                            <th>Ngày tạo / Đăng nhập</th>
+                            <th>Trạng thái</th>
+                            <th>Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody id="usersTableBody">
+                        <tr><td colspan="7" style="text-align:center;color:var(--muted);padding:1.4rem;">Đang tải dữ liệu...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Modal Tạo / Chỉnh sửa USER -->
+        <div class="rbac-modal-backdrop" id="userModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="userModalTitle">
+            <div class="rbac-modal">
+                <div class="rbac-modal-head">
+                    <h3 id="userModalTitle">Tạo tài khoản USER mới</h3>
+                    <button class="rbac-btn rbac-btn-sm" id="closeUserModalBtn" type="button">Đóng</button>
+                </div>
+                <div class="rbac-alert" id="userModalAlert" style="margin-bottom:.85rem;"></div>
+                <form id="adminUserForm" class="rbac-form-grid">
+                    <input type="hidden" id="userModalId" value="">
+                    <label class="rbac-field">Họ và tên *
+                        <input class="rbac-input" id="userModalName" type="text" required placeholder="VD: Nguyễn Minh Anh">
+                    </label>
+                    <label class="rbac-field">Tên đăng nhập (Username) *
+                        <input class="rbac-input" id="userModalUsername" type="text" required placeholder="vd: minhanh">
+                    </label>
+                    <label class="rbac-field">Email *
+                        <input class="rbac-input" id="userModalEmail" type="email" required placeholder="minhanh@studio.vn">
+                    </label>
+                    <label class="rbac-field">Số điện thoại
+                        <input class="rbac-input" id="userModalPhone" type="tel" placeholder="09xx xxx xxx">
+                    </label>
+                    <label class="rbac-field wide" id="userModalPasswordWrap">Mật khẩu ban đầu (tối thiểu 6 ký tự) *
+                        <input class="rbac-input" id="userModalPassword" type="password" minlength="6" placeholder="Nhập mật khẩu cấp lần đầu...">
+                    </label>
+                    <div class="rbac-field wide">
+                        <span>Phân quyền chi tiết</span>
+                        <div class="perm-grid" id="userModalPermsGrid"></div>
+                    </div>
+                    <div class="rbac-field wide" style="display:flex;justify-content:flex-end;margin-top:.5rem;">
+                        <button class="rbac-btn rbac-btn-primary" type="submit">Lưu tài khoản</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Modal Đặt lại mật khẩu -->
+        <div class="rbac-modal-backdrop" id="resetPwModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="resetPwModalTitle">
+            <div class="rbac-modal">
+                <div class="rbac-modal-head">
+                    <h3 id="resetPwModalTitle">Đặt lại mật khẩu USER</h3>
+                    <button class="rbac-btn rbac-btn-sm" id="closeResetModalBtn" type="button">Đóng</button>
+                </div>
+                <p id="resetModalTargetLabel" style="margin:0 0 .85rem;color:var(--muted);font-size:.85rem;"></p>
+                <div class="rbac-alert" id="resetModalAlert" style="margin-bottom:.85rem;"></div>
+                <form id="adminResetPwForm" class="rbac-form-grid">
+                    <input type="hidden" id="resetTargetUserId" value="">
+                    <label class="rbac-field wide">Mật khẩu mới (tối thiểu 6 ký tự)
+                        <input class="rbac-input" id="resetNewPwInput" type="password" minlength="6" required>
+                    </label>
+                    <label class="rbac-field wide">Xác nhận mật khẩu mới
+                        <input class="rbac-input" id="resetConfirmPwInput" type="password" minlength="6" required>
+                    </label>
+                    <div class="rbac-field wide" style="display:flex;justify-content:flex-end;">
+                        <button class="rbac-btn rbac-btn-primary" type="submit">Cập nhật mật khẩu</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/api.js?v=20261129i"></script>
+    <script src="js/theme.js"></script>
+    <script src="js/auth-guard.js?v=20261129i"></script>
+    <script src="js/studio-shell.js?v=20261129i"></script>
+    <script src="js/admin-pages.js?v=20261129i"></script>
+    <script>window.PhotoSelectAdminPages.initUsers();</script>
+</body>
+</html>

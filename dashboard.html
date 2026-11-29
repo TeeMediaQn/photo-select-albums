@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="photowedding/logo/teemedia-monogram.svg">
+    <title>Dashboard cá nhân - TEEMEDIA Studio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Cormorant+Garamond:wght@600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0" rel="stylesheet">
+    <script src="js/theme-init.js"></script>
+    <link rel="stylesheet" href="css/tokens.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/studio-rbac.css">
+</head>
+<body class="auth-pending" data-auth-role="any">
+    <div id="appShellRoot">
+        <section class="rbac-page-head">
+            <div>
+                <p class="rbac-eyebrow">Personal Workspace</p>
+                <h1 id="dashGreeting">Không gian làm việc cá nhân</h1>
+                <p class="lead">Quản lý các album và tính năng trong phạm vi quyền hạn được ADMIN cấp.</p>
+            </div>
+            <div class="rbac-toolbar">
+                <a class="rbac-btn rbac-btn-primary" href="my-albums">Mở Album của tôi</a>
+                <a class="rbac-btn" href="profile">Đổi mật khẩu &amp; Hồ sơ</a>
+            </div>
+        </section>
+
+        <section class="rbac-stats-grid" aria-label="Thống kê cá nhân">
+            <article class="rbac-stat-card"><span class="rbac-stat-label">Album được cấp</span><strong class="rbac-stat-value" id="uStatAlbums">--</strong></article>
+            <article class="rbac-stat-card"><span class="rbac-stat-label">Ảnh trong phạm vi</span><strong class="rbac-stat-value" id="uStatPhotos">--</strong></article>
+            <article class="rbac-stat-card"><span class="rbac-stat-label">Quyền đang mở</span><strong class="rbac-stat-value" id="uStatPerms">--</strong></article>
+            <article class="rbac-stat-card"><span class="rbac-stat-label">Đăng nhập gần nhất</span><strong class="rbac-stat-value" id="uStatLastLogin" style="font-size:1rem;">--</strong></article>
+        </section>
+
+        <section class="rbac-panel">
+            <div class="rbac-panel-header">
+                <h2>Phạm vi quyền hạn hiện tại của bạn</h2>
+            </div>
+            <div id="dashPermsList" style="display:flex;gap:.5rem;flex-wrap:wrap;"></div>
+        </section>
+
+        <section class="rbac-panel">
+            <div class="rbac-panel-header">
+                <h2>Hoạt động gần đây của bạn</h2>
+            </div>
+            <div class="rbac-table-wrap">
+                <table class="rbac-table">
+                    <thead>
+                        <tr>
+                            <th>Thời gian</th>
+                            <th>Hành động</th>
+                            <th>Chi tiết</th>
+                        </tr>
+                    </thead>
+                    <tbody id="uRecentLogsBody">
+                        <tr><td colspan="3" style="text-align:center;color:var(--muted);padding:1.4rem;">Đang tải...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <script src="js/api.js?v=20261129i"></script>
+    <script src="js/theme.js"></script>
+    <script src="js/auth-guard.js?v=20261129i"></script>
+    <script src="js/studio-shell.js?v=20261129i"></script>
+    <script src="js/user-pages.js?v=20261129i"></script>
+    <script>window.PhotoSelectUserPages.initDashboard();</script>
+</body>
+</html>

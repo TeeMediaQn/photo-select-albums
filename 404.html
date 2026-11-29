@@ -38,6 +38,19 @@
                 window.location.replace(base + 'login' + search);
                 return;
             }
+            if (first === 'admin') {
+                var sub = (restRaw[1] || '').toLowerCase();
+                if (sub === 'users' || sub === 'permissions' || sub === 'albums') {
+                    window.location.replace(base + 'admin-' + sub + search);
+                    return;
+                }
+                window.location.replace(base + 'admin' + search);
+                return;
+            }
+            if (first === 'dashboard' || first === 'my-albums' || first === 'profile') {
+                window.location.replace(base + first + search);
+                return;
+            }
             if (first === 'contracts' || first === 'hop-dong' || first === 'studio-contracts') {
                 window.location.replace(base + 'studio-contracts' + search);
                 return;
