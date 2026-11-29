@@ -1,15 +1,17 @@
 header {
     position: sticky;
     top: 0;
-    z-index: 2;
+    z-index: 30;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
-    padding: 0.85rem clamp(1rem, 4vw, 3rem);
-    background: rgba(255, 253, 249, 0.88);
+    min-height: 64px;
+    padding: 0.7rem clamp(1rem, 3.2vw, 2.5rem);
+    background: rgba(255, 255, 255, 0.86);
     border-bottom: 1px solid var(--border);
-    backdrop-filter: blur(18px);
+    backdrop-filter: blur(20px) saturate(160%);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
 }
 
 html, body {
@@ -19,8 +21,8 @@ html, body {
 
 :root[data-dashboard-theme="dark"] header {
     border-bottom-color: var(--border);
-    background: rgba(22, 19, 16, 0.92);
-    box-shadow: 0 6px 24px rgba(0, 0, 0, .26);
+    background: rgba(14, 14, 18, 0.88);
+    box-shadow: 0 6px 24px rgba(0, 0, 0, .32);
 }
 
 .brand {
@@ -29,9 +31,9 @@ html, body {
     gap: 0.65rem;
     color: var(--text);
     font-family: var(--font-display);
-    font-size: 1.38rem;
+    font-size: 1.35rem;
     font-weight: 700;
-    letter-spacing: 0.01em;
+    letter-spacing: -0.01em;
     text-decoration: none;
 }
 
@@ -42,8 +44,8 @@ html, body {
     flex: 0 0 auto;
     object-fit: contain;
     border-radius: 9px;
-    background: #161310;
-    box-shadow: 0 4px 12px rgba(22, 19, 16, 0.16);
+    background: #141417;
+    box-shadow: 0 4px 12px rgba(20, 20, 23, 0.16);
 }
 
 .header-actions {
@@ -177,19 +179,19 @@ html, body {
     position: relative;
     display: inline-flex;
     align-items: center;
-    gap: 0.7rem;
-    padding: 0.34rem 0.8rem 0.34rem 0.42rem;
-    border: 1px solid rgba(148, 163, 184, 0.25);
+    gap: 0.65rem;
+    padding: 0.3rem 0.78rem 0.3rem 0.36rem;
+    border: 1px solid var(--border-strong);
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.78);
-    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
     cursor: pointer;
-    transition: box-shadow 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    transition: box-shadow 0.2s ease, border-color 0.2s ease, transform 0.2s var(--ease-out);
 }
 
 .user-panel:hover {
-    border-color: rgba(59, 130, 246, 0.25);
-    box-shadow: 0 10px 26px rgba(15, 23, 42, 0.12);
+    border-color: var(--accent);
+    box-shadow: 0 8px 22px -8px rgba(20, 20, 23, 0.16);
     transform: translateY(-1px);
 }
 
@@ -202,20 +204,22 @@ html, body {
 
 .user-avatar {
     display: flex;
-    width: 30px;
-    height: 30px;
-    flex: 0 0 30px;
+    width: 32px;
+    height: 32px;
+    flex: 0 0 32px;
     align-items: center;
     justify-content: center;
     overflow: hidden;
     border-radius: 50%;
-    color: #fff;
-    background: linear-gradient(135deg, #f59e0b, #ef4444);
+    color: #F3DFC1;
+    background: linear-gradient(135deg, #1E1E24 0%, #3A3229 100%);
+    border: 1px solid rgba(198, 164, 116, 0.4);
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
-    font-size: 0.72rem;
-    font-weight: 800;
+    font-family: var(--font-display);
+    font-size: 0.85rem;
+    font-weight: 700;
 }
 
 .user-meta {
@@ -422,21 +426,21 @@ html, body {
 
 .dashboard-sidebar {
     position: sticky;
-    top: 66px;
+    top: 64px;
     display: flex;
-    height: calc(100vh - 66px);
+    height: calc(100vh - 64px);
     min-height: 520px;
     flex-direction: column;
-    padding: 1.45rem 1rem;
-    border-right: 1px solid rgba(185, 165, 138, 0.12);
-    background: linear-gradient(180deg, #181411 0%, var(--rail-bg) 100%);
+    padding: 1.35rem 0.9rem;
+    border-right: 1px solid rgba(255, 255, 255, 0.06);
+    background: linear-gradient(180deg, #141418 0%, var(--rail-bg) 100%);
     color: var(--rail-text);
 }
 
 .sidebar-caption {
-    margin: 0 0 .85rem .75rem;
-    color: var(--rail-muted);
-    font-size: .68rem;
+    margin: 0 0 .75rem .75rem;
+    color: #6B6B76;
+    font-size: .65rem;
     font-weight: 700;
     letter-spacing: .16em;
     text-transform: uppercase;
@@ -444,46 +448,46 @@ html, body {
 
 .sidebar-nav {
     display: grid;
-    gap: .38rem;
+    gap: .28rem;
 }
 
 .sidebar-link {
+    position: relative;
     display: flex;
     width: 100%;
-    min-height: 45px;
+    min-height: 42px;
     align-items: center;
     gap: .75rem;
-    padding: .65rem .85rem;
+    padding: .58rem .85rem;
     border: 1px solid transparent;
-    border-radius: 12px;
+    border-radius: 10px;
     color: var(--rail-muted);
     background: transparent;
     font: inherit;
-    font-size: .83rem;
-    font-weight: 600;
+    font-size: .82rem;
+    font-weight: 500;
     text-align: left;
     text-decoration: none;
     cursor: pointer;
-    transition: color .18s ease, background .18s ease, border-color .18s ease, transform .18s ease;
+    transition: color .18s ease, background .18s ease, border-color .18s ease, transform .18s var(--ease-out);
 }
 
 .sidebar-link:hover {
     color: var(--rail-text);
-    border-color: rgba(185, 165, 138, 0.18);
+    border-color: rgba(255, 255, 255, 0.08);
     background: var(--rail-surface);
-    transform: translateX(3px);
 }
 
 .sidebar-link[aria-current="page"] {
-    color: #171717;
-    border-color: #B9A58A;
-    background: linear-gradient(135deg, #B9A58A 0%, #D4C5AF 100%);
-    font-weight: 700;
-    box-shadow: 0 10px 24px rgba(185, 165, 138, 0.22);
+    color: #FFFFFF;
+    border-color: rgba(214, 176, 123, 0.34);
+    background: linear-gradient(135deg, rgba(214, 176, 123, 0.2) 0%, rgba(214, 176, 123, 0.08) 100%);
+    font-weight: 600;
+    box-shadow: inset 3px 0 0 #D6B07B, 0 6px 18px rgba(0, 0, 0, 0.22);
 }
 
 .sidebar-link[aria-current="page"] .sidebar-icon {
-    color: #171717;
+    color: #E2BE89;
 }
 
 .sidebar-icon {
@@ -618,12 +622,29 @@ h1 {
 
 .summary-card {
     position: relative;
-    padding: 1.15rem 1.25rem;
+    padding: 1.2rem 1.35rem;
     border: 1px solid var(--border);
-    border-top: 3px solid var(--accent);
-    border-radius: 18px;
+    border-radius: 16px;
     background: var(--surface);
     box-shadow: var(--shadow);
+    transition: transform 0.2s var(--ease-out), border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.summary-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-lg);
+}
+
+.summary-card::before {
+    content: "";
+    position: absolute;
+    left: 1.35rem;
+    top: 0;
+    width: 36px;
+    height: 2px;
+    border-radius: 0 0 2px 2px;
+    background: var(--accent);
 }
 
 :root[data-dashboard-theme="dark"] .summary-card {
