@@ -1,12 +1,12 @@
 /**
- * Picflowpro API Layer
+ * PicflowPro API Layer
  * - Tự động nhận diện Backend thật (`photowedding/app.php` trả JSON) hoặc Static Mode (Cloudflare Pages / GitHub Pages / file://).
  * - Trên Static Mode:
  *   + Link chia sẻ tự mang dữ liệu (`?share=v1.<base64url>`) để khách mở xem được ngay trên mọi thiết bị.
  *   + Hỗ trợ cấu hình Google Drive API Key và tự động fallback sang ảnh mẫu hoặc tải ảnh trực tiếp từ máy tính.
  */
 (function initApiModule(global) {
-    // Tự động làm sạch thương hiệu cũ TEEMEDIA trong localStorage/sessionStorage của trình duyệt
+    // Tự động làm sạch thương hiệu cũ TEEMEDIA / Picflowpro trong localStorage/sessionStorage của trình duyệt
     try {
         ['localStorage', 'sessionStorage'].forEach(storageType => {
             const store = global[storageType];
@@ -14,8 +14,8 @@
             for (let i = 0; i < store.length; i++) {
                 const k = store.key(i);
                 const val = store.getItem(k);
-                if (val && /teemedia/i.test(val)) {
-                    store.setItem(k, val.replace(/teemedia/gi, 'Picflowpro'));
+                if (val && (/teemedia/i.test(val) || val.includes('Picflowpro'))) {
+                    store.setItem(k, val.replace(/teemedia/gi, 'PicflowPro').replace(/Picflowpro/g, 'PicflowPro'));
                 }
             }
         });
@@ -191,7 +191,7 @@
             users: [
                 {
                     id: 1,
-                    name: 'Picflowpro',
+                    name: 'PicflowPro',
                     slug: 'admin',
                     role: 'superadmin',
                     email: 'studio@gmail.com',
@@ -249,7 +249,7 @@
                 { id: 101, user_id: 1, title: 'Khách hàng đã chọn xong ảnh', message: 'Album Pre-Wedding Minh & Lan - Đà Lạt vừa cập nhật 2 ảnh yêu thích và 2 bình luận mới.', created_at: '2026-10-02 09:25:00', is_read: 0 }
             ],
             chatMessages: [
-                { sender_type: 'admin', message: 'Xin chào! Chào mừng bạn đến với nền tảng Picflowpro.' }
+                { sender_type: 'admin', message: 'Xin chào! Chào mừng bạn đến với nền tảng PicflowPro.' }
             ],
             photographers: [
                 { id: 1, user_id: 1, name: 'Nguyễn Minh Anh', role: 'Chụp ảnh cưới chính', phone: '0903 111 222', email: 'minhanh@picflowpro.com', zalo: '0903111222', facebook: 'minhanh.photo', shootLocation: 'Đà Lạt / TP.HCM', shootDates: [soonDate, laterDate], status: 'active' },
@@ -258,7 +258,7 @@
             ],
             contracts: [
                 {
-                    id: 1, user_id: 1, studioName: 'Picflowpro Studio', contractNumber: 'PS-20261002-001',
+                    id: 1, user_id: 1, studioName: 'PicflowPro Studio', contractNumber: 'PS-20261002-001',
                     studioAddress: '12 Nguyễn Huệ, Quận 1, TP.HCM', studioPhone: '0901 234 567', contractDate: '2026-10-02',
                     clientName: 'Trần Minh & Ngọc Lan', clientPhone: '0987 654 321', clientEmail: 'minhlan@gmail.com',
                     servicePreset: 'Gói chụp ảnh cưới trọn gói', serviceName: 'Gói chụp ảnh cưới trọn gói', eventType: 'Chụp cưới',
@@ -280,7 +280,7 @@
                     user_id: 1,
                     invoiceNumber: 'HD-20261128-001',
                     issueDate: '2026-11-28',
-                    studioName: 'Picflowpro Studio',
+                    studioName: 'PicflowPro Studio',
                     studioAddress: '12 Nguyễn Huệ, Quận 1, TP.HCM',
                     studioPhone: '0901234567',
                     clientName: 'Trần Minh & Ngọc Lan',
@@ -471,7 +471,7 @@
             let stateModified = false;
             parsed.users.forEach(u => {
                 if (/teemedia/i.test(String(u?.name || '')) || (Number(u?.id) === 1 && /(hd[\s-]*design|photo[\s-]*select|luna[\s-]*frame|selectphoto|teemedia|picflowpro)/i.test(String(u?.name || '')))) {
-                    u.name = 'Picflowpro';
+                    u.name = 'PicflowPro';
                     stateModified = true;
                 }
                 if (/teemedia/i.test(String(u?.slug || ''))) {
@@ -496,7 +496,7 @@
             if (Array.isArray(parsed.albums)) {
                 parsed.albums.forEach(a => {
                     if (/teemedia/i.test(String(a.album_name || ''))) {
-                        a.album_name = a.album_name.replace(/teemedia/gi, 'Picflowpro');
+                        a.album_name = a.album_name.replace(/teemedia/gi, 'PicflowPro');
                         stateModified = true;
                     }
                 });
@@ -529,8 +529,8 @@
     }
 
     function formatUserSessionObj(user, extra = {}) {
-        let name = String(user?.name || 'Picflowpro').trim();
-        if (/teemedia/i.test(name)) name = 'Picflowpro';
+        let name = String(user?.name || 'PicflowPro').trim();
+        if (/teemedia/i.test(name)) name = 'PicflowPro';
         return {
             id: user.id,
             name: name,
@@ -1012,10 +1012,10 @@
             }
 
             case 'register':
-                return { success: false, message: 'Chức năng tự đăng ký tài khoản hiện đã đóng. Vui lòng liên hệ quản trị viên Picflowpro để được cấp tài khoản.' };
+                return { success: false, message: 'Chức năng tự đăng ký tài khoản hiện đã đóng. Vui lòng liên hệ quản trị viên PicflowPro để được cấp tài khoản.' };
 
             case 'forgot':
-                return { success: false, message: 'Vui lòng liên hệ trực tiếp quản trị viên Picflowpro để được cấp lại mật khẩu.' };
+                return { success: false, message: 'Vui lòng liên hệ trực tiếp quản trị viên PicflowPro để được cấp lại mật khẩu.' };
 
             case 'logout':
                 sessionStorage.removeItem(IMPERSONATE_STUDIO_KEY);
@@ -1077,10 +1077,10 @@
 
             case 'load_public_portfolio': {
                 const portfolio = normalizePortfolioConfig(state.portfolio);
-                const primaryUser = (state.users || [])[0] || { name: 'Picflowpro', phone: '0901 234 567', contactEmail: 'contact@picflowpro.com' };
+                const primaryUser = (state.users || [])[0] || { name: 'PicflowPro', phone: '0901 234 567', contactEmail: 'contact@picflowpro.com' };
                 const studioName = /(hd[\s-]*design|photo[\s-]*select|luna[\s-]*frame|selectphoto|teemedia|picflowpro)/i.test(String(primaryUser.name || ''))
-                    ? 'Picflowpro'
-                    : (primaryUser.name || 'Picflowpro');
+                    ? 'PicflowPro'
+                    : (primaryUser.name || 'PicflowPro');
                 const resolvedPhone = primaryUser.phone || '0901 234 567';
                 const resolvedEmail = primaryUser.contactEmail || primaryUser.email || 'contact@picflowpro.com';
                 const resolvedZalo = String(primaryUser.zalo || resolvedPhone || '0901234567').replace(/\D+/g, '') || '0901234567';
@@ -1247,7 +1247,7 @@
                 const code = String(payload.access_code || '').trim();
                 const cloudCfg = getCloudConfig();
                 const albumName = album?.album_name || 'Album ảnh';
-                const ownerName = user?.name || 'Picflowpro';
+                const ownerName = user?.name || 'PicflowPro';
                 const allowSave = album ? (Number(album.allow_save) === 1 ? 1 : 0) : 1;
                 const codeHash = code ? await sha256Hex(code) : '';
 
@@ -1317,7 +1317,7 @@
                             folder_id: String(matchedBySlug.folder_id),
                             album_name: matchedBySlug.album_name || 'Album ảnh',
                             allow_save: Number(matchedBySlug.allow_save) === 1 ? 1 : 0,
-                            owner_name: 'Picflowpro',
+                            owner_name: 'PicflowPro',
                             access_code_hash: '',
                             requires_code: false
                         };
@@ -2384,7 +2384,7 @@
             const accCopyStrong = document.querySelector('.sidebar-account-copy strong');
             const accCopySmall = document.querySelector('.sidebar-account-copy small');
             const accMark = document.querySelector('.sidebar-account-mark');
-            if (accCopyStrong) accCopyStrong.textContent = user.name || 'Picflowpro';
+            if (accCopyStrong) accCopyStrong.textContent = user.name || 'PicflowPro';
             if (accCopySmall) accCopySmall.textContent = `${plan?.name || 'Gói Studio'} · ${usedGb}/${limitGb} GB`;
             if (accMark) {
                 const initials = String(user.name || 'PF').split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();

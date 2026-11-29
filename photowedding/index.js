@@ -88,7 +88,7 @@
                             f: result.share.folder_id,
                             n: result.share.album_name || 'Album ảnh',
                             a: result.share.allow_save,
-                            o: result.share.owner_name || 'Picflowpro',
+                            o: result.share.owner_name || 'PicflowPro',
                             ch: result.share.access_code_hash || ''
                         };
                         unlockSeed = `slug:${slugParam}`;
@@ -133,9 +133,9 @@
 
             CONFIG.DRIVE_FOLDER_ID = String(payload.f);
             CONFIG.ALBUM_NAME = String(payload.n || 'Album ảnh');
-            const rawOwner = String(payload.o || 'Picflowpro').trim();
+            const rawOwner = String(payload.o || 'PicflowPro').trim();
             CONFIG.OWNER_NAME = /(hd[\s-]*design|photo[\s-]*select|luna[\s-]*frame|selectphoto|teemedia|picflowpro)/i.test(rawOwner)
-                ? 'Picflowpro'
+                ? 'PicflowPro'
                 : rawOwner;
             CONFIG.IS_SHARED_ALBUM = true;
             CONFIG.SHARED_OWNER_USER_ID = 1;
@@ -1969,8 +1969,8 @@ if (!previousPermission && window.__SHARED_ALBUM_ALLOW_SAVE__) {
 
             if (studioPill) {
                 const ownerLabel = /(hd[\s-]*design|photo[\s-]*select|luna[\s-]*frame|selectphoto|teemedia|picflowpro)/i.test(String(CONFIG.OWNER_NAME || ''))
-                    ? 'Picflowpro'
-                    : (CONFIG.OWNER_NAME || 'Picflowpro');
+                    ? 'PicflowPro'
+                    : (CONFIG.OWNER_NAME || 'PicflowPro');
                 studioPill.textContent = `✨ ${ownerLabel} · GALLERY`;
             }
 

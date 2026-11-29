@@ -31,19 +31,19 @@
             navGallery: 'ẢNH ĐÃ CHỤP',
             navAbout: 'GIỚI THIỆU',
             navContact: 'LIÊN HỆ',
-            heroKicker: 'Picflowpro · Nhiếp Ảnh Nghệ Thuật & Kể Chuyện Bằng Hình Ảnh',
+            heroKicker: 'PicflowPro · Nhiếp Ảnh Nghệ Thuật & Kể Chuyện Bằng Hình Ảnh',
             heroDesc: 'Không gian triển lãm nhiếp ảnh tối giản và tinh tế — giúp bạn chọn nhanh bộ ảnh đúng với nhu cầu từ chân dung, phóng sự cưới, kỷ yếu đến sự kiện.',
             heroCta: 'KHÁM PHÁ BỘ SƯU TẬP',
             statCollections: 'Bộ sưu tập',
             statFrames: 'Khung hình',
             collectionsEyebrow: 'Chọn Theo Nhu Cầu',
             collectionsTitle: 'Bộ Sưu Tập Nổi Bật',
-            collectionsLead: 'Khám phá từng chủ đề chụp ảnh tại Picflowpro. Chạm vào bộ sưu tập phù hợp với nhu cầu của bạn để xem toàn bộ tác phẩm bên dưới.',
+            collectionsLead: 'Khám phá từng chủ đề chụp ảnh tại PicflowPro. Chạm vào bộ sưu tập phù hợp với nhu cầu của bạn để xem toàn bộ tác phẩm bên dưới.',
             loadingCollections: 'Đang tải các bộ sưu tập...',
             emptyCollections: 'Hiện chưa có bộ sưu tập nào được xuất bản lên Portfolio.',
             galleryEyebrowAll: 'Góc Nhìn Thực Tế',
             galleryTitleAll: 'Một Số Ảnh Theo Thể Loại Đã Chụp',
-            galleryDescAll: 'Xem nhanh một số khung hình thực tế trong các thể loại Picflowpro đã chụp, hoặc chọn riêng từng bộ sưu tập bên trên.',
+            galleryDescAll: 'Xem nhanh một số khung hình thực tế trong các thể loại PicflowPro đã chụp, hoặc chọn riêng từng bộ sưu tập bên trên.',
             galleryDescAlbum: 'Chạm vào từng bức ảnh để thưởng thức ở chế độ toàn màn hình.',
             loadingPhotos: 'Đang tải tác phẩm...',
             emptyPhotos: 'Chưa có khung hình nào trong bộ sưu tập này.',
@@ -51,10 +51,10 @@
             viewCollection: 'Xem bộ ảnh →',
             viewingCollection: 'Đang xem bộ ảnh ↓',
             allTab: 'Tất cả',
-            aboutEyebrow: 'Về Picflowpro',
+            aboutEyebrow: 'Về PicflowPro',
             aboutTitle: 'Nhiếp Ảnh Nghệ Thuật & Kể Chuyện Bằng Hình Ảnh',
             aboutQuote: '“Mỗi khung hình đều giữ lại một khoảng lặng, một nhịp thở và một câu chuyện sống mãi cùng thời gian.”',
-            aboutCopy1: '<strong>Picflowpro</strong> theo đuổi ngôn ngữ nhiếp ảnh tối giản và giàu tính điện ảnh — nơi bố cục tinh gọn, sắc độ trầm ấm và cảm xúc chân thực luôn được đặt lên hàng đầu.',
+            aboutCopy1: '<strong>PicflowPro</strong> theo đuổi ngôn ngữ nhiếp ảnh tối giản và giàu tính điện ảnh — nơi bố cục tinh gọn, sắc độ trầm ấm và cảm xúc chân thực luôn được đặt lên hàng đầu.',
             aboutCopy2: 'Từ chân dung nghệ thuật, phóng sự cưới, lễ tốt nghiệp cho đến sự kiện và hành trình du lịch, mỗi bộ sưu tập được biên tập như một ấn phẩm triển lãm độc bản dành riêng cho bạn.',
             pillar1Label: 'Triết lý',
             pillar1Value: 'Tối Giản Sang Trọng',
@@ -62,7 +62,7 @@
             pillar2Value: 'Kể Chuyện Tinh Tế',
             pillar3Label: 'Cam kết',
             pillar3Value: 'Ánh Sáng Vượt Thời Gian',
-            contactEyebrow: 'Liên Hệ Picflowpro Studio',
+            contactEyebrow: 'Liên Hệ PicflowPro Studio',
             contactTitle: 'Bắt Đầu Câu Chuyện Hình Ảnh Của Bạn',
             contactLead: 'Liên hệ trực tiếp với Studio để được tư vấn gói chụp, ý tưởng bộ ảnh hoặc đặt lịch chụp riêng theo nhu cầu.',
             contactCta: 'Gửi Lời Nhắn Nhanh',
@@ -79,7 +79,7 @@
             navGallery: 'GALLERY',
             navAbout: 'ABOUT',
             navContact: 'CONTACT',
-            heroKicker: 'Picflowpro · Creative Photography & Visual Storytelling',
+            heroKicker: 'PicflowPro · Creative Photography & Visual Storytelling',
             heroDesc: 'A refined exhibition space crafted to help you browse curated collections first — from portraits, weddings and graduations to editorial events.',
             heroCta: 'EXPLORE COLLECTIONS',
             statCollections: 'Collections',
@@ -91,7 +91,7 @@
             emptyCollections: 'No collections have been published to the portfolio yet.',
             galleryEyebrowAll: 'Selected Moments',
             galleryTitleAll: 'Moments Across Genres',
-            galleryDescAll: 'Browse real photographs captured by Picflowpro across our photography genres, or filter by collection.',
+            galleryDescAll: 'Browse real photographs captured by PicflowPro across our photography genres, or filter by collection.',
             galleryDescAlbum: 'Tap any photograph to experience it in full-screen lightbox mode.',
             loadingPhotos: 'Loading photographs...',
             emptyPhotos: 'No frames available in this collection yet.',
@@ -99,10 +99,10 @@
             viewCollection: 'View Collection →',
             viewingCollection: 'Viewing Collection ↓',
             allTab: 'All',
-            aboutEyebrow: 'About Picflowpro',
+            aboutEyebrow: 'About PicflowPro',
             aboutTitle: 'Creative Photography & Visual Storytelling',
             aboutQuote: '“Every frame holds a silence, a breath, and a story that outlives the moment.”',
-            aboutCopy1: '<strong>Picflowpro</strong> embraces minimal luxury and cinematic visual storytelling — prioritizing clean composition, warm tonal depth, and honest emotion.',
+            aboutCopy1: '<strong>PicflowPro</strong> embraces minimal luxury and cinematic visual storytelling — prioritizing clean composition, warm tonal depth, and honest emotion.',
             aboutCopy2: 'From intimate portraits, weddings, and graduations to events and travel narratives, every album is curated as a timeless visual exhibition.',
             pillar1Label: 'Philosophy',
             pillar1Value: 'Minimal Luxury',
@@ -136,7 +136,7 @@
     const state = {
         lang: getSavedLang(),
         studio: {
-            name: 'Picflowpro Studio',
+            name: 'PicflowPro Studio',
             phone: '0901 234 567',
             email: 'contact@picflowpro.com',
             zalo: '0901234567',
@@ -259,11 +259,11 @@
         if (heroImg && primaryCover) {
             heroImg.onload = () => heroImg.classList.add('is-loaded');
             API.bindDriveImage(heroImg, primaryCover, 'full', () => heroImg.classList.add('is-loaded'));
-            heroImg.alt = `${primaryCover.albumName || 'Picflowpro'} — Every Frame. A Story.`;
+            heroImg.alt = `${primaryCover.albumName || 'PicflowPro'} — Every Frame. A Story.`;
         }
         if (aboutImg && secondaryPhoto) {
             API.bindDriveImage(aboutImg, secondaryPhoto, 'full');
-            aboutImg.alt = `${secondaryPhoto.albumName || 'Picflowpro'} Editorial`;
+            aboutImg.alt = `${secondaryPhoto.albumName || 'PicflowPro'} Editorial`;
         }
     }
 
@@ -410,7 +410,7 @@
             if (coverPhoto) {
                 const img = document.createElement('img');
                 img.className = 'tm-collection-cover';
-                img.alt = album.album_name || 'Picflowpro Collection Cover';
+                img.alt = album.album_name || 'PicflowPro Collection Cover';
                 img.loading = idx < 2 ? 'eager' : 'lazy';
                 img.decoding = 'async';
                 API.bindDriveImage(img, coverPhoto, 'full');
@@ -533,7 +533,7 @@
             tile.className = 'tm-photo-tile';
 
             const img = document.createElement('img');
-            img.alt = photo.albumName || 'Picflowpro Photograph';
+            img.alt = photo.albumName || 'PicflowPro Photograph';
             img.loading = idx < 6 ? 'eager' : 'lazy';
             img.decoding = 'async';
             API.bindDriveImage(img, photo, 'thumb');
@@ -561,10 +561,10 @@
         const counter = document.getElementById('portfolioLightboxCounter');
         if (!modal || !img) return;
         API.bindDriveImage(img, photo, 'full');
-        img.alt = photo.albumName || 'Picflowpro Photograph';
+        img.alt = photo.albumName || 'PicflowPro Photograph';
         if (title) {
             const cat = photo.categoryCode ? getCategoryLabel(photo.categoryCode) : '';
-            title.textContent = `${photo.albumName || 'Picflowpro'}${cat ? ` · ${cat}` : ''}`;
+            title.textContent = `${photo.albumName || 'PicflowPro'}${cat ? ` · ${cat}` : ''}`;
         }
         if (counter) {
             counter.textContent = `${String(index + 1).padStart(2, '0')} / ${String(photos.length).padStart(2, '0')}`;
@@ -614,7 +614,7 @@
                 if (statusEl) statusEl.textContent = state.lang === 'en' ? 'Please enter your message.' : 'Vui lòng nhập nội dung tin nhắn.';
                 return;
             }
-            if (statusEl) statusEl.textContent = state.lang === 'en' ? 'Sending to Picflowpro...' : 'Đang gửi cho Picflowpro...';
+            if (statusEl) statusEl.textContent = state.lang === 'en' ? 'Sending to PicflowPro...' : 'Đang gửi cho PicflowPro...';
             try {
                 const { ok, result } = await API.callJson({
                     action: 'send_chat_message',
@@ -632,7 +632,7 @@
                     messagesEl.scrollTop = messagesEl.scrollHeight;
                 }
                 if (input) input.value = '';
-                if (statusEl) statusEl.textContent = state.lang === 'en' ? 'Sent to Picflowpro.' : 'Đã gửi lời nhắn tới Picflowpro.';
+                if (statusEl) statusEl.textContent = state.lang === 'en' ? 'Sent to PicflowPro.' : 'Đã gửi lời nhắn tới PicflowPro.';
             } catch (err) {
                 if (statusEl) statusEl.textContent = err.message || 'Không thể gửi tin nhắn.';
             }

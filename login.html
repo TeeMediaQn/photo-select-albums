@@ -3,14 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Đăng nhập hệ thống quản lý album và chọn ảnh Picflowpro.">
+    <meta name="description" content="Đăng nhập hệ thống quản lý album và chọn ảnh PicflowPro.">
     <link rel="icon" type="image/svg+xml" href="photowedding/logo/picflowpro-monogram.svg">
-    <title>Đăng nhập - Picflowpro</title>
+    <title>Đăng nhập - PicflowPro</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0" rel="stylesheet">
     <script src="js/theme-init.js"></script>
-    <link rel="stylesheet" href="css/tokens.css?v=20261129p">
+    <link rel="stylesheet" href="css/tokens.css?v=20261129r">
     <style>
         body {
             min-height: 100vh;
@@ -259,10 +260,10 @@
         <section class="login-brand-side">
             <a class="login-brand-top" href="./">
                 <img src="photowedding/logo/picflowpro-monogram.svg" alt="">
-                <span>Picflowpro</span>
+                <span>PicflowPro</span>
             </a>
             <div class="login-brand-copy">
-                <h1>Nền tảng Quản trị Picflowpro</h1>
+                <h1>Nền tảng Quản trị PicflowPro</h1>
                 <p>Không gian làm việc chuyên nghiệp dành cho Studio và Quản trị viên để quản lý album ảnh cưới, đồng bộ danh sách ảnh khách chọn và vận hành studio.</p>
                 <div class="login-highlights">
                     <div class="login-highlight">🔒 Phân quyền độc lập, an toàn giữa các Studio</div>
@@ -270,7 +271,7 @@
                     <div class="login-highlight">💬 Quản lý hợp đồng, hóa đơn in ảnh, báo cáo &amp; lọc file từ máy tính</div>
                 </div>
             </div>
-            <p style="margin:1.5rem 0 0;font-size:.76rem;color:rgba(247,243,234,.68);">Hệ thống hỗ trợ đa Studio. Liên hệ quản trị viên Picflowpro nếu cần cấp tài khoản hoặc hỗ trợ kỹ thuật.</p>
+            <p style="margin:1.5rem 0 0;font-size:.76rem;color:rgba(247,243,234,.68);">Hệ thống hỗ trợ đa Studio. Liên hệ quản trị viên PicflowPro nếu cần cấp tài khoản hoặc hỗ trợ kỹ thuật.</p>
         </section>
 
         <section class="login-form-side">
@@ -294,7 +295,12 @@
                     <input id="loginIdentifier" name="login_id" type="text" required autocomplete="username" placeholder="Nhập email hoặc ID tài khoản...">
                 </label>
                 <label>Mật khẩu
-                    <input id="loginPassword" name="password" type="password" required autocomplete="current-password" placeholder="Nhập mật khẩu">
+                    <div style="position:relative;display:flex;align-items:center;">
+                        <input id="loginPassword" name="password" type="password" required autocomplete="current-password" placeholder="Nhập mật khẩu" style="padding-right:2.75rem;">
+                        <button type="button" id="toggleLoginPasswordBtn" aria-label="Hiện hoặc ẩn mật khẩu" style="position:absolute;right:.45rem;border:0;background:transparent;color:var(--muted);cursor:pointer;display:grid;place-items:center;width:34px;height:34px;border-radius:8px;">
+                            <span class="btn-icon" aria-hidden="true">visibility</span>
+                        </button>
+                    </div>
                 </label>
                 <div class="login-row">
                     <label class="login-remember"><input type="checkbox" name="remember_me" value="1" checked> Ghi nhớ đăng nhập</label>
@@ -306,7 +312,17 @@
         </section>
     </main>
 
-    <script src="js/api.js?v=20261129k"></script>
+    <script src="js/api.js?v=20261129r"></script>
+    <script>
+        document.getElementById('toggleLoginPasswordBtn')?.addEventListener('click', function () {
+            const input = document.getElementById('loginPassword');
+            const icon = this.querySelector('.btn-icon');
+            if (!input) return;
+            const isHidden = input.type === 'password';
+            input.type = isHidden ? 'text' : 'password';
+            if (icon) icon.textContent = isHidden ? 'visibility_off' : 'visibility';
+        });
+    </script>
     <script>
         (() => {
             const params = new URLSearchParams(window.location.search);

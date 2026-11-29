@@ -445,7 +445,7 @@
         const sheet = byId('invoicePreviewSheet');
         if (!sheet) return;
 
-        const studioName = byId('invStudioName').value.trim() || 'Picflowpro Studio';
+        const studioName = byId('invStudioName').value.trim() || 'PicflowPro Studio';
         const studioAddress = byId('invStudioAddress').value.trim() || '12 Nguyễn Huệ, Quận 1, TP.HCM';
         const studioPhone = byId('invStudioPhone').value.trim() || '0901234567';
         const studioEmail = byId('invStudioEmail')?.value.trim() || 'contact@picflowpro.com';
@@ -524,7 +524,7 @@
             id: pageState.activeId || undefined,
             invoiceNumber: byId('invNumber').value.trim(),
             issueDate: byId('invIssueDate').value,
-            studioName: byId('invStudioName').value.trim() || 'Picflowpro Studio',
+            studioName: byId('invStudioName').value.trim() || 'PicflowPro Studio',
             studioAddress: byId('invStudioAddress').value.trim() || '12 Nguyễn Huệ, Quận 1, TP.HCM',
             studioPhone: byId('invStudioPhone').value.trim() || '0901234567',
             studioEmail: byId('invStudioEmail')?.value.trim() || 'contact@picflowpro.com',
@@ -546,7 +546,7 @@
         byId('invNumber').value = inv?.invoiceNumber || computeDefaultInvoiceNumber();
         const todayIso = new Date().toISOString().slice(0, 10);
         byId('invIssueDate').value = inv?.issueDate || todayIso;
-        byId('invStudioName').value = inv?.studioName || 'Picflowpro Studio';
+        byId('invStudioName').value = inv?.studioName || 'PicflowPro Studio';
         byId('invStudioAddress').value = inv?.studioAddress || '12 Nguyễn Huệ, Quận 1, TP.HCM';
         byId('invStudioPhone').value = inv?.studioPhone || '0901234567';
         if (byId('invStudioEmail')) byId('invStudioEmail').value = inv?.studioEmail || 'contact@picflowpro.com';
@@ -570,7 +570,7 @@
             id: null,
             invoiceNumber: computeDefaultInvoiceNumber(),
             issueDate: new Date().toISOString().slice(0, 10),
-            studioName: 'Picflowpro Studio',
+            studioName: 'PicflowPro Studio',
             studioAddress: '12 Nguyễn Huệ, Quận 1, TP.HCM',
             studioPhone: '0901234567',
             studioEmail: 'contact@picflowpro.com',

@@ -143,7 +143,7 @@
         return {
             updated_at: full.updated_at,
             studio: {
-                name: global.__APP_USER__?.name || 'Picflowpro Studio',
+                name: global.__APP_USER__?.name || 'PicflowPro Studio',
                 phone: global.__APP_USER__?.phone || '0901 234 567',
                 email: global.__APP_USER__?.email || 'contact@picflowpro.com',
                 zalo: String(global.__APP_USER__?.zalo || '0901234567').replace(/\D+/g, '') || '0901234567'

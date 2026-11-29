@@ -7,19 +7,19 @@
     const Theme = global.PhotoSelectTheme;
 
     function updateDashboardUser(user) {
-        let name = String(user?.name || 'Picflowpro').trim();
-        if (!name || /teemedia/i.test(name)) name = 'Picflowpro';
+        let name = String(user?.name || 'PicflowPro').trim();
+        if (!name || /teemedia/i.test(name)) name = 'PicflowPro';
         const email = String(user?.email || '').trim();
         const avatarUrl = String(user?.avatar || localStorage.getItem('photoSelectCurrentUserAvatar') || '').trim();
-        const initials = name === 'Picflowpro' ? 'P' : (name.charAt(0).toUpperCase() || 'P');
+        const initials = name === 'PicflowPro' ? 'P' : (name.charAt(0).toUpperCase() || 'P');
         const userEl = document.getElementById('userNameText');
         if (userEl) userEl.textContent = name;
         const emailEl = document.getElementById('userEmailText');
-        if (emailEl) emailEl.textContent = email || 'Tài khoản Picflowpro';
+        if (emailEl) emailEl.textContent = email || 'Tài khoản PicflowPro';
         const greetName = document.getElementById('greetingName');
         if (greetName) greetName.textContent = name;
         const greetEmail = document.getElementById('greetingEmail');
-        if (greetEmail) greetEmail.textContent = email || 'Tài khoản Picflowpro';
+        if (greetEmail) greetEmail.textContent = email || 'Tài khoản PicflowPro';
         ['userAvatar', 'accountAvatar'].forEach(id => {
             const avatar = document.getElementById(id);
             if (avatar) {
