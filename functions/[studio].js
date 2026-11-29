@@ -1,12 +1,37 @@
-// Cloudflare Pages Dynamic Route: /:studio (e.g. /studio-a, /teemedia)
-// Serves the original TEEMEDIA Studio Workspace (albums.html) directly at /:studio with HTTP 200
+// Helper to fetch an HTML asset from Cloudflare Pages ASSETS following any internal Pretty-URL 308 redirect
+async function serveHtmlAsset(env, origin, paths) {
+    for (const p of paths) {
+        let res = await env.ASSETS.fetch(new Request(new URL(p, origin).toString()));
+        if (res.status >= 300 && res.status < 400) {
+            const loc = res.headers.get('location');
+            if (loc) {
+                res = await env.ASSETS.fetch(new Request(new URL(loc, origin).toString()));
+            }
+        }
+        if (res.ok) {
+            return new Response(res.body, {
+                status: 200,
+                headers: {
+                    'Content-Type': 'text/html; charset=utf-8',
+                    'Cache-Control': 'no-cache, no-store, must-revalidate'
+                }
+            });
+        }
+    }
+    return new Response('Not Found', { status: 404 });
+}
+
 export async function onRequest(context) {
     const { request, env } = context;
     const url = new URL(request.url);
     const slug = String(context.params.studio || '').toLowerCase();
 
+    if (slug === 'admin' || slug === 'admin.html') {
+        return serveHtmlAsset(env, url.origin, ['/admin.html', '/admin']);
+    }
+
     const reserved = new Set([
-        'admin', 'admin.html', 'index', 'index.html', 'albums', 'albums.html',
+        'index', 'index.html', 'albums', 'albums.html',
         'portfolio', 'portfolio.html', 'login', 'login.html',
         'studio-contracts', 'studio-contracts.html', 'contracts',
         'studio-invoices', 'studio-invoices.html', 'invoices',
@@ -20,15 +45,6 @@ export async function onRequest(context) {
         return env.ASSETS.fetch(request);
     }
 
-    // Fetch /albums (Pretty URL canonical path for albums.html) so Cloudflare ASSETS returns 200 directly
-    const assetUrl = new URL('/albums', url.origin);
-    const assetResp = await env.ASSETS.fetch(new Request(assetUrl.toString(), {
-        method: 'GET',
-        headers: request.headers
-    }));
-
-    return new Response(assetResp.body, {
-        status: 200,
-        headers: assetResp.headers
-    });
+    // Serve the original TEEMEDIA Studio workspace (albums.html) directly at /:studio with HTTP 200
+    return serveHtmlAsset(env, url.origin, ['/albums.html', '/albums']);
 }

@@ -2082,7 +2082,7 @@
             if (sidebarNav && !sidebarNav.querySelector('[data-admin-nav-link]')) {
                 const adminLink = document.createElement('a');
                 adminLink.className = 'sidebar-link';
-                adminLink.href = global.location.protocol === 'file:' ? 'admin.html' : '/admin';
+                adminLink.href = global.location.protocol === 'file:' ? 'admin.html' : '/admin?v=2';
                 adminLink.setAttribute('data-admin-nav-link', '1');
                 if (/\/admin(\.html)?$/i.test(global.location.pathname)) {
                     adminLink.setAttribute('aria-current', 'page');
