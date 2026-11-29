@@ -1,7 +1,6 @@
-# Cloudflare Pages Routing Rules
-/admin /admin.html 200
-/contracts /studio-contracts.html 200
-/invoices /studio-invoices.html 200
-/team /studio-photographers.html 200
-/customers /studio-customers.html 200
-/reports /studio-reports.html 200
+# Cloudflare Pages Routing Aliases (Pretty URLs serves /admin -> admin.html natively)
+/contracts /studio-contracts 200
+/invoices /studio-invoices 200
+/team /studio-photographers 200
+/customers /studio-customers 200
+/reports /studio-reports 200

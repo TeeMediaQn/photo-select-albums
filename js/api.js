@@ -22,7 +22,9 @@
     const nativeFetch = global.fetch.bind(global);
 
     let backendProbePromise = null;
-    let resolvedMockMode = CONFIG.mode === 'mock' || global.location.protocol === 'file:';
+    let resolvedMockMode = CONFIG.mode === 'mock'
+        || global.location.protocol === 'file:'
+        || /\.(pages\.dev|github\.io)$/i.test(global.location.hostname || '');
 
     function getCloudConfig() {
         try {
@@ -643,8 +645,8 @@
                 const albumsMerge = mergeWorkspaceArray(
                     state.albums,
                     cloudWs.albums,
-                    a => String(a?.folder_id || a?.id || ''),
-                    a => SEED_DEMO_FOLDER_IDS.has(String(a?.folder_id || ''))
+                    a => `${Number(a?.user_id || 1)}:${String(a?.folder_id || a?.id || '')}`,
+                    a => Number(a?.user_id || 1) === 1 && SEED_DEMO_FOLDER_IDS.has(String(a?.folder_id || ''))
                 );
                 state.albums = albumsMerge.items;
                 if (albumsMerge.dirty) shouldPush = true;
