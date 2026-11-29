@@ -24,10 +24,10 @@ jobs:
       - name: Assemble static site for GitHub Pages
         run: |
           mkdir -p _site/css _site/js _site/photowedding/logo
-          cp index.html albums.html login.html portfolio.html admin.html admin-users.html admin-permissions.html admin-albums.html dashboard.html my-albums.html profile.html studio-contracts.html studio-invoices.html studio-photographers.html studio-customers.html studio-reports.html 404.html .nojekyll _site/
+          cp index.html albums.html login.html portfolio.html studio-contracts.html studio-invoices.html studio-photographers.html studio-customers.html studio-reports.html 404.html .nojekyll _site/
           cp -r css/* _site/css/
           cp -r js/* _site/js/
-          cp photowedding/index.js photowedding/public-portfolio.json _site/photowedding/
+          cp photowedding/index.js _site/photowedding/
           cp -r photowedding/logo/* _site/photowedding/logo/
 
       - name: Upload GitHub Pages artifact
