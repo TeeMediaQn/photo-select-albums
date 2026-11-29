@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="TEEMEDIA Social Media Avatar">
+  <title>TEEMEDIA Social Avatar</title>
+  <rect width="512" height="512" fill="#171717"/>
+  <rect x="28" y="28" width="456" height="456" fill="none" stroke="#B9A58A" stroke-width="1.2" stroke-opacity="0.55"/>
+  <text x="256" y="232" text-anchor="middle" fill="#F3F0E9" font-family="'Cormorant Garamond', 'Playfair Display', Georgia, serif" font-size="112" font-weight="600" letter-spacing="10">TM</text>
+  <line x1="146" y1="264" x2="366" y2="264" stroke="#B9A58A" stroke-width="1.2"/>
+  <text x="256" y="314" text-anchor="middle" fill="#F3F0E9" font-family="'Inter', 'Manrope', sans-serif" font-size="22" font-weight="500" letter-spacing="11">TEEMEDIA</text>
+  <text x="256" y="346" text-anchor="middle" fill="#777777" font-family="'Inter', 'Manrope', sans-serif" font-size="11" font-weight="500" letter-spacing="4.2">EVERY FRAME. A STORY.</text>
+</svg>
