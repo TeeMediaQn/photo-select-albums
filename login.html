@@ -245,15 +245,15 @@
                 <span>TEEMEDIA</span>
             </a>
             <div class="login-brand-copy">
-                <h1>Không gian làm việc TEEMEDIA</h1>
-                <p>Đăng nhập hoặc tạo tài khoản mới để quản lý album Google Drive, thiết lập Portfolio và theo dõi ảnh khách hàng đã chọn.</p>
+                <h1>Cổng điều hành TEEMEDIA</h1>
+                <p>Không gian quản trị dành riêng cho quản trị viên và nhân sự được cấp quyền để đồng bộ album Google Drive, danh sách ảnh khách đã chọn và thiết lập Portfolio.</p>
                 <div class="login-highlights">
-                    <div class="login-highlight">✨ Đăng ký nhanh tài khoản để sử dụng đầy đủ tính năng</div>
+                    <div class="login-highlight">🔒 Truy cập nội bộ dành cho tài khoản được cấp bởi TEEMEDIA</div>
                     <div class="login-highlight">❤️ Đồng bộ danh sách ảnh khách đã chọn theo từng thư mục</div>
                     <div class="login-highlight">💬 Quản lý Portfolio, hóa đơn in ảnh &amp; lọc file từ máy tính</div>
                 </div>
             </div>
-            <p style="margin:1.5rem 0 0;font-size:.76rem;color:rgba(247,243,234,.68);">Mọi dữ liệu album &amp; lựa chọn được bảo mật và đồng bộ an toàn cùng TEEMEDIA.</p>
+            <p style="margin:1.5rem 0 0;font-size:.76rem;color:rgba(247,243,234,.68);">Hệ thống chỉ cho phép tài khoản đã được cấp quyền truy cập nội bộ. Liên hệ quản trị viên TEEMEDIA nếu cần cấp mới hoặc khôi phục mật khẩu.</p>
         </section>
 
         <section class="login-form-side">
@@ -269,12 +269,11 @@
             </div>
 
             <div class="login-tabs" role="tablist">
-                <button class="login-tab is-active" id="tabLoginBtn" type="button" data-tab="login" role="tab" aria-selected="true">Đăng nhập</button>
-                <button class="login-tab" id="tabRegisterBtn" type="button" data-tab="register" role="tab" aria-selected="false">Đăng ký tài khoản</button>
+                <button class="login-tab is-active" type="button" data-tab="login">Đăng nhập nội bộ</button>
             </div>
 
             <form class="login-form is-active" id="loginForm" data-panel="login">
-                <label>Email hoặc ID tài khoản
+                <label>Email hoặc ID được cấp
                     <input id="loginIdentifier" name="login_id" type="text" required autocomplete="username" placeholder="Nhập email hoặc ID tài khoản...">
                 </label>
                 <label>Mật khẩu
@@ -282,39 +281,15 @@
                 </label>
                 <div class="login-row">
                     <label class="login-remember"><input type="checkbox" name="remember_me" value="1" checked> Ghi nhớ đăng nhập</label>
-                    <button class="login-link-btn" id="switchToRegisterBtn" type="button">Chưa có tài khoản? Đăng ký</button>
                 </div>
                 <button class="button button-primary" type="submit">Đăng nhập vào hệ thống</button>
-            </form>
-
-            <form class="login-form" id="registerForm" data-panel="register">
-                <label>Họ và tên / Tên studio
-                    <input id="regName" name="name" type="text" required autocomplete="name" placeholder="Ví dụ: Nguyễn Minh / Studio Ánh Dương">
-                </label>
-                <label>Email đăng nhập
-                    <input id="regEmail" name="email" type="email" required autocomplete="email" placeholder="ten@example.com">
-                </label>
-                <label>Số điện thoại / Zalo (không bắt buộc)
-                    <input id="regPhone" name="phone" type="tel" autocomplete="tel" placeholder="09xx xxx xxx">
-                </label>
-                <label>Mật khẩu (tối thiểu 6 ký tự)
-                    <input id="regPassword" name="password" type="password" required minlength="6" autocomplete="new-password" placeholder="Tạo mật khẩu...">
-                </label>
-                <label>Xác nhận mật khẩu
-                    <input id="regConfirmPassword" name="confirm_password" type="password" required minlength="6" autocomplete="new-password" placeholder="Nhập lại mật khẩu...">
-                </label>
-                <div class="login-row">
-                    <span></span>
-                    <button class="login-link-btn" id="switchToLoginBtn" type="button">Đã có tài khoản? Đăng nhập</button>
-                </div>
-                <button class="button button-primary" type="submit">Tạo tài khoản và bắt đầu</button>
             </form>
 
             <p class="login-status" id="loginStatus" role="status"></p>
         </section>
     </main>
 
-    <script src="js/api.js?v=20261129g"></script>
+    <script src="js/api.js?v=20261129h"></script>
     <script>
         (() => {
             const params = new URLSearchParams(window.location.search);
@@ -330,26 +305,6 @@
             const redirectTarget = normalizeTarget(params.get('to') || params.get('redirect'));
             const forceSwitch = params.get('switch') === '1';
             const statusEl = document.getElementById('loginStatus');
-            const tabButtons = [...document.querySelectorAll('.login-tab[data-tab]')];
-            const authForms = [...document.querySelectorAll('.login-form[data-panel]')];
-
-            function switchAuthTab(tabName) {
-                const target = tabName === 'register' ? 'register' : 'login';
-                tabButtons.forEach((btn) => {
-                    const active = btn.dataset.tab === target;
-                    btn.classList.toggle('is-active', active);
-                    btn.setAttribute('aria-selected', active ? 'true' : 'false');
-                });
-                authForms.forEach((form) => {
-                    form.classList.toggle('is-active', form.dataset.panel === target);
-                });
-                statusEl.textContent = '';
-                statusEl.className = 'login-status';
-                const focusTarget = target === 'register'
-                    ? document.getElementById('regName')
-                    : document.getElementById('loginIdentifier');
-                focusTarget?.focus();
-            }
 
             async function checkExistingSession() {
                 try {
@@ -372,36 +327,10 @@
                 } catch {}
             }
 
-            async function submitAuth(form, actionType) {
+            async function submitAuth(form) {
                 const payload = Object.fromEntries(new FormData(form));
-                payload.action = actionType;
-                if (actionType === 'register') {
-                    const name = String(payload.name || '').trim();
-                    const email = String(payload.email || '').trim();
-                    const pw = String(payload.password || '');
-                    const confirmPw = String(payload.confirm_password || '');
-                    if (name.length < 2) {
-                        statusEl.textContent = 'Vui lòng nhập họ tên tối thiểu 2 ký tự.';
-                        statusEl.className = 'login-status is-error';
-                        return;
-                    }
-                    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-                        statusEl.textContent = 'Email đăng ký không hợp lệ.';
-                        statusEl.className = 'login-status is-error';
-                        return;
-                    }
-                    if (pw.length < 6) {
-                        statusEl.textContent = 'Mật khẩu phải có ít nhất 6 ký tự.';
-                        statusEl.className = 'login-status is-error';
-                        return;
-                    }
-                    if (pw !== confirmPw) {
-                        statusEl.textContent = 'Mật khẩu xác nhận không khớp.';
-                        statusEl.className = 'login-status is-error';
-                        return;
-                    }
-                }
-                statusEl.textContent = actionType === 'register' ? 'Đang tạo tài khoản...' : 'Đang xác thực...';
+                payload.action = 'login';
+                statusEl.textContent = 'Đang xác thực...';
                 statusEl.className = 'login-status';
                 try {
                     const res = await fetch('photowedding/app.php', {
@@ -411,9 +340,9 @@
                     });
                     const result = await res.json();
                     if (!res.ok || !result.success) {
-                        throw new Error(result.message || (actionType === 'register' ? 'Không thể đăng ký tài khoản.' : 'Không thể đăng nhập.'));
+                        throw new Error(result.message || 'Không thể đăng nhập.');
                     }
-                    statusEl.textContent = result.message || (actionType === 'register' ? 'Đăng ký thành công!' : 'Đăng nhập thành công!');
+                    statusEl.textContent = result.message || 'Đăng nhập thành công!';
                     statusEl.className = 'login-status is-success';
                     window.location.replace(redirectTarget);
                 } catch (err) {
@@ -422,14 +351,7 @@
                 }
             }
 
-            tabButtons.forEach((btn) => btn.addEventListener('click', () => switchAuthTab(btn.dataset.tab)));
-            document.getElementById('switchToRegisterBtn')?.addEventListener('click', () => switchAuthTab('register'));
-            document.getElementById('switchToLoginBtn')?.addEventListener('click', () => switchAuthTab('login'));
-            document.getElementById('loginForm').addEventListener('submit', e => { e.preventDefault(); submitAuth(e.currentTarget, 'login'); });
-            document.getElementById('registerForm').addEventListener('submit', e => { e.preventDefault(); submitAuth(e.currentTarget, 'register'); });
-            if (params.get('tab') === 'register' || params.get('mode') === 'register') {
-                switchAuthTab('register');
-            }
+            document.getElementById('loginForm').addEventListener('submit', e => { e.preventDefault(); submitAuth(e.currentTarget); });
             checkExistingSession();
         })();
     </script>
