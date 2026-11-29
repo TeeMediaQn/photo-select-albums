@@ -224,6 +224,18 @@
 
             case 'load_public_portfolio': {
                 try {
+                    const res = await nativeFetch(`${getAppBasePrefix()}photowedding/public-portfolio.json`, { cache: 'no-store' });
+                    if (res.ok) {
+                        const pub = await res.json();
+                        return {
+                            success: true,
+                            curated: true,
+                            studio: { name: 'TEEMEDIA', phone: '0386 038 930', email: '' },
+                            ...pub
+                        };
+                    }
+                } catch {}
+                try {
                     const cached = JSON.parse(localStorage.getItem(PUBLIC_PORTFOLIO_PREVIEW_KEY) || 'null');
                     if (cached) return { success: true, curated: true, ...cached };
                 } catch {}
@@ -231,7 +243,7 @@
                     success: true,
                     curated: true,
                     updated_at: null,
-                    studio: { name: 'TEEMEDIA', phone: '', email: '' },
+                    studio: { name: 'TEEMEDIA', phone: '0386 038 930', email: '' },
                     albums: [],
                     photos: []
                 };
