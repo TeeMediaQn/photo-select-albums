@@ -20,7 +20,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
-    <link rel="stylesheet" href="css/home.css?v=20261129e">
+    <link rel="stylesheet" href="css/home.css?v=20261129f">
 <script>window.__APP_USER__ = {"id":0,"name":"","email":"","phone":""};window.__SHARED_FOLDER_ID__ = "";window.__SHARED_OWNER_USER_ID__ = 0;window.__SHARED_ALBUM_ALLOW_SAVE__ = true;</script></head>
 <body class="studio-auth-pending">
     <script>
@@ -171,6 +171,10 @@
                         <strong class="setup-summary-value" id="setupSelectedAlbumsCount">0</strong>
                     </article>
                     <article class="setup-summary-card">
+                        <span class="setup-summary-label">Album nổi bật</span>
+                        <strong class="setup-summary-value" id="setupFeaturedAlbumsCount">0</strong>
+                    </article>
+                    <article class="setup-summary-card">
                         <span class="setup-summary-label">Tổng ảnh Portfolio</span>
                         <strong class="setup-summary-value" id="setupSelectedPhotosCount">0</strong>
                     </article>
@@ -199,10 +203,16 @@
                     <form id="setupAlbumEditor" class="setup-album-editor" hidden>
                         <div class="setup-editor-head">
                             <h3 id="setupEditorHeading">Chỉnh sửa thông tin album</h3>
-                            <label class="setup-editor-switch">
-                                <input id="setupEditAlbumVisible" type="checkbox" checked>
-                                <span>Hiển thị trên Portfolio</span>
-                            </label>
+                            <div class="setup-editor-switches">
+                                <label class="setup-editor-switch">
+                                    <input id="setupEditAlbumFeatured" type="checkbox" checked>
+                                    <span>★ Bộ sưu tập nổi bật</span>
+                                </label>
+                                <label class="setup-editor-switch">
+                                    <input id="setupEditAlbumVisible" type="checkbox" checked>
+                                    <span>Hiển thị trên Portfolio</span>
+                                </label>
+                            </div>
                         </div>
                         <div class="setup-editor-grid">
                             <label>
@@ -814,9 +824,9 @@
         </div>
     </div>
 
-    <script src="js/api.js?v=20261129e"></script>
+    <script src="js/api.js?v=20261129f"></script>
     <script src="js/local-filter.js?v=20261128d"></script>
-    <script src="photowedding/index.js?v=20261129e"></script>
-    <script src="js/portfolio-setup.js?v=20261129e"></script>
+    <script src="photowedding/index.js?v=20261129f"></script>
+    <script src="js/portfolio-setup.js?v=20261129f"></script>
 </body>
 </html>

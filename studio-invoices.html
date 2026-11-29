@@ -14,13 +14,17 @@
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0" rel="stylesheet">
     <script src="js/theme-init.js"></script>
-    <link rel="stylesheet" href="css/tokens.css">
-    <link rel="stylesheet" href="css/layout.css">
-    <link rel="stylesheet" href="css/modals.css">
-    <link rel="stylesheet" href="css/responsive.css">
+    <link rel="stylesheet" href="css/tokens.css?v=20261129f">
+    <link rel="stylesheet" href="css/layout.css?v=20261129f">
+    <link rel="stylesheet" href="css/modals.css?v=20261129f">
+    <link rel="stylesheet" href="css/responsive.css?v=20261129f">
     <script defer src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
     <style>
+        :root {
+            --ink: var(--text);
+            --accent-soft: rgba(185, 165, 138, 0.14);
+        }
         .invoice-page-head {
             display: flex;
             align-items: flex-end;
@@ -42,10 +46,34 @@
             flex-wrap: wrap;
         }
         .invoice-flow-stack {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            gap: 1.35rem;
+            width: 100%;
+            max-width: none;
+            align-items: start;
+        }
+        .invoice-main-column {
             display: flex;
             flex-direction: column;
             gap: 1.35rem;
-            max-width: 1120px;
+            min-width: 0;
+        }
+        .invoice-preview-column {
+            min-width: 0;
+        }
+        @media (min-width: 1260px) {
+            .invoice-flow-stack {
+                grid-template-columns: minmax(0, 1.18fr) minmax(440px, 0.82fr);
+            }
+            .invoice-preview-column {
+                position: sticky;
+                top: 86px;
+            }
+        }
+        .catalog-setup-panel {
+            margin-bottom: 1.35rem;
+            width: 100%;
         }
         .invoice-card {
             background: var(--surface);
@@ -546,6 +574,7 @@
             border-bottom: 1px solid #d7cbbd;
             font-size: 0.75rem;
             color: #2f2822;
+            white-space: nowrap;
         }
         .sheet-table td {
             padding: 0.52rem 0.5rem;
@@ -784,25 +813,26 @@
                 </div>
             </section>
 
-            <div class="invoice-flow-stack">
-                <section class="invoice-card catalog-setup-panel" id="catalogSetupCard" hidden>
-                    <div class="invoice-section-head" style="margin-top:0;">
-                        <div>
-                            <h2 class="invoice-section-title">Setup Sản phẩm &amp; Đơn giá mặc định</h2>
-                            <p class="invoice-section-sub">Danh mục sản phẩm này xuất hiện trong dropdown của từng dòng khi lập hóa đơn.</p>
-                        </div>
-                        <button class="button" type="button" id="closeCatalogSetupBtn">Đóng</button>
+            <section class="invoice-card catalog-setup-panel" id="catalogSetupCard" hidden>
+                <div class="invoice-section-head" style="margin-top:0;">
+                    <div>
+                        <h2 class="invoice-section-title">Setup Sản phẩm &amp; Đơn giá mặc định</h2>
+                        <p class="invoice-section-sub">Danh mục sản phẩm này xuất hiện trong dropdown của từng dòng khi lập hóa đơn.</p>
                     </div>
-                    <div class="catalog-add-row">
-                        <input id="newCatName" type="text" placeholder="Tên sản phẩm (VD: Ảnh ép gỗ 20×30)">
-                        <input id="newCatPrice" type="number" min="0" step="1000" placeholder="Đơn giá (VNĐ)">
-                        <input id="newCatNote" type="text" placeholder="Ghi chú mặc định (tùy chọn)">
-                        <button class="button button-primary" id="addCatalogProductBtn" type="button">＋ Thêm</button>
-                    </div>
-                    <div class="catalog-list" id="catalogItemsList"></div>
-                    <p class="inv-status-banner" id="catalogStatusMsg" role="status"></p>
-                </section>
+                    <button class="button" type="button" id="closeCatalogSetupBtn">Đóng</button>
+                </div>
+                <div class="catalog-add-row">
+                    <input id="newCatName" type="text" placeholder="Tên sản phẩm (VD: Ảnh ép gỗ 20×30)">
+                    <input id="newCatPrice" type="number" min="0" step="1000" placeholder="Đơn giá (VNĐ)">
+                    <input id="newCatNote" type="text" placeholder="Ghi chú mặc định (tùy chọn)">
+                    <button class="button button-primary" id="addCatalogProductBtn" type="button">＋ Thêm</button>
+                </div>
+                <div class="catalog-list" id="catalogItemsList"></div>
+                <p class="inv-status-banner" id="catalogStatusMsg" role="status"></p>
+            </section>
 
+            <div class="invoice-flow-stack">
+                <div class="invoice-main-column">
                 <form class="invoice-card" id="invoiceEditorCard" novalidate>
                     <div class="invoice-section-head">
                         <div>
@@ -917,18 +947,19 @@
                         <div class="inv-saved-empty">Đang tải danh sách phiếu giao hàng...</div>
                     </div>
                 </section>
+                </div>
 
-                <section aria-label="Bản xem trước Phiếu giao hàng">
+                <section class="invoice-preview-column" aria-label="Bản xem trước Phiếu giao hàng">
                     <div class="invoice-sheet" id="invoicePreviewSheet"></div>
                 </section>
             </div>
         </main>
     </div>
 
-    <script src="js/api.js?v=20261128c"></script>
+    <script src="js/api.js?v=20261129f"></script>
     <script src="js/theme.js"></script>
     <script src="js/state.js"></script>
     <script src="js/dialog.js"></script>
-    <script src="js/invoices.js?v=20261128c"></script>
+    <script src="js/invoices.js?v=20261129f"></script>
 </body>
 </html>
