@@ -240,23 +240,7 @@ switch ($action) {
         jsonOut(['success' => true, 'message' => 'Đăng nhập thành công.', 'user' => $row]);
 
     case 'register':
-        $name = trim((string)($body['name'] ?? ''));
-        $email = strtolower(trim((string)($body['email'] ?? '')));
-        $phone = trim((string)($body['phone'] ?? ''));
-        $password = (string)($body['password'] ?? '');
-        $confirmPw = array_key_exists('confirm_password', $body) ? (string)$body['confirm_password'] : $password;
-        if (mb_strlen($name) < 2) jsonOut(['success' => false, 'message' => 'Vui lòng nhập họ tên hoặc tên Studio (tối thiểu 2 ký tự).'], 400);
-        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) jsonOut(['success' => false, 'message' => 'Email đăng ký không hợp lệ.'], 400);
-        if (strlen($password) < 6) jsonOut(['success' => false, 'message' => 'Mật khẩu phải có ít nhất 6 ký tự.'], 400);
-        if ($password !== $confirmPw) jsonOut(['success' => false, 'message' => 'Mật khẩu xác nhận không khớp.'], 400);
-        $dupStmt = $pdo->prepare('SELECT id FROM users WHERE LOWER(email) = ? LIMIT 1');
-        $dupStmt->execute([$email]);
-        if ($dupStmt->fetch()) jsonOut(['success' => false, 'message' => 'Email này đã được đăng ký. Hãy đăng nhập hoặc dùng email khác.'], 409);
-        $pdo->prepare('INSERT INTO users (name, email, phone, password_hash, status) VALUES (?, ?, ?, ?, ?)')
-            ->execute([$name, $email, $phone, password_hash($password, PASSWORD_DEFAULT), 'active']);
-        $newId = (int)$pdo->lastInsertId();
-        $_SESSION['user_id'] = $newId;
-        jsonOut(['success' => true, 'message' => 'Đăng ký tài khoản thành công!', 'user' => currentUser($pdo)]);
+        jsonOut(['success' => false, 'message' => 'Chức năng tự đăng ký tài khoản hiện đã đóng. Vui lòng liên hệ quản trị viên TEEMEDIA để được cấp tài khoản.'], 403);
 
     case 'change_password':
         if ($uid <= 0) { http_response_code(401); echo 'Vui lòng đăng nhập.'; exit; }
