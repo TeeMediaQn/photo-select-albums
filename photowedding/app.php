@@ -1375,13 +1375,17 @@ switch ($action) {
         $primary = $pdo->query("SELECT name, email, phone FROM users WHERE role = 'admin' ORDER BY id ASC LIMIT 1")->fetch();
         $raw = $pdo->query("SELECT state_value FROM kv_state WHERE state_key = 'portfolioSetup' LIMIT 1")->fetchColumn();
         $portfolio = $raw ? (json_decode((string)$raw, true) ?: []) : [];
+        if (empty($portfolio['albums']) && is_file(__DIR__ . '/public-portfolio.json')) {
+            $pub = json_decode((string)file_get_contents(__DIR__ . '/public-portfolio.json'), true);
+            if (is_array($pub)) $portfolio = $pub;
+        }
         jsonOut([
             'success' => true,
             'curated' => true,
             'updated_at' => $portfolio['updated_at'] ?? null,
             'studio' => [
                 'name' => $primary['name'] ?? 'TEEMEDIA',
-                'phone' => $primary['phone'] ?? '',
+                'phone' => $primary['phone'] ?? '0386 038 930',
                 'email' => $primary['email'] ?? '',
             ],
             'albums' => $portfolio['albums'] ?? [],
