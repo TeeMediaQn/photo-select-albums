@@ -183,6 +183,15 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
     }
 
+    function syncCloudApi(path, method = 'POST', body = null) {
+        if (global.location.protocol === 'file:') return;
+        try {
+            const opts = { method, headers: { 'Content-Type': 'application/json' } };
+            if (body) opts.body = JSON.stringify(body);
+            global.fetch(path, opts).catch(() => {});
+        } catch {}
+    }
+
     // Session Management
     function getSession() {
         try {
@@ -301,6 +310,14 @@
 
             db.studios.unshift(newStudio);
             saveLocalDb(db);
+            syncCloudApi('/api/admin/studios', 'POST', {
+                slug: cleanSlug,
+                name: newStudio.name,
+                email: newStudio.email,
+                password: newStudio.password_hash,
+                phone: newStudio.phone,
+                plan_id: newStudio.plan_id
+            });
             return newStudio;
         },
 
@@ -310,6 +327,7 @@
             if (!studio) throw new Error('Không tìm thấy Studio');
             studio.status = newStatus || (studio.status === 'active' ? 'suspended' : 'active');
             saveLocalDb(db);
+            syncCloudApi('/api/admin/studios', 'PUT', { id: studio.id, status: studio.status });
             return studio;
         },
 
@@ -321,6 +339,7 @@
             studio.plan_id = plan.id;
             studio.storage_limit_mb = plan.storage_limit_mb;
             saveLocalDb(db);
+            syncCloudApi('/api/admin/studios', 'PUT', { id: studio.id, plan_id: plan.id });
             return studio;
         },
 
@@ -331,6 +350,7 @@
             db.photos = db.photos.filter(p => p.studio_id !== Number(studioId));
             db.customers = db.customers.filter(c => c.studio_id !== Number(studioId));
             saveLocalDb(db);
+            syncCloudApi('/api/admin/studios?id=' + encodeURIComponent(studioId), 'DELETE');
             return true;
         },
 

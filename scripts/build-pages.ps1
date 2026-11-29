@@ -11,6 +11,7 @@ New-Item -ItemType Directory -Path (Join-Path $OutDir 'photowedding\logo') -Forc
 
 $topFiles = @(
     'index.html',
+    'legacy-index.html',
     'portfolio.html',
     'albums.html',
     'login.html',
@@ -21,11 +22,7 @@ $topFiles = @(
     'studio-reports.html',
     '404.html',
     '.nojekyll',
-    '_redirects',
-    'schema.sql',
-    'wrangler.toml',
-    'README.md',
-    'CLOUDFLARE_GUIDE.md'
+    '_redirects'
 )
 
 foreach ($f in $topFiles) {
@@ -46,9 +43,6 @@ if (Test-Path (Join-Path $Root 'studio')) {
 }
 if (Test-Path (Join-Path $Root 'client')) {
     Copy-Item (Join-Path $Root 'client') (Join-Path $OutDir 'client') -Recurse -Force
-}
-if (Test-Path (Join-Path $Root 'functions')) {
-    Copy-Item (Join-Path $Root 'functions') (Join-Path $OutDir 'functions') -Recurse -Force
 }
 
 Write-Host "Built static GitHub Pages bundle at: $OutDir"

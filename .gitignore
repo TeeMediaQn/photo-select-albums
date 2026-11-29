@@ -2,3 +2,5 @@ data/db.json
 data/config.json
 data/*.sqlite
 dist/
+node_modules/
+.wrangler/
