@@ -679,7 +679,7 @@ function Handle-ApiRequest($Context, $Db, $SessionCtx) {
             } | Select-Object -First 1
 
             if (-not $found -or -not (Test-Password $password $found['passwordSalt'] $found['passwordHash'])) {
-                Send-Json $Context 401 @{ success = $false; message = 'Email/ID hoặc mật khẩu không đúng.' }
+                Send-Json $Context 401 @{ success = $false; message = 'Email/ID hoặc mật khẩu không đúng. Chỉ tài khoản được cấp mới có thể đăng nhập.' }
                 return
             }
             if ($found['status'] -eq 'disabled') {
@@ -695,53 +695,7 @@ function Handle-ApiRequest($Context, $Db, $SessionCtx) {
         }
 
         'register' {
-            $name = ([string]$body['name']).Trim()
-            $email = ([string]$body['email']).Trim().ToLowerInvariant()
-            $phone = ([string]$body['phone']).Trim()
-            $password = [string]$body['password']
-            $confirmPw = if ($body.ContainsKey('confirm_password')) { [string]$body['confirm_password'] } else { $password }
-
-            if ($name.Length -lt 2) {
-                Send-Json $Context 400 @{ success = $false; message = 'Vui lòng nhập họ tên hoặc tên Studio (tối thiểu 2 ký tự).' }
-                return
-            }
-            if ($email -notmatch '^[^\s@]+@[^\s@]+\.[^\s@]+$') {
-                Send-Json $Context 400 @{ success = $false; message = 'Email đăng ký không hợp lệ.' }
-                return
-            }
-            if ($password.Length -lt 6) {
-                Send-Json $Context 400 @{ success = $false; message = 'Mật khẩu phải có ít nhất 6 ký tự.' }
-                return
-            }
-            if ($password -ne $confirmPw) {
-                Send-Json $Context 400 @{ success = $false; message = 'Mật khẩu xác nhận không khớp.' }
-                return
-            }
-            $dup = $Db['users'] | Where-Object { ([string]$_['email']).ToLowerInvariant() -eq $email } | Select-Object -First 1
-            if ($dup) {
-                Send-Json $Context 409 @{ success = $false; message = 'Email này đã được đăng ký. Hãy đăng nhập hoặc dùng email khác.' }
-                return
-            }
-
-            $pw = New-PasswordRecord $password
-            $newId = Get-NextId $Db
-            $newUser = @{
-                id = $newId
-                name = $name
-                email = $email
-                phone = $phone
-                passwordSalt = $pw.salt
-                passwordHash = $pw.hash
-                status = 'active'
-                avatar = ''
-                created_at = (Get-NowIso)
-            }
-            $Db['users'] = @($Db['users']) + $newUser
-            $SessionCtx.session['userId'] = [int]$newId
-            $SessionCtx.session['remember'] = $true
-            Save-Db $Db
-            $userOut = @{ id = [int]$newId; name = $name; email = $email; phone = $phone; status = 'active'; avatar = '' }
-            Send-Json $Context 200 @{ success = $true; message = 'Đăng ký tài khoản thành công!'; user = $userOut }
+            Send-Json $Context 403 @{ success = $false; message = 'Chức năng tự đăng ký tài khoản hiện đã đóng. Vui lòng liên hệ quản trị viên TEEMEDIA để được cấp tài khoản.' }
             return
         }
 
