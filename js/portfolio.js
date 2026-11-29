@@ -1,8 +1,8 @@
 /**
- * selectphoto Public Portfolio — Trưng bày các bộ ảnh theo chủ đề được Studio Setup.
- * Giao diện tối giản ưu tiên ảnh: không hiển thị tên file, không nút tim, không bộ lọc tên khách.
+ * TEEMEDIA – Photography Portfolio 2.0
+ * Editorial exhibition & dynamic Google Drive / Firebase hydration (VI / EN).
  */
-(function initPortfolioHome(global) {
+(function initTeemediaPortfolio(global) {
     const params = new URLSearchParams(global.location.search);
     if (params.has('share') || params.has('folder')) return;
 
@@ -12,7 +12,155 @@
     if (!API) return;
 
     const PREVIEW_DRAFT_KEY = 'teemediaPortfolioPreviewDraft_v1';
+    const LANG_STORAGE_KEY = 'teemediaPortfolioLang_v1';
     const isPreviewMode = params.get('preview') === '1';
+
+    const CATEGORY_LABELS = {
+        PORTRAIT: { vi: 'CHÂN DUNG', en: 'PORTRAIT' },
+        EVENT: { vi: 'SỰ KIỆN', en: 'EVENT' },
+        'TRAVEL & LANDSCAPE': { vi: 'DU LỊCH & PHONG CẢNH', en: 'TRAVEL & LANDSCAPE' },
+        LIFESTYLE: { vi: 'ĐỜI THƯỜNG', en: 'LIFESTYLE' },
+        WEDDING: { vi: 'PHÓNG SỰ CƯỚI', en: 'WEDDING' },
+        GRADUATION: { vi: 'KỶ YẾU', en: 'GRADUATION' },
+        SPORTS: { vi: 'THỂ THAO', en: 'SPORTS' }
+    };
+
+    const I18N = {
+        vi: {
+            navCollections: 'BỘ SƯU TẬP',
+            navGallery: 'ẢNH ĐÃ CHỤP',
+            navAbout: 'GIỚI THIỆU',
+            navContact: 'LIÊN HỆ',
+            heroKicker: 'TEEMEDIA · Nhiếp Ảnh Nghệ Thuật & Kể Chuyện Bằng Hình Ảnh',
+            heroDesc: 'Không gian triển lãm nhiếp ảnh tối giản và tinh tế — giúp bạn chọn nhanh bộ ảnh đúng với nhu cầu từ chân dung, phóng sự cưới, kỷ yếu đến sự kiện.',
+            heroCta: 'KHÁM PHÁ BỘ SƯU TẬP',
+            statCollections: 'Bộ sưu tập',
+            statFrames: 'Khung hình',
+            collectionsEyebrow: 'Chọn Theo Nhu Cầu',
+            collectionsTitle: 'Bộ Sưu Tập Nổi Bật',
+            collectionsLead: 'Khám phá từng chủ đề chụp ảnh tại TEEMEDIA. Chạm vào bộ sưu tập phù hợp với nhu cầu của bạn để xem toàn bộ tác phẩm bên dưới.',
+            loadingCollections: 'Đang tải các bộ sưu tập...',
+            emptyCollections: 'Hiện chưa có bộ sưu tập nào được xuất bản lên Portfolio.',
+            galleryEyebrowAll: 'Góc Nhìn Thực Tế',
+            galleryTitleAll: 'Một Số Ảnh Theo Thể Loại Đã Chụp',
+            galleryDescAll: 'Xem nhanh một số khung hình thực tế trong các thể loại TEEMEDIA đã chụp, hoặc chọn riêng từng bộ sưu tập bên trên.',
+            galleryDescAlbum: 'Chạm vào từng bức ảnh để thưởng thức ở chế độ toàn màn hình.',
+            loadingPhotos: 'Đang tải tác phẩm...',
+            emptyPhotos: 'Chưa có khung hình nào trong bộ sưu tập này.',
+            framesUnit: 'ẢNH',
+            viewCollection: 'Xem bộ ảnh →',
+            viewingCollection: 'Đang xem bộ ảnh ↓',
+            allTab: 'Tất cả',
+            aboutEyebrow: 'Về TEEMEDIA',
+            aboutTitle: 'Nhiếp Ảnh Nghệ Thuật & Kể Chuyện Bằng Hình Ảnh',
+            aboutQuote: '“Mỗi khung hình đều giữ lại một khoảng lặng, một nhịp thở và một câu chuyện sống mãi cùng thời gian.”',
+            aboutCopy1: '<strong>TEEMEDIA</strong> theo đuổi ngôn ngữ nhiếp ảnh tối giản và giàu tính điện ảnh — nơi bố cục tinh gọn, sắc độ trầm ấm và cảm xúc chân thực luôn được đặt lên hàng đầu.',
+            aboutCopy2: 'Từ chân dung nghệ thuật, phóng sự cưới, lễ tốt nghiệp cho đến sự kiện và hành trình du lịch, mỗi bộ sưu tập được biên tập như một ấn phẩm triển lãm độc bản dành riêng cho bạn.',
+            pillar1Label: 'Triết lý',
+            pillar1Value: 'Tối Giản Sang Trọng',
+            pillar2Label: 'Góc nhìn',
+            pillar2Value: 'Kể Chuyện Tinh Tế',
+            pillar3Label: 'Cam kết',
+            pillar3Value: 'Ánh Sáng Vượt Thời Gian',
+            contactEyebrow: 'Liên Hệ TEEMEDIA',
+            contactTitle: 'Bắt Đầu Câu Chuyện Hình Ảnh Của Bạn',
+            contactLead: 'Liên hệ trực tiếp với TEEMEDIA để được tư vấn gói chụp, ý tưởng bộ ảnh hoặc đặt lịch chụp riêng theo nhu cầu.',
+            contactCta: 'Gửi Lời Nhắn Nhanh',
+            footerTagline: 'Nhiếp Ảnh Nghệ Thuật & Kể Chuyện Bằng Hình Ảnh',
+            chatToggle: 'Tư Vấn · Zalo',
+            chatSub: 'Liên hệ Zalo <strong>0386 038 930</strong> hoặc gửi lời nhắn trực tiếp bên dưới.',
+            chatZalo: 'Chat qua Zalo (0386 038 930)',
+            chatEmpty: 'Chia sẻ cùng TEEMEDIA nhu cầu chụp ảnh hoặc lịch dự kiến của bạn.',
+            chatPlaceholder: 'Nội dung lời nhắn...',
+            chatSend: 'Gửi tin nhắn'
+        },
+        en: {
+            navCollections: 'COLLECTIONS',
+            navGallery: 'GALLERY',
+            navAbout: 'ABOUT',
+            navContact: 'CONTACT',
+            heroKicker: 'TEEMEDIA · Creative Photography & Visual Storytelling',
+            heroDesc: 'A refined exhibition space crafted to help you browse curated collections first — from portraits, weddings and graduations to editorial events.',
+            heroCta: 'EXPLORE COLLECTIONS',
+            statCollections: 'Collections',
+            statFrames: 'Curated Frames',
+            collectionsEyebrow: 'Curated By Need',
+            collectionsTitle: 'Featured Collections',
+            collectionsLead: 'Explore photography collections by theme. Select any collection below to view its curated gallery frames.',
+            loadingCollections: 'Loading collections...',
+            emptyCollections: 'No collections have been published to the portfolio yet.',
+            galleryEyebrowAll: 'Selected Moments',
+            galleryTitleAll: 'Moments Across Genres',
+            galleryDescAll: 'Browse real photographs captured by TEEMEDIA across our photography genres, or filter by collection.',
+            galleryDescAlbum: 'Tap any photograph to experience it in full-screen lightbox mode.',
+            loadingPhotos: 'Loading photographs...',
+            emptyPhotos: 'No frames available in this collection yet.',
+            framesUnit: 'FRAMES',
+            viewCollection: 'View Collection →',
+            viewingCollection: 'Viewing Collection ↓',
+            allTab: 'All',
+            aboutEyebrow: 'About TEEMEDIA',
+            aboutTitle: 'Creative Photography & Visual Storytelling',
+            aboutQuote: '“Every frame holds a silence, a breath, and a story that outlives the moment.”',
+            aboutCopy1: '<strong>TEEMEDIA</strong> embraces minimal luxury and cinematic visual storytelling — prioritizing clean composition, warm tonal depth, and honest emotion.',
+            aboutCopy2: 'From intimate portraits, weddings, and graduations to events and travel narratives, every album is curated as a timeless visual exhibition.',
+            pillar1Label: 'Philosophy',
+            pillar1Value: 'Minimal Luxury',
+            pillar2Label: 'Approach',
+            pillar2Value: 'Editorial Eye',
+            pillar3Label: 'Promise',
+            pillar3Value: 'Timeless Light',
+            contactEyebrow: 'Contact TEEMEDIA',
+            contactTitle: 'Begin Your Visual Story',
+            contactLead: 'Connect directly with TEEMEDIA to discuss creative concepts, packages, or reserve your upcoming session.',
+            contactCta: 'Send Direct Note',
+            footerTagline: 'Creative Photography & Visual Storytelling',
+            chatToggle: 'Inquiry · Zalo',
+            chatSub: 'Reach us on Zalo <strong>0386 038 930</strong> or leave a direct message below.',
+            chatZalo: 'Chat via Zalo (0386 038 930)',
+            chatEmpty: 'Share your photography needs or preferred dates with TEEMEDIA.',
+            chatPlaceholder: 'Write your message...',
+            chatSend: 'Send Message'
+        }
+    };
+
+    function getSavedLang() {
+        try {
+            const val = localStorage.getItem(LANG_STORAGE_KEY);
+            return val === 'en' ? 'en' : 'vi';
+        } catch {
+            return 'vi';
+        }
+    }
+
+    const state = {
+        lang: getSavedLang(),
+        studio: {
+            name: 'TEEMEDIA',
+            phone: '0386 038 930',
+            email: 'thongtrong10@gmail.com',
+            zalo: '0386038930',
+            facebook: 'https://facebook.com',
+            instagram: 'https://instagram.com'
+        },
+        albums: [],
+        photos: [],
+        activeCategoryFilter: 'ALL',
+        activeAlbumId: 'all',
+        lightboxIndex: -1,
+        visibleLightboxPhotos: [],
+        touchStartX: 0,
+        touchStartY: 0
+    };
+
+    function t(key) {
+        return I18N[state.lang]?.[key] ?? I18N.vi[key] ?? '';
+    }
+
+    function getCategoryLabel(code) {
+        const pair = CATEGORY_LABELS[String(code || '').toUpperCase()] || CATEGORY_LABELS.PORTRAIT;
+        return pair[state.lang] || pair.vi;
+    }
 
     function toAlbumSlug(value) {
         return String(value || '')
@@ -24,94 +172,123 @@
             .replace(/^-+|-+$/g, '');
     }
 
-    const state = {
-        studio: { name: 'selectphoto', phone: '0386 038 930', email: 'thongtrong10@gmail.com', zalo: '0386038930' },
-        albums: [],
-        photos: [],
-        activeAlbumId: 'all',
-        lightboxIndex: -1,
-        visibleLightboxPhotos: []
-    };
+    function inferAlbumCategory(album) {
+        const explicit = String(album?.category || '').trim().toUpperCase();
+        if (explicit && CATEGORY_LABELS[explicit]) return explicit;
+        const name = String(album?.album_name || '').toLowerCase();
+        if (/cưới|wedding|gia tiên|pre-wedding|bride|groom/.test(name)) return 'WEDDING';
+        if (/kỷ yếu|graduation|tốt nghiệp/.test(name)) return 'GRADUATION';
+        if (/sự kiện|event|hội nghị|tiệc/.test(name)) return 'EVENT';
+        if (/du lịch|travel|landscape|đà lạt|biển|núi/.test(name)) return 'TRAVEL & LANDSCAPE';
+        if (/thể thao|sport/.test(name)) return 'SPORTS';
+        if (/lifestyle|đời thường|street/.test(name)) return 'LIFESTYLE';
+        return 'PORTRAIT';
+    }
 
-    function initCarouselRotation() {
-        const slides = [...document.querySelectorAll('.wedding-slide')];
-        const dots = [...document.querySelectorAll('#weddingCarouselDots span')];
-        if (!slides.length || slides.length !== dots.length) return;
+    function applyStaticLanguage() {
+        document.documentElement.lang = state.lang;
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+            const key = el.getAttribute('data-i18n');
+            const val = t(key);
+            if (!val) return;
+            if (val.includes('<strong>')) el.innerHTML = val;
+            else el.textContent = val;
+        });
 
-        let activeSlide = 0;
-        const updateCarousel = () => {
-            const middle = Math.floor(slides.length / 2);
-            slides.forEach((slide, index) => {
-                let position = (index - activeSlide + slides.length) % slides.length;
-                if (position > middle) position -= slides.length;
-                slide.dataset.position = Math.abs(position) > 2 ? 'hidden' : String(position);
-                dots[index].classList.toggle('active', index === activeSlide);
-            });
-        };
+        const chatInput = document.getElementById('adminChatInput');
+        if (chatInput) chatInput.placeholder = t('chatPlaceholder');
 
-        const moveCarousel = direction => {
-            activeSlide = (activeSlide + direction + slides.length) % slides.length;
-            updateCarousel();
-        };
+        document.querySelectorAll('#tmLangSwitch .tm-lang-btn').forEach(btn => {
+            const isActive = btn.dataset.lang === state.lang;
+            btn.classList.toggle('is-active', isActive);
+            btn.setAttribute('aria-pressed', String(isActive));
+        });
+    }
 
-        document.querySelector('.hero-carousel-prev')?.addEventListener('click', () => moveCarousel(-1));
-        document.querySelector('.hero-carousel-next')?.addEventListener('click', () => moveCarousel(1));
-        updateCarousel();
-        if (!global.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            global.setInterval(() => moveCarousel(1), 4500);
+    function setLanguage(lang) {
+        state.lang = lang === 'en' ? 'en' : 'vi';
+        try { localStorage.setItem(LANG_STORAGE_KEY, state.lang); } catch {}
+        applyStaticLanguage();
+        renderCollectionCategoryTabs();
+        renderAlbumCards();
+        renderFilterTabs();
+        renderGalleryHeading();
+        renderPhotoGallery();
+        if (state.lightboxIndex >= 0) {
+            openPortfolioLightbox(state.lightboxIndex);
         }
     }
 
-    function hydrateHeroCarousel(photos) {
-        const carousel = document.getElementById('weddingCarousel');
-        if (!carousel || !photos.length) return;
-        const slides = [...carousel.querySelectorAll('.wedding-slide')];
-        if (!slides.length) return;
-        const step = photos.length > slides.length ? photos.length / slides.length : 1;
-        slides.forEach((slide, idx) => {
-            const photo = photos[Math.min(photos.length - 1, Math.floor(idx * step))];
-            if (!photo) return;
-            const img = slide.querySelector('img');
-            const caption = slide.querySelector('figcaption');
-            if (img) {
-                API.bindDriveImage(img, photo, 'thumb');
-                img.alt = photo.albumName || 'selectphoto';
-                slide.style.cursor = 'pointer';
-                slide.onclick = () => {
-                    selectPortfolioAlbum(photo.portfolioAlbumId || 'all', false);
-                    const visible = getFilteredPortfolioPhotos();
-                    const foundIdx = visible.findIndex(p => String(p.id) === String(photo.id));
-                    if (foundIdx >= 0) openPortfolioLightbox(foundIdx);
-                };
-            }
-            if (caption) {
-                caption.textContent = photo.albumName || 'selectphoto';
-            }
+    function initHeaderAndNav() {
+        const header = document.getElementById('tmHeader');
+        const mobileBtn = document.getElementById('tmMobileMenuBtn');
+        const nav = document.getElementById('tmPrimaryNav');
+
+        const syncScroll = () => {
+            if (!header) return;
+            header.classList.toggle('is-scrolled', global.scrollY > 40);
+        };
+        syncScroll();
+        global.addEventListener('scroll', syncScroll, { passive: true });
+
+        mobileBtn?.addEventListener('click', () => {
+            const open = nav?.classList.toggle('is-open');
+            mobileBtn.setAttribute('aria-expanded', String(Boolean(open)));
         });
+
+        nav?.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => {
+                nav.classList.remove('is-open');
+                mobileBtn?.setAttribute('aria-expanded', 'false');
+            });
+        });
+
+        document.querySelectorAll('#tmLangSwitch .tm-lang-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                setLanguage(btn.dataset.lang || 'vi');
+            });
+        });
+    }
+
+    function hydrateHeroAndAboutMedia() {
+        const heroImg = document.getElementById('tmHeroMainImage');
+        const aboutImg = document.getElementById('tmAboutImage');
+        const primaryCover = state.albums[0]?.coverPhoto || state.photos[0] || null;
+        const secondaryPhoto = state.albums[1]?.coverPhoto || state.photos[Math.min(2, Math.max(0, state.photos.length - 1))] || primaryCover;
+
+        if (heroImg && primaryCover) {
+            heroImg.onload = () => heroImg.classList.add('is-loaded');
+            API.bindDriveImage(heroImg, primaryCover, 'full', () => heroImg.classList.add('is-loaded'));
+            heroImg.alt = `${primaryCover.albumName || 'TEEMEDIA'} — Every Frame. A Story.`;
+        }
+        if (aboutImg && secondaryPhoto) {
+            API.bindDriveImage(aboutImg, secondaryPhoto, 'full');
+            aboutImg.alt = `${secondaryPhoto.albumName || 'TEEMEDIA'} Editorial`;
+        }
     }
 
     function renderStatsAndStudioInfo() {
         const albumStat = document.getElementById('portfolioAlbumCountStat');
         const photoStat = document.getElementById('portfolioPhotoCountStat');
         const phoneEl = document.getElementById('portfolioContactPhone');
-        const emailEl = document.getElementById('portfolioContactEmail');
-        const zaloEl = document.getElementById('portfolioContactZalo');
-        if (albumStat) albumStat.textContent = String(state.albums.length);
-        if (photoStat) photoStat.textContent = String(state.photos.length);
+        const emailTextEl = document.getElementById('portfolioContactEmailText');
+        const emailLinkEl = document.getElementById('portfolioContactEmail');
+        const fbLinkEl = document.getElementById('portfolioContactFacebook');
+        const igLinkEl = document.getElementById('portfolioContactInstagram');
+
+        if (albumStat) albumStat.textContent = String(state.albums.length).padStart(2, '0');
+        if (photoStat) photoStat.textContent = String(state.photos.length).padStart(2, '0');
+
         const cleanPhone = (!state.studio.phone || state.studio.phone === '0901 234 567') ? '0386 038 930' : state.studio.phone;
         const cleanEmail = (!state.studio.email || state.studio.email === 'studio@gmail.com') ? 'thongtrong10@gmail.com' : state.studio.email;
         const cleanZalo = String(state.studio.zalo || cleanPhone || '0386038930').replace(/\D+/g, '') || '0386038930';
-        if (phoneEl) {
-            phoneEl.textContent = cleanPhone;
-            phoneEl.href = `tel:${cleanPhone.replace(/\s+/g, '')}`;
-        }
-        if (emailEl) {
-            emailEl.textContent = cleanEmail;
-            emailEl.href = `mailto:${cleanEmail}`;
-        }
-        if (zaloEl) {
-            zaloEl.href = `https://zalo.me/${cleanZalo}`;
-        }
+
+        if (phoneEl) phoneEl.textContent = cleanPhone;
+        if (emailTextEl) emailTextEl.textContent = cleanEmail;
+        if (emailLinkEl) emailLinkEl.href = `mailto:${cleanEmail}`;
+        if (fbLinkEl && state.studio.facebook) fbLinkEl.href = state.studio.facebook;
+        if (igLinkEl && state.studio.instagram) igLinkEl.href = state.studio.instagram;
+
         document.querySelectorAll('[data-studio-zalo-link]').forEach(link => {
             link.href = `https://zalo.me/${cleanZalo}`;
         });
@@ -129,8 +306,7 @@
                 if (slug) nextUrl.searchParams.set('album', slug);
             }
             const query = nextUrl.searchParams.toString();
-            const cleanTarget = `${nextUrl.pathname}${query ? `?${query}` : ''}${nextUrl.hash || ''}`;
-            global.history.replaceState(null, '', cleanTarget);
+            global.history.replaceState(null, '', `${nextUrl.pathname}${query ? `?${query}` : ''}${nextUrl.hash || ''}`);
         } catch {}
     }
 
@@ -151,95 +327,165 @@
         const titleEl = document.getElementById('portfolioGalleryTitle');
         const descEl = document.getElementById('portfolioGalleryDesc');
         if (state.activeAlbumId === 'all') {
-            if (eyebrowEl) eyebrowEl.textContent = 'Triển lãm tác phẩm';
-            if (titleEl) titleEl.textContent = 'Tất Cả Tác Phẩm Chọn Lọc';
-            if (descEl) descEl.textContent = 'Duyệt toàn bộ khung hình hoặc lọc theo từng album chủ đề.';
+            if (eyebrowEl) eyebrowEl.textContent = t('galleryEyebrowAll');
+            if (titleEl) titleEl.textContent = t('galleryTitleAll');
+            if (descEl) descEl.textContent = t('galleryDescAll');
             return;
         }
         const activeAlbum = state.albums.find(a => String(a.id) === String(state.activeAlbumId));
         if (!activeAlbum) return;
-        if (eyebrowEl) eyebrowEl.textContent = `Bộ ảnh · ${activeAlbum.photoCount} khung hình`;
-        if (titleEl) titleEl.textContent = activeAlbum.album_name || 'Bộ ảnh';
+        if (eyebrowEl) eyebrowEl.textContent = `${getCategoryLabel(activeAlbum.categoryCode)} · ${activeAlbum.photoCount} ${t('framesUnit')}`;
+        if (titleEl) titleEl.textContent = activeAlbum.album_name || 'Collection';
         if (descEl) {
-            descEl.textContent = activeAlbum.description || 'Chạm vào từng bức ảnh để xem ở chế độ toàn màn hình.';
+            descEl.textContent = activeAlbum.description || t('galleryDescAlbum');
         }
     }
 
-    function renderAlbumCards() {
-        const grid = document.getElementById('portfolioAlbumsGrid');
-        if (!grid) return;
+    function renderCollectionCategoryTabs() {
+        const container = document.getElementById('tmCollectionCategoryTabs');
+        if (!container) return;
+        const uniqueCodes = [];
+        state.albums.forEach(a => {
+            if (a.categoryCode && !uniqueCodes.includes(a.categoryCode)) {
+                uniqueCodes.push(a.categoryCode);
+            }
+        });
+        if (uniqueCodes.length <= 1) {
+            container.hidden = true;
+            return;
+        }
+        container.hidden = false;
+        container.replaceChildren();
 
-        if (!state.albums.length) {
-            grid.innerHTML = `<div class="portfolio-empty">
-                <p>Hiện chưa có bộ ảnh nào được xuất bản lên Portfolio.</p>
-            </div>`;
+        const tabs = [
+            { code: 'ALL', label: `${t('allTab')} (${state.albums.length})` },
+            ...uniqueCodes.map(code => {
+                const count = state.albums.filter(a => a.categoryCode === code).length;
+                return { code, label: `${getCategoryLabel(code)} (${count})` };
+            })
+        ];
+
+        tabs.forEach(tab => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `tm-collection-filter-btn${state.activeCategoryFilter === tab.code ? ' is-active' : ''}`;
+            btn.textContent = tab.label;
+            btn.addEventListener('click', () => {
+                state.activeCategoryFilter = tab.code;
+                renderCollectionCategoryTabs();
+                renderAlbumCards();
+            });
+            container.appendChild(btn);
+        });
+    }
+
+    function renderAlbumCards() {
+        const container = document.getElementById('portfolioAlbumsGrid');
+        if (!container) return;
+
+        const visibleAlbums = state.activeCategoryFilter === 'ALL'
+            ? state.albums
+            : state.albums.filter(a => a.categoryCode === state.activeCategoryFilter);
+
+        if (!visibleAlbums.length) {
+            container.innerHTML = `<div class="tm-empty">${t('emptyCollections')}</div>`;
             return;
         }
 
-        grid.replaceChildren();
-        state.albums.forEach(album => {
+        container.replaceChildren();
+        visibleAlbums.forEach((album, idx) => {
             const isActive = String(state.activeAlbumId) === String(album.id);
             const card = document.createElement('article');
-            card.className = `portfolio-album-card${isActive ? ' is-selected-album' : ''}`;
+            card.className = `tm-collection-card${isActive ? ' is-active' : ''}`;
 
-            const visual = document.createElement('div');
-            visual.className = 'portfolio-album-visual portfolio-album-visual--clean';
+            const media = document.createElement('div');
+            media.className = 'tm-collection-media';
             const coverPhoto = album.coverPhoto || album.samples[0] || null;
-
             if (coverPhoto) {
-                const coverImg = document.createElement('img');
-                coverImg.className = 'portfolio-album-cover';
-                coverImg.alt = album.album_name || 'Album ảnh';
-                coverImg.loading = 'lazy';
-                coverImg.decoding = 'async';
-                API.bindDriveImage(coverImg, coverPhoto, 'full');
-                visual.appendChild(coverImg);
-            } else {
-                const placeholder = document.createElement('div');
-                placeholder.className = 'portfolio-album-placeholder';
-                placeholder.textContent = '📷';
-                visual.appendChild(placeholder);
+                const img = document.createElement('img');
+                img.className = 'tm-collection-cover';
+                img.alt = album.album_name || 'TEEMEDIA Collection Cover';
+                img.loading = idx < 2 ? 'eager' : 'lazy';
+                img.decoding = 'async';
+                API.bindDriveImage(img, coverPhoto, 'full');
+                media.appendChild(img);
+            }
+
+            const vignette = document.createElement('div');
+            vignette.className = 'tm-collection-vignette';
+            vignette.setAttribute('aria-hidden', 'true');
+
+            const topBar = document.createElement('div');
+            topBar.className = 'tm-collection-top-bar';
+            const indexLabel = document.createElement('span');
+            indexLabel.className = 'tm-collection-index';
+            indexLabel.textContent = String(idx + 1).padStart(2, '0');
+            const badge = document.createElement('span');
+            badge.className = 'tm-collection-badge';
+            badge.textContent = getCategoryLabel(album.categoryCode);
+            topBar.append(indexLabel, badge);
+
+            media.append(vignette, topBar);
+            card.appendChild(media);
+
+            const extraThumbs = (album.samples || [])
+                .filter(p => !coverPhoto || String(p.id) !== String(coverPhoto.id))
+                .slice(0, 3);
+            if (extraThumbs.length >= 2) {
+                const strip = document.createElement('div');
+                strip.className = 'tm-collection-thumbs';
+                extraThumbs.forEach(sample => {
+                    const thumbBox = document.createElement('div');
+                    thumbBox.className = 'tm-collection-thumb';
+                    const tImg = document.createElement('img');
+                    tImg.alt = album.album_name || 'Preview';
+                    tImg.loading = 'lazy';
+                    tImg.decoding = 'async';
+                    API.bindDriveImage(tImg, sample, 'thumb');
+                    thumbBox.appendChild(tImg);
+                    strip.appendChild(thumbBox);
+                });
+                card.appendChild(strip);
             }
 
             const body = document.createElement('div');
-            body.className = 'portfolio-album-body portfolio-album-body--clean';
+            body.className = 'tm-collection-body';
 
-            const countMeta = document.createElement('span');
-            countMeta.className = 'portfolio-album-count-tag';
-            countMeta.textContent = `${album.photoCount} ảnh`;
+            const metaLine = document.createElement('div');
+            metaLine.className = 'tm-collection-meta-line';
+            metaLine.innerHTML = `<span>${getCategoryLabel(album.categoryCode)}</span><span>${String(album.photoCount).padStart(2, '0')} ${t('framesUnit')}</span>`;
 
             const title = document.createElement('h3');
-            title.textContent = album.album_name || 'Bộ sưu tập ảnh';
-
-            body.append(countMeta, title);
+            title.className = 'tm-collection-title';
+            title.textContent = album.album_name || 'Bộ sưu tập';
+            body.append(metaLine, title);
 
             if (album.description) {
                 const desc = document.createElement('p');
-                desc.className = 'portfolio-album-desc';
+                desc.className = 'tm-collection-desc';
                 desc.textContent = album.description;
                 body.appendChild(desc);
             }
 
-            const actionRow = document.createElement('div');
-            actionRow.className = 'portfolio-album-actions';
-
-            const openBtn = document.createElement('button');
-            openBtn.type = 'button';
-            openBtn.className = 'portfolio-album-cta';
-            openBtn.style.border = '0';
-            openBtn.style.cursor = 'pointer';
-            openBtn.textContent = isActive ? 'Đang xem bộ ảnh ↓' : 'Xem bộ ảnh →';
-            openBtn.addEventListener('click', event => {
-                event.stopPropagation();
+            const footer = document.createElement('div');
+            footer.className = 'tm-collection-footer';
+            const cta = document.createElement('button');
+            cta.type = 'button';
+            cta.className = 'tm-collection-cta';
+            cta.textContent = isActive ? t('viewingCollection') : t('viewCollection');
+            cta.addEventListener('click', e => {
+                e.stopPropagation();
                 selectPortfolioAlbum(album.id, true);
             });
+            const rule = document.createElement('span');
+            rule.className = 'tm-collection-rule';
+            rule.setAttribute('aria-hidden', 'true');
+            footer.append(cta, rule);
+            body.appendChild(footer);
 
-            actionRow.appendChild(openBtn);
-            body.appendChild(actionRow);
-
-            card.append(visual, body);
+            card.appendChild(body);
             card.addEventListener('click', () => selectPortfolioAlbum(album.id, true));
-            grid.appendChild(card);
+            container.appendChild(card);
         });
     }
 
@@ -248,16 +494,13 @@
         if (!container) return;
         container.replaceChildren();
         const tabs = [
-            { id: 'all', label: `Tất cả (${state.photos.length})` },
-            ...state.albums.map(a => ({
-                id: String(a.id),
-                label: `${a.album_name} (${a.photoCount})`
-            }))
+            { id: 'all', label: `${t('allTab')} (${state.photos.length})` },
+            ...state.albums.map(a => ({ id: String(a.id), label: `${a.album_name} (${a.photoCount})` }))
         ];
         tabs.forEach(tab => {
             const btn = document.createElement('button');
             btn.type = 'button';
-            btn.className = `portfolio-filter-tab${state.activeAlbumId === tab.id ? ' is-active' : ''}`;
+            btn.className = `tm-filter-tab${state.activeAlbumId === tab.id ? ' is-active' : ''}`;
             btn.textContent = tab.label;
             btn.addEventListener('click', () => selectPortfolioAlbum(tab.id, false));
             container.appendChild(btn);
@@ -274,28 +517,31 @@
         const grid = document.getElementById('portfolioPhotoGrid');
         if (!grid) return;
         const photos = getFilteredPortfolioPhotos();
-        state.visibleLightboxPhotos = photos;
         if (!photos.length) {
-            grid.innerHTML = `<div class="portfolio-empty">
-                <p>Hiện chưa có ảnh nào trong bộ sưu tập này.</p>
-            </div>`;
+            grid.innerHTML = `<div class="tm-empty">${t('emptyPhotos')}</div>`;
             return;
         }
         grid.replaceChildren();
         photos.forEach((photo, idx) => {
-            const card = document.createElement('article');
-            card.className = 'portfolio-photo-card portfolio-photo-card--pure';
+            const tile = document.createElement('figure');
+            tile.className = 'tm-photo-tile';
 
             const img = document.createElement('img');
-            img.alt = photo.albumName || 'Tác phẩm selectphoto';
-            img.loading = idx < 8 ? 'eager' : 'lazy';
+            img.alt = photo.albumName || 'TEEMEDIA Photograph';
+            img.loading = idx < 6 ? 'eager' : 'lazy';
             img.decoding = 'async';
             API.bindDriveImage(img, photo, 'thumb');
 
-            card.appendChild(img);
-            card.addEventListener('click', () => openPortfolioLightbox(idx));
-            grid.appendChild(card);
+            tile.appendChild(img);
+            tile.addEventListener('click', () => openLightboxFromList(photos, idx));
+            grid.appendChild(tile);
         });
+    }
+
+    function openLightboxFromList(list, index) {
+        if (!Array.isArray(list) || !list.length || index < 0 || index >= list.length) return;
+        state.visibleLightboxPhotos = list;
+        openPortfolioLightbox(index);
     }
 
     function openPortfolioLightbox(index) {
@@ -309,8 +555,11 @@
         const counter = document.getElementById('portfolioLightboxCounter');
         if (!modal || !img) return;
         API.bindDriveImage(img, photo, 'full');
-        img.alt = photo.albumName || 'Tác phẩm selectphoto';
-        if (title) title.textContent = photo.albumName || 'selectphoto';
+        img.alt = photo.albumName || 'TEEMEDIA Photograph';
+        if (title) {
+            const cat = photo.categoryCode ? getCategoryLabel(photo.categoryCode) : '';
+            title.textContent = `${photo.albumName || 'TEEMEDIA'}${cat ? ` · ${cat}` : ''}`;
+        }
         if (counter) {
             counter.textContent = `${String(index + 1).padStart(2, '0')} / ${String(photos.length).padStart(2, '0')}`;
         }
@@ -320,6 +569,12 @@
     function closePortfolioLightbox() {
         document.getElementById('portfolioLightbox')?.classList.remove('is-open');
         state.lightboxIndex = -1;
+    }
+
+    function stepLightbox(delta) {
+        if (!state.visibleLightboxPhotos.length) return;
+        const next = (state.lightboxIndex + delta + state.visibleLightboxPhotos.length) % state.visibleLightboxPhotos.length;
+        openPortfolioLightbox(next);
     }
 
     function openChatWidget() {
@@ -350,10 +605,10 @@
             event.preventDefault();
             const message = String(input?.value || '').trim();
             if (!message) {
-                if (statusEl) statusEl.textContent = 'Vui lòng nhập nội dung tin nhắn.';
+                if (statusEl) statusEl.textContent = state.lang === 'en' ? 'Please enter your message.' : 'Vui lòng nhập nội dung tin nhắn.';
                 return;
             }
-            if (statusEl) statusEl.textContent = 'Đang gửi cho selectphoto...';
+            if (statusEl) statusEl.textContent = state.lang === 'en' ? 'Sending to TEEMEDIA...' : 'Đang gửi cho TEEMEDIA...';
             try {
                 const { ok, result } = await API.callJson({
                     action: 'send_chat_message',
@@ -371,7 +626,7 @@
                     messagesEl.scrollTop = messagesEl.scrollHeight;
                 }
                 if (input) input.value = '';
-                if (statusEl) statusEl.textContent = '✅ Đã gửi tới selectphoto!';
+                if (statusEl) statusEl.textContent = state.lang === 'en' ? 'Sent to TEEMEDIA.' : 'Đã gửi lời nhắn tới TEEMEDIA.';
             } catch (err) {
                 if (statusEl) statusEl.textContent = err.message || 'Không thể gửi tin nhắn.';
             }
@@ -383,23 +638,30 @@
         document.getElementById('portfolioLightbox')?.addEventListener('click', e => {
             if (e.target.id === 'portfolioLightbox') closePortfolioLightbox();
         });
-        document.getElementById('portfolioLightboxPrev')?.addEventListener('click', () => {
-            if (!state.visibleLightboxPhotos.length) return;
-            const next = (state.lightboxIndex - 1 + state.visibleLightboxPhotos.length) % state.visibleLightboxPhotos.length;
-            openPortfolioLightbox(next);
-        });
-        document.getElementById('portfolioLightboxNext')?.addEventListener('click', () => {
-            if (!state.visibleLightboxPhotos.length) return;
-            const next = (state.lightboxIndex + 1) % state.visibleLightboxPhotos.length;
-            openPortfolioLightbox(next);
-        });
+        document.getElementById('portfolioLightboxPrev')?.addEventListener('click', () => stepLightbox(-1));
+        document.getElementById('portfolioLightboxNext')?.addEventListener('click', () => stepLightbox(1));
+
+        const lightbox = document.getElementById('portfolioLightbox');
+        lightbox?.addEventListener('touchstart', e => {
+            const touch = e.changedTouches[0];
+            state.touchStartX = touch.clientX;
+            state.touchStartY = touch.clientY;
+        }, { passive: true });
+        lightbox?.addEventListener('touchend', e => {
+            const touch = e.changedTouches[0];
+            const dx = touch.clientX - state.touchStartX;
+            const dy = touch.clientY - state.touchStartY;
+            if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+            stepLightbox(dx < 0 ? 1 : -1);
+        }, { passive: true });
+
         document.getElementById('portfolioOpenChatBtn')?.addEventListener('click', openChatWidget);
         document.addEventListener('keydown', e => {
             const modal = document.getElementById('portfolioLightbox');
             if (!modal?.classList.contains('is-open')) return;
             if (e.key === 'Escape') closePortfolioLightbox();
-            else if (e.key === 'ArrowLeft') document.getElementById('portfolioLightboxPrev')?.click();
-            else if (e.key === 'ArrowRight') document.getElementById('portfolioLightboxNext')?.click();
+            else if (e.key === 'ArrowLeft') stepLightbox(-1);
+            else if (e.key === 'ArrowRight') stepLightbox(1);
         });
     }
 
@@ -422,13 +684,22 @@
         const albums = (Array.isArray(rawAlbums) ? rawAlbums : [])
             .map(a => {
                 const aid = String(a.id || a.folder_id || '');
-                const samples = Array.isArray(a.photos) && a.photos.length
-                    ? a.photos.map(p => ({ ...p, id: String(p.id), portfolioAlbumId: aid, albumName: a.album_name }))
-                    : (photosByAlbum.get(aid) || photosByAlbum.get(String(a.folder_id || '')) || []);
+                const catCode = inferAlbumCategory(a);
+                const samples = (Array.isArray(a.photos) && a.photos.length
+                    ? a.photos
+                    : (photosByAlbum.get(aid) || photosByAlbum.get(String(a.folder_id || '')) || [])
+                ).map(p => ({
+                    ...p,
+                    id: String(p.id),
+                    portfolioAlbumId: aid,
+                    albumName: a.album_name,
+                    categoryCode: catCode
+                }));
                 const coverPhoto = samples.find(s => String(s.id) === String(a.cover_photo_id || '')) || a.cover_photo || samples[0] || null;
                 return {
                     ...a,
                     id: aid,
+                    categoryCode: catCode,
                     description: String(a.description || '').trim(),
                     order: Number(a.order || 999),
                     samples,
@@ -452,7 +723,8 @@
     }
 
     async function bootPortfolio() {
-        initCarouselRotation();
+        initHeaderAndNav();
+        applyStaticLanguage();
         bindChatEvents();
         bindPortfolioEvents();
 
@@ -463,8 +735,11 @@
                 if (draftRaw) {
                     const draft = JSON.parse(draftRaw);
                     const banner = document.getElementById('portfolioPreviewBanner');
-                    if (banner) banner.hidden = false;
-                    if (draft?.studio) state.studio = draft.studio;
+                    if (banner) {
+                        banner.hidden = false;
+                        document.body.classList.add('has-preview-banner');
+                    }
+                    if (draft?.studio) state.studio = { ...state.studio, ...draft.studio };
                     applyPortfolioPayload(draft?.albums || [], draft?.photos || []);
                     loadedFromPreview = true;
                 }
@@ -475,11 +750,26 @@
             try {
                 const { ok, result } = await API.callJson({ action: 'load_public_portfolio' });
                 if (ok && result?.success) {
-                    if (result.studio) state.studio = result.studio;
+                    if (result.studio) state.studio = { ...state.studio, ...result.studio };
                     applyPortfolioPayload(result.albums || [], result.photos || []);
                 }
             } catch (err) {
-                console.warn('Không thể tải Portfolio từ Firebase:', err);
+                console.warn('Không thể tải Portfolio từ server:', err);
+            }
+
+            if (!state.albums.length && typeof API.getActiveCloudUrl === 'function') {
+                const cloudBase = API.getActiveCloudUrl();
+                if (cloudBase) {
+                    try {
+                        const cloudRes = await fetch(`${cloudBase}/workspace/portfolio.json`, { cache: 'no-store' });
+                        if (cloudRes.ok) {
+                            const cloudPortfolio = await cloudRes.json();
+                            if (cloudPortfolio && (cloudPortfolio.albums || cloudPortfolio.photos)) {
+                                applyPortfolioPayload(cloudPortfolio.albums || [], cloudPortfolio.photos || []);
+                            }
+                        }
+                    } catch {}
+                }
             }
         }
 
@@ -495,13 +785,13 @@
         }
 
         renderStatsAndStudioInfo();
+        hydrateHeroAndAboutMedia();
+        renderCollectionCategoryTabs();
         renderAlbumCards();
         renderFilterTabs();
         renderGalleryHeading();
         renderPhotoGallery();
-        if (state.photos.length) {
-            hydrateHeroCarousel(state.photos);
-        }
+
         if (requestedAlbum && state.activeAlbumId !== 'all') {
             requestAnimationFrame(() => {
                 document.getElementById('portfolioGallerySection')?.scrollIntoView({ behavior: 'smooth', block: 'start' });

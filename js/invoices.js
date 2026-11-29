@@ -1,5 +1,5 @@
 /**
- * selectphoto — Hóa đơn in ảnh & Phiếu giao hàng
+ * TEEMEDIA — Hóa đơn in ảnh & Phiếu giao hàng
  * Luồng thao tác: Chọn sản phẩm đã thiết lập -> Nhập số lượng, đơn giá, ghi chú -> Kiểm tra tổng cộng -> Lưu phiếu.
  */
 (function initInvoicesPage(global) {
@@ -445,7 +445,7 @@
         const sheet = byId('invoicePreviewSheet');
         if (!sheet) return;
 
-        const studioName = byId('invStudioName').value.trim() || 'selectphoto';
+        const studioName = byId('invStudioName').value.trim() || 'TEEMEDIA';
         const studioAddress = byId('invStudioAddress').value.trim() || '81/62 Ngô Mây, Quy Nhơn Nam';
         const studioPhone = byId('invStudioPhone').value.trim() || '0386038930';
         const studioEmail = byId('invStudioEmail')?.value.trim() || 'thongtrong10@gmail.com';
@@ -472,7 +472,7 @@
         sheet.innerHTML = `
             <div class="sheet-head">
                 <div class="sheet-brand">
-                    <img src="photowedding/logo/selectphoto-logo-mark.svg" alt="">
+                    <img src="photowedding/logo/teemedia-monogram.svg" alt="">
                     <div>
                         <h2>${escapeHtml(studioName)}</h2>
                         <div class="sheet-studio-meta">
@@ -524,7 +524,7 @@
             id: pageState.activeId || undefined,
             invoiceNumber: byId('invNumber').value.trim(),
             issueDate: byId('invIssueDate').value,
-            studioName: byId('invStudioName').value.trim() || 'selectphoto',
+            studioName: byId('invStudioName').value.trim() || 'TEEMEDIA',
             studioAddress: byId('invStudioAddress').value.trim() || '81/62 Ngô Mây, Quy Nhơn Nam',
             studioPhone: byId('invStudioPhone').value.trim() || '0386038930',
             studioEmail: byId('invStudioEmail')?.value.trim() || 'thongtrong10@gmail.com',
@@ -546,7 +546,7 @@
         byId('invNumber').value = inv?.invoiceNumber || computeDefaultInvoiceNumber();
         const todayIso = new Date().toISOString().slice(0, 10);
         byId('invIssueDate').value = inv?.issueDate || todayIso;
-        byId('invStudioName').value = inv?.studioName || 'selectphoto';
+        byId('invStudioName').value = inv?.studioName || 'TEEMEDIA';
         byId('invStudioAddress').value = inv?.studioAddress || '81/62 Ngô Mây, Quy Nhơn Nam';
         byId('invStudioPhone').value = inv?.studioPhone || '0386038930';
         if (byId('invStudioEmail')) byId('invStudioEmail').value = inv?.studioEmail || 'thongtrong10@gmail.com';
@@ -570,7 +570,7 @@
             id: null,
             invoiceNumber: computeDefaultInvoiceNumber(),
             issueDate: new Date().toISOString().slice(0, 10),
-            studioName: 'selectphoto',
+            studioName: 'TEEMEDIA',
             studioAddress: '81/62 Ngô Mây, Quy Nhơn Nam',
             studioPhone: '0386038930',
             studioEmail: 'thongtrong10@gmail.com',

@@ -40,6 +40,7 @@
                     <div class="album-settings-menu" role="menu">
                         <button class="button album-action share-album-button" type="button" data-album-index="${index}" role="menuitem">🔗 Chia sẻ</button>
                         <button class="button album-action permission-toggle ${isAllowed ? 'is-allowed' : ''}" type="button" data-album-index="${index}" aria-pressed="${isAllowed}" role="menuitem">${isAllowed ? '✅ Cho khách tải' : '🔒 Không cho tải'}</button>
+                        <button class="button album-action delete-album-button" type="button" data-album-index="${index}" role="menuitem">🗑️ Xóa album</button>
                     </div>
                 </div>
                 <div>
@@ -79,6 +80,10 @@
             button.addEventListener('click', () => toggleAlbumPermission(button));
         });
 
+        albumsGrid.querySelectorAll('.delete-album-button').forEach(button => {
+            button.addEventListener('click', () => deleteAlbum(button));
+        });
+
         albumsGrid.querySelectorAll('.album-settings-button').forEach(button => {
             button.addEventListener('click', event => {
                 event.stopPropagation();
@@ -94,7 +99,7 @@
             });
         });
 
-        albumsGrid.querySelectorAll('.album-settings, .share-album-button, .permission-toggle').forEach(element => {
+        albumsGrid.querySelectorAll('.album-settings, .share-album-button, .permission-toggle, .delete-album-button').forEach(element => {
             element.addEventListener('click', event => event.stopPropagation());
         });
     }
@@ -231,6 +236,37 @@
         }
     }
 
+    async function deleteAlbum(button) {
+        const album = state.currentAlbums[Number(button.dataset.albumIndex)];
+        if (!album?.id) return;
+        const confirmed = global.confirm(`Bạn có chắc muốn xóa album "${album.album_name || 'Album này'}" khỏi Album gần đây?\n(Dữ liệu gốc trên Google Drive vẫn được giữ nguyên.)`);
+        if (!confirmed) return;
+
+        button.disabled = true;
+        button.textContent = 'Đang xóa...';
+        try {
+            const { ok, result } = await API.callJson({
+                action: 'delete_album',
+                album_id: album.id
+            });
+            if (!ok || !result?.success) throw new Error(result?.message || 'Không thể xóa album.');
+
+            state.currentAlbums = state.currentAlbums.filter(item => String(item.id) !== String(album.id));
+            if (state.selectedAlbumId && String(state.selectedAlbumId) === String(album.folder_id || '')) {
+                state.selectedAlbumId = '';
+                document.getElementById('albumViewer')?.classList.remove('is-visible');
+            }
+            renderAlbums(state.currentAlbums);
+            document.getElementById('totalAlbums').textContent = String(state.currentAlbums.length);
+            document.getElementById('allowedAlbums').textContent = String(state.currentAlbums.filter(item => Number(item.allow_save) === 1).length);
+            showMessage(`Đã xóa album "${album.album_name || 'Album'}". (${state.currentAlbums.length} album còn lại)`);
+        } catch (error) {
+            button.disabled = false;
+            button.textContent = '🗑️ Xóa album';
+            showMessage(error.message || 'Không thể xóa album.', true);
+        }
+    }
+
     async function loadAlbums() {
         const albumsGrid = document.getElementById('albumsGrid');
         albumsGrid.replaceChildren();
@@ -243,7 +279,7 @@
                 document.getElementById('allowedAlbums').textContent = '0';
                 showMessage('Vui lòng đăng nhập để xem danh sách album và ảnh khách đã chọn.', true);
                 albumsGrid.innerHTML = `<section class="inline-login-card">
-                    <h3>Đăng nhập nội bộ selectphoto</h3>
+                    <h3>Đăng nhập nội bộ TEEMEDIA</h3>
                     <p>Cổng quản trị dành riêng cho chủ Studio và nhân sự được cấp tài khoản để quản lý album và xem ảnh khách đã chọn.</p>
                     <form class="inline-login-form" id="inlineLoginForm">
                         <input name="login_id" type="text" required placeholder="Email hoặc ID được cấp" autocomplete="username">
@@ -309,6 +345,7 @@
         loadAlbums,
         shareAlbum,
         createShareLink,
-        copyShareUrl
+        copyShareUrl,
+        deleteAlbum
     };
 })(window);

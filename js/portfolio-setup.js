@@ -1,5 +1,5 @@
 /**
- * selectphoto Home — Quản trị Album Portfolio theo chủ đề (Tạo / Sửa / Xóa / Thứ tự / Ẩn-Hiện / Ảnh bìa / Mô tả) & Chọn ảnh từ Google Drive.
+ * TEEMEDIA Home — Quản trị Album Portfolio theo chủ đề (Tạo / Sửa / Xóa / Thứ tự / Ẩn-Hiện / Ảnh bìa / Mô tả) & Chọn ảnh từ Google Drive.
  */
 (function initPortfolioSetup(global) {
     const params = new URLSearchParams(global.location.search);
@@ -9,6 +9,29 @@
     if (!API) return;
 
     const PREVIEW_DRAFT_KEY = 'teemediaPortfolioPreviewDraft_v1';
+
+    const SETUP_CATEGORIES = {
+        PORTRAIT: 'Chân dung',
+        WEDDING: 'Phóng sự cưới',
+        GRADUATION: 'Kỷ yếu',
+        EVENT: 'Sự kiện',
+        'TRAVEL & LANDSCAPE': 'Du lịch & Phong cảnh',
+        LIFESTYLE: 'Đời thường',
+        SPORTS: 'Thể thao'
+    };
+
+    function resolveSetupAlbumCategory(album) {
+        const explicit = String(album?.category || '').trim().toUpperCase();
+        if (explicit && SETUP_CATEGORIES[explicit]) return explicit;
+        const name = String(album?.album_name || '').toLowerCase();
+        if (/cưới|wedding|gia tiên|pre-wedding|truyền thống/.test(name)) return 'WEDDING';
+        if (/kỷ yếu|graduation|tốt nghiệp/.test(name)) return 'GRADUATION';
+        if (/sự kiện|event|hội nghị|tiệc/.test(name)) return 'EVENT';
+        if (/du lịch|travel|landscape|đà lạt|biển|núi/.test(name)) return 'TRAVEL & LANDSCAPE';
+        if (/thể thao|sport/.test(name)) return 'SPORTS';
+        if (/lifestyle|đời thường|street/.test(name)) return 'LIFESTYLE';
+        return 'PORTRAIT';
+    }
 
     const setupState = {
         initialized: false,
@@ -87,6 +110,7 @@
                 id: String(album.id),
                 folder_id: String(album.folder_id || normalizedPhotos[0]?.folder_id || ''),
                 album_name: String(album.album_name || 'Bộ sưu tập'),
+                category: resolveSetupAlbumCategory(album),
                 description: String(album.description || '').trim(),
                 order: Number.isFinite(Number(album.order)) && Number(album.order) > 0 ? Number(album.order) : idx + 1,
                 visible: album.visible !== false,
@@ -118,7 +142,7 @@
         return {
             updated_at: full.updated_at,
             studio: {
-                name: global.__APP_USER__?.name || 'selectphoto',
+                name: global.__APP_USER__?.name || 'TEEMEDIA',
                 phone: (!global.__APP_USER__?.phone || global.__APP_USER__?.phone === '0901 234 567') ? '0386 038 930' : global.__APP_USER__.phone,
                 email: (!global.__APP_USER__?.email || global.__APP_USER__?.email === 'studio@gmail.com') ? 'thongtrong10@gmail.com' : global.__APP_USER__.email,
                 zalo: '0386038930'
@@ -179,6 +203,7 @@
         if (!form) return;
         const heading = document.getElementById('setupEditorHeading');
         const nameInput = document.getElementById('setupEditAlbumName');
+        const categoryInput = document.getElementById('setupEditAlbumCategory');
         const orderInput = document.getElementById('setupEditAlbumOrder');
         const descInput = document.getElementById('setupEditAlbumDesc');
         const visibleInput = document.getElementById('setupEditAlbumVisible');
@@ -188,12 +213,13 @@
 
         if (setupState.isCreatingNew) {
             form.hidden = false;
-            if (heading) heading.textContent = 'Tạo Album Portfolio Mới';
+            if (heading) heading.textContent = 'Tạo Bộ Sưu Tập Portfolio Mới';
             if (nameInput) nameInput.value = '';
+            if (categoryInput) categoryInput.value = 'PORTRAIT';
             if (orderInput) orderInput.value = String(setupState.portfolioAlbums.length + 1);
             if (descInput) descInput.value = '';
             if (visibleInput) visibleInput.checked = true;
-            if (applyBtn) applyBtn.textContent = '＋ Tạo album này';
+            if (applyBtn) applyBtn.textContent = '＋ Tạo bộ sưu tập này';
             if (cancelBtn) cancelBtn.hidden = false;
             if (deleteBtn) deleteBtn.hidden = true;
             nameInput?.focus();
@@ -207,12 +233,13 @@
         }
 
         form.hidden = false;
-        if (heading) heading.textContent = `Chỉnh sửa: ${active.album_name || 'Album'}`;
+        if (heading) heading.textContent = `Chỉnh sửa: ${active.album_name || 'Bộ sưu tập'}`;
         if (nameInput) nameInput.value = active.album_name || '';
+        if (categoryInput) categoryInput.value = resolveSetupAlbumCategory(active);
         if (orderInput) orderInput.value = String(active.order || 1);
         if (descInput) descInput.value = active.description || '';
         if (visibleInput) visibleInput.checked = active.visible !== false;
-        if (applyBtn) applyBtn.textContent = '✓ Cập nhật thông tin album';
+        if (applyBtn) applyBtn.textContent = '✓ Cập nhật bộ sưu tập';
         if (cancelBtn) cancelBtn.hidden = true;
         if (deleteBtn) deleteBtn.hidden = false;
     }
@@ -300,7 +327,12 @@
             visSpan.textContent = isVisible ? 'Hiển thị' : 'Đang ẩn';
             visLabel.append(checkbox, visSpan);
 
-            topRow.append(orderBadge, visLabel);
+            const catCode = resolveSetupAlbumCategory(album);
+            const catBadge = document.createElement('span');
+            catBadge.className = 'setup-album-cat-pill';
+            catBadge.textContent = SETUP_CATEGORIES[catCode] || 'Chân dung';
+
+            topRow.append(orderBadge, catBadge, visLabel);
 
             const bodyRow = document.createElement('div');
             bodyRow.className = 'setup-album-card-body';
@@ -735,6 +767,10 @@
 
         document.getElementById('setupCopyLinkBtn')?.addEventListener('click', copyPublicPortfolioLink);
 
+        document.getElementById('setupSidebarSettingsBtn')?.addEventListener('click', () => {
+            document.getElementById('settingsBtn')?.click();
+        });
+
         document.getElementById('setupCreateAlbumBtn')?.addEventListener('click', () => {
             setupState.isCreatingNew = true;
             renderAlbumsList();
@@ -757,9 +793,10 @@
             e.preventDefault();
             const nameVal = String(document.getElementById('setupEditAlbumName')?.value || '').trim();
             if (!nameVal) {
-                showSetupToast('⚠️ Vui lòng nhập tên album / chủ đề.');
+                showSetupToast('⚠️ Vui lòng nhập tên bộ sưu tập.');
                 return;
             }
+            const catVal = String(document.getElementById('setupEditAlbumCategory')?.value || 'PORTRAIT').trim().toUpperCase();
             const orderVal = Math.max(1, Number(document.getElementById('setupEditAlbumOrder')?.value || 1));
             const descVal = String(document.getElementById('setupEditAlbumDesc')?.value || '').trim();
             const visVal = Boolean(document.getElementById('setupEditAlbumVisible')?.checked);
@@ -770,6 +807,7 @@
                     id: newId,
                     folder_id: setupState.activeDriveFolderId || '',
                     album_name: nameVal,
+                    category: catVal,
                     description: descVal,
                     order: orderVal,
                     visible: visVal,
@@ -779,11 +817,12 @@
                 });
                 setupState.isCreatingNew = false;
                 setupState.activePortfolioId = newId;
-                showSetupToast(`✨ Đã tạo album "${nameVal}". Chọn ảnh ở Bước 2 rồi bấm Lưu & Xuất bản.`);
+                showSetupToast(`✨ Đã tạo "${nameVal}". Chọn ảnh ở Bước 2 rồi bấm Lưu & Xuất bản.`);
             } else {
                 const active = getActivePortfolioAlbum();
                 if (active) {
                     active.album_name = nameVal;
+                    active.category = catVal;
                     active.order = orderVal;
                     active.description = descVal;
                     active.visible = visVal;
