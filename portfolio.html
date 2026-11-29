@@ -6,164 +6,244 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="selectphoto Portfolio - Những bộ ảnh cưới, phóng sự cưới, truyền thống, kỷ yếu và concept nghệ thuật.">
-    <meta name="theme-color" content="#161310">
-    <link rel="icon" type="image/svg+xml" href="photowedding/logo/selectphoto-logo-mark.svg">
-    <title>selectphoto - Portfolio Nhiếp Ảnh</title>
+    <title>TEEMEDIA — Creative Photography &amp; Visual Storytelling</title>
+    <meta name="description" content="TEEMEDIA — Every Frame. A Story. Không gian triển lãm nhiếp ảnh nghệ thuật, chân dung, phóng sự cưới, sự kiện và du lịch.">
+    <meta name="theme-color" content="#171717">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="TEEMEDIA — Every Frame. A Story.">
+    <meta property="og:description" content="Creative Photography &amp; Visual Storytelling — Không gian triển lãm những bộ ảnh nghệ thuật chọn lọc từ TEEMEDIA.">
+    <meta property="og:url" content="https://teemediaqn.github.io/photo-select-albums/portfolio">
+    <meta property="og:image" content="https://teemediaqn.github.io/photo-select-albums/photowedding/logo/teemedia-avatar.svg">
+    <link rel="icon" type="image/svg+xml" href="photowedding/logo/teemedia-monogram.svg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://drive.google.com">
-    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/home.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/teemedia-design-system.css?v=20261129a">
+    <link rel="stylesheet" href="css/teemedia-portfolio.css?v=20261129c">
 </head>
-<body class="portfolio-public-page">
+<body class="tm-portfolio-body">
     <div id="portfolioPreviewBanner" class="portfolio-preview-banner" hidden>
-        <span>👁️ <strong>Chế độ Xem trước (Preview)</strong> — Bạn đang xem bản nháp thiết lập mới nhất trước khi Lưu &amp; Xuất bản.</span>
-        <a class="portfolio-preview-back-link" href="./">← Quay lại Trang chủ Setup</a>
+        <span><strong>PREVIEW MODE</strong> — Đang xem trước bản nháp thiết lập TEEMEDIA trước khi xuất bản.</span>
+        <a class="portfolio-preview-back-link" href="./">← Quay lại Setup</a>
     </div>
 
-    <header>
-        <div class="header-container">
-            <a class="header-left" href="portfolio" style="text-decoration: none;">
-                <img class="header-logo" src="photowedding/logo/selectphoto-logo-mark.svg" alt="">
-                selectphoto
+    <header class="tm-header" id="tmHeader">
+        <div class="tm-container tm-header-inner">
+            <a class="tm-brand" href="portfolio" aria-label="TEEMEDIA Trang chủ">
+                <span class="tm-brand-wordmark">TEEMEDIA</span>
+                <span class="tm-brand-sub">Every Frame. A Story.</span>
             </a>
 
-            <div class="header-right">
-                <a class="header-btn" href="#portfolioAlbumsSection">Album Ảnh</a>
-                <a class="header-btn" href="#portfolioGallerySection">Tác Phẩm</a>
-                <a class="header-btn" href="#portfolioContactSection">Liên hệ</a>
+            <div class="tm-header-right">
+                <nav class="tm-nav" id="tmPrimaryNav" aria-label="Điều hướng chính TEEMEDIA">
+                    <a class="tm-nav-link" href="#tmFeaturedCollections" data-i18n="navCollections">BỘ SƯU TẬP</a>
+                    <a class="tm-nav-link" href="#portfolioGallerySection" data-i18n="navGallery">ẢNH ĐÃ CHỤP</a>
+                    <a class="tm-nav-link" href="#tmAboutSection" data-i18n="navAbout">GIỚI THIỆU</a>
+                    <a class="tm-nav-link" href="#tmContactSection" data-i18n="navContact">LIÊN HỆ</a>
+                </nav>
+
+                <div class="tm-lang-switch" id="tmLangSwitch" role="group" aria-label="Chuyển đổi ngôn ngữ">
+                    <button class="tm-lang-btn is-active" type="button" data-lang="vi" aria-pressed="true">VI</button>
+                    <button class="tm-lang-btn" type="button" data-lang="en" aria-pressed="false">EN</button>
+                </div>
+
+                <button class="tm-mobile-toggle" id="tmMobileMenuBtn" type="button" aria-expanded="false" aria-controls="tmPrimaryNav">MENU</button>
             </div>
         </div>
     </header>
 
-    <div class="container">
-        <main id="portfolioHomeRoot" class="portfolio-home">
-            <section class="auth-welcome main-welcome portfolio-hero" id="portfolioHero">
-                <div class="main-welcome-copy">
-                    <span class="brand-tag">SELECTPHOTO <span aria-hidden="true">✦</span> PORTFOLIO</span>
-                    <h2>Khoảnh khắc nghệ thuật<br><span>lưu giữ trọn đời.</span></h2>
-                    <p id="portfolioHeroSubtitle">Khám phá những câu chuyện hình ảnh từ <strong>selectphoto</strong> — từ phóng sự cưới tự nhiên, nét đẹp truyền thống đến kỷ yếu và concept nghệ thuật.</p>
-                    <div class="main-welcome-actions">
-                        <a class="hero-cta" href="#portfolioAlbumsSection">🎞️ Khám Phá Album <span aria-hidden="true">→</span></a>
-                        <a class="portfolio-secondary-cta" href="#portfolioGallerySection">🖼️ Xem Tác Phẩm</a>
-                    </div>
-                    <div class="auth-features portfolio-hero-metrics">
-                        <div class="auth-feature"><strong id="portfolioAlbumCountStat">0</strong><small>Bộ ảnh chủ đề</small></div>
-                        <div class="auth-feature"><strong id="portfolioPhotoCountStat">0</strong><small>Khung hình chọn lọc</small></div>
+    <main id="portfolioHomeRoot">
+        <!-- 1. Cinematic Hero Section -->
+        <section class="tm-hero" id="tmHomeHero">
+            <div class="tm-hero-media">
+                <img class="tm-hero-image" id="tmHeroMainImage" src="" alt="TEEMEDIA Ảnh Nổi Bật" referrerpolicy="no-referrer" decoding="async">
+                <div class="tm-hero-scrim" aria-hidden="true"></div>
+            </div>
+            <div class="tm-container tm-hero-content">
+                <div>
+                    <p class="tm-hero-kicker" data-i18n="heroKicker">TEEMEDIA · Nhiếp Ảnh Nghệ Thuật &amp; Kể Chuyện Bằng Hình Ảnh</p>
+                    <h1 class="tm-hero-title">EVERY FRAME.<br>A STORY.</h1>
+                </div>
+                <div class="tm-hero-aside">
+                    <p class="tm-hero-desc" id="portfolioHeroSubtitle" data-i18n="heroDesc">
+                        Không gian triển lãm nhiếp ảnh tối giản và tinh tế — giúp bạn chọn nhanh bộ ảnh đúng với nhu cầu từ chân dung, phóng sự cưới, kỷ yếu đến sự kiện.
+                    </p>
+                    <a class="tm-btn-editorial" href="#tmFeaturedCollections">
+                        <span data-i18n="heroCta">KHÁM PHÁ BỘ SƯU TẬP</span>
+                        <span aria-hidden="true">→</span>
+                    </a>
+                    <div class="tm-hero-meta" aria-label="Thống kê triển lãm">
+                        <div class="tm-hero-stat">
+                            <strong id="portfolioAlbumCountStat">0</strong>
+                            <span data-i18n="statCollections">Bộ sưu tập</span>
+                        </div>
+                        <div class="tm-hero-stat">
+                            <strong id="portfolioPhotoCountStat">0</strong>
+                            <span data-i18n="statFrames">Khung hình</span>
+                        </div>
                     </div>
                 </div>
-                <div class="hero-visual" role="group" aria-label="Tác phẩm nổi bật selectphoto">
-                    <div class="wedding-carousel" id="weddingCarousel">
-                        <figure class="wedding-slide"><img src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=800&q=85" alt="selectphoto"><figcaption>selectphoto</figcaption></figure>
-                        <figure class="wedding-slide"><img src="https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=800&q=85" alt="Khoảnh khắc hạnh phúc"><figcaption>Phóng sự cưới</figcaption></figure>
-                        <figure class="wedding-slide"><img src="https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=800&q=85" alt="Nghệ thuật ánh sáng"><figcaption>Nghệ thuật ánh sáng</figcaption></figure>
-                        <figure class="wedding-slide"><img src="https://images.unsplash.com/photo-1537633552985-df8429e8048b?auto=format&fit=crop&w=800&q=85" alt="Pre-Wedding"><figcaption>Pre-Wedding</figcaption></figure>
-                        <figure class="wedding-slide"><img src="https://images.unsplash.com/photo-1532712938310-34cb3982ef74?auto=format&fit=crop&w=800&q=85" alt="Chân dung"><figcaption>Concept</figcaption></figure>
-                        <figure class="wedding-slide"><img src="https://images.unsplash.com/photo-1523438885200-e635ba2c371e?auto=format&fit=crop&w=800&q=85" alt="Áo dài"><figcaption>Truyền thống</figcaption></figure>
-                        <figure class="wedding-slide"><img src="https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?auto=format&fit=crop&w=800&q=85" alt="Kỷ yếu"><figcaption>Kỷ yếu</figcaption></figure>
-                    </div>
-                    <button class="hero-carousel-control hero-carousel-prev" type="button" aria-label="Ảnh trước">‹</button>
-                    <button class="hero-carousel-control hero-carousel-next" type="button" aria-label="Ảnh tiếp theo">›</button>
-                    <span class="hero-floating-card hero-floating-selection" aria-hidden="true">Atelier <strong>selectphoto</strong></span>
-                    <div class="wedding-carousel-dots" id="weddingCarouselDots" aria-hidden="true">
-                        <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
-                    </div>
-                    <span class="hero-floating-progress" aria-hidden="true"></span>
-                </div>
-            </section>
+            </div>
+        </section>
 
-            <section class="portfolio-section" id="portfolioAlbumsSection" aria-labelledby="portfolioAlbumsTitle">
-                <div class="portfolio-section-head">
+        <!-- 2. Featured Collections (Đưa lên trước theo đúng nhu cầu khách hàng) -->
+        <section class="tm-section" id="tmFeaturedCollections" aria-labelledby="portfolioAlbumsTitle">
+            <div class="tm-container">
+                <div class="tm-section-head">
                     <div>
-                        <span class="photo-ad-eyebrow">Bộ sưu tập theo chủ đề</span>
-                        <h3 id="portfolioAlbumsTitle">Album Ảnh Nổi Bật</h3>
-                        <p>Chạm vào từng bộ ảnh bên dưới để mở và thưởng thức trọn vẹn câu chuyện hình ảnh.</p>
+                        <span class="tm-eyebrow" data-i18n="collectionsEyebrow">Chọn Theo Nhu Cầu</span>
+                        <h2 class="tm-section-title" id="portfolioAlbumsTitle" data-i18n="collectionsTitle">Bộ Sưu Tập Nổi Bật</h2>
                     </div>
+                    <p class="tm-section-lead" data-i18n="collectionsLead">
+                        Khám phá từng chủ đề chụp ảnh tại TEEMEDIA. Chạm vào bộ sưu tập phù hợp với nhu cầu của bạn để xem toàn bộ tác phẩm bên dưới.
+                    </p>
                 </div>
-                <div class="portfolio-albums-grid" id="portfolioAlbumsGrid">
-                    <div class="portfolio-empty"><p>Đang tải các bộ sưu tập...</p></div>
+                <div class="tm-collection-filters" id="tmCollectionCategoryTabs" role="tablist" aria-label="Lọc bộ sưu tập theo nhu cầu"></div>
+                <div class="tm-collections-grid" id="portfolioAlbumsGrid">
+                    <div class="tm-empty" data-i18n="loadingCollections">Đang tải các bộ sưu tập...</div>
                 </div>
-            </section>
+            </div>
+        </section>
 
-            <section class="portfolio-section" id="portfolioGallerySection" aria-labelledby="portfolioGalleryTitle">
-                <div class="portfolio-section-head">
+        <!-- 3. Curated Collection Archive Grid -->
+        <section class="tm-section tm-archive-section" id="portfolioGallerySection" aria-labelledby="portfolioGalleryTitle">
+            <div class="tm-container">
+                <div class="tm-section-head">
                     <div>
-                        <span class="photo-ad-eyebrow" id="portfolioGalleryEyebrow">Triển lãm tác phẩm</span>
-                        <h3 id="portfolioGalleryTitle">Tất Cả Tác Phẩm Chọn Lọc</h3>
-                        <p id="portfolioGalleryDesc">Duyệt toàn bộ khung hình hoặc chọn lọc theo từng album chủ đề.</p>
+                        <span class="tm-eyebrow" id="portfolioGalleryEyebrow">Góc Nhìn Thực Tế</span>
+                        <h2 class="tm-section-title" id="portfolioGalleryTitle">Một Số Ảnh Theo Thể Loại Đã Chụp</h2>
+                        <p class="tm-section-lead" id="portfolioGalleryDesc" style="justify-self:start;margin-top:0.85rem;">
+                            Xem nhanh một số khung hình thực tế trong các thể loại TEEMEDIA đã chụp, hoặc chọn riêng từng bộ sưu tập bên trên.
+                        </p>
                     </div>
-                    <div class="portfolio-filter-tabs" id="portfolioFilterTabs" role="tablist" aria-label="Lọc theo album chủ đề"></div>
+                    <div class="tm-filter-tabs" id="portfolioFilterTabs" role="tablist" aria-label="Lọc theo bộ sưu tập"></div>
                 </div>
-                <div class="portfolio-photo-grid" id="portfolioPhotoGrid">
-                    <div class="portfolio-empty"><p>Đang tải tác phẩm...</p></div>
+                <div class="tm-photo-grid" id="portfolioPhotoGrid">
+                    <div class="tm-empty" data-i18n="loadingPhotos">Đang tải tác phẩm...</div>
                 </div>
-            </section>
+            </div>
+        </section>
 
-            <section class="portfolio-contact-card" id="portfolioContactSection">
-                <div class="portfolio-contact-copy">
-                    <span class="photo-ad-eyebrow">Đặt lịch &amp; Tư vấn Concept</span>
-                    <h3>Đồng hành cùng ngày trọng đại của bạn</h3>
-                    <p>Liên hệ trực tiếp với <strong>selectphoto</strong> để được tư vấn gói chụp phóng sự cưới, truyền thống, kỷ yếu và concept riêng biệt.</p>
-                    <div class="portfolio-contact-links">
-                        <a class="portfolio-contact-pill" id="portfolioContactPhone" href="tel:0386038930">0386 038 930</a>
-                        <a class="portfolio-contact-pill" id="portfolioContactEmail" href="mailto:thongtrong10@gmail.com">thongtrong10@gmail.com</a>
-                        <a class="portfolio-contact-pill is-zalo" id="portfolioContactZalo" href="https://zalo.me/0386038930" target="_blank" rel="noopener">💬 Zalo: 0386 038 930</a>
+        <!-- 4. About TEEMEDIA -->
+        <section class="tm-section" id="tmAboutSection" aria-labelledby="tmAboutTitle">
+            <div class="tm-container tm-about-grid">
+                <div class="tm-about-visual">
+                    <img id="tmAboutImage" src="" alt="TEEMEDIA Nhiếp Ảnh Nghệ Thuật" referrerpolicy="no-referrer" loading="lazy" decoding="async">
+                </div>
+                <div>
+                    <img class="tm-about-monogram" src="photowedding/logo/teemedia-monogram.svg" alt="TM Monogram">
+                    <span class="tm-eyebrow" data-i18n="aboutEyebrow">Về TEEMEDIA</span>
+                    <h2 class="tm-section-title" id="tmAboutTitle" style="margin-bottom:1.5rem;" data-i18n="aboutTitle">Nhiếp Ảnh Nghệ Thuật &amp; Kể Chuyện Bằng Hình Ảnh</h2>
+                    <p class="tm-about-quote" data-i18n="aboutQuote">“Mỗi khung hình đều giữ lại một khoảng lặng, một nhịp thở và một câu chuyện sống mãi cùng thời gian.”</p>
+                    <p class="tm-about-copy" data-i18n="aboutCopy1">
+                        <strong>TEEMEDIA</strong> theo đuổi ngôn ngữ nhiếp ảnh tối giản và giàu tính điện ảnh — nơi bố cục tinh gọn, sắc độ trầm ấm và cảm xúc chân thực luôn được đặt lên hàng đầu.
+                    </p>
+                    <p class="tm-about-copy" data-i18n="aboutCopy2">
+                        Từ chân dung nghệ thuật, phóng sự cưới, lễ tốt nghiệp cho đến sự kiện và hành trình du lịch, mỗi bộ sưu tập được biên tập như một ấn phẩm triển lãm độc bản dành riêng cho bạn.
+                    </p>
+                    <div class="tm-about-pillars">
+                        <div>
+                            <span data-i18n="pillar1Label">Triết lý</span>
+                            <strong data-i18n="pillar1Value">Tối Giản Sang Trọng</strong>
+                        </div>
+                        <div>
+                            <span data-i18n="pillar2Label">Góc nhìn</span>
+                            <strong data-i18n="pillar2Value">Kể Chuyện Tinh Tế</strong>
+                        </div>
+                        <div>
+                            <span data-i18n="pillar3Label">Cam kết</span>
+                            <strong data-i18n="pillar3Value">Ánh Sáng Vượt Thời Gian</strong>
+                        </div>
                     </div>
                 </div>
-                <div class="portfolio-contact-actions">
-                    <a class="hero-cta is-zalo-cta" href="https://zalo.me/0386038930" target="_blank" rel="noopener" data-studio-zalo-link>💬 Chat Zalo ngay</a>
-                    <button class="portfolio-secondary-cta" id="portfolioOpenChatBtn" type="button">✉️ Nhắn lời nhắn nhanh</button>
-                    <a class="portfolio-secondary-cta" href="#portfolioAlbumsSection">🎞️ Xem lại Album</a>
-                </div>
-            </section>
-        </main>
-    </div>
+            </div>
+        </section>
 
-    <div class="portfolio-lightbox" id="portfolioLightbox" role="dialog" aria-modal="true" aria-label="Xem ảnh Portfolio">
+        <!-- 5. Contact & Brand Footer -->
+        <section class="tm-contact-section" id="tmContactSection" aria-labelledby="tmContactTitle">
+            <div class="tm-container">
+                <div class="tm-contact-grid">
+                    <div>
+                        <span class="tm-eyebrow" style="color:var(--tm-taupe);" data-i18n="contactEyebrow">Liên Hệ TEEMEDIA</span>
+                        <h2 class="tm-contact-title" id="tmContactTitle" data-i18n="contactTitle">Bắt Đầu Câu Chuyện Hình Ảnh Của Bạn</h2>
+                        <p class="tm-contact-lead" data-i18n="contactLead">
+                            Liên hệ trực tiếp với TEEMEDIA để được tư vấn gói chụp, ý tưởng bộ ảnh hoặc đặt lịch chụp riêng theo nhu cầu.
+                        </p>
+                        <button class="tm-btn-editorial" id="portfolioOpenChatBtn" type="button">
+                            <span data-i18n="contactCta">Gửi Lời Nhắn Nhanh</span>
+                            <span aria-hidden="true">→</span>
+                        </button>
+                    </div>
+                    <div class="tm-contact-channels">
+                        <a class="tm-contact-row" id="portfolioContactFacebook" href="https://facebook.com" target="_blank" rel="noopener">
+                            <span class="tm-contact-label">Facebook</span>
+                            <span class="tm-contact-value">TEEMEDIA Studio ↗</span>
+                        </a>
+                        <a class="tm-contact-row" id="portfolioContactInstagram" href="https://instagram.com" target="_blank" rel="noopener">
+                            <span class="tm-contact-label">Instagram</span>
+                            <span class="tm-contact-value">@teemedia.story ↗</span>
+                        </a>
+                        <a class="tm-contact-row" id="portfolioContactZalo" href="https://zalo.me/0386038930" target="_blank" rel="noopener" data-studio-zalo-link>
+                            <span class="tm-contact-label">Zalo</span>
+                            <span class="tm-contact-value" id="portfolioContactPhone">0386 038 930</span>
+                        </a>
+                        <a class="tm-contact-row" id="portfolioContactEmail" href="mailto:thongtrong10@gmail.com">
+                            <span class="tm-contact-label">Email</span>
+                            <span class="tm-contact-value" id="portfolioContactEmailText">thongtrong10@gmail.com</span>
+                        </a>
+                    </div>
+                </div>
+                <footer class="tm-footer-bar">
+                    <span>TEEMEDIA — EVERY FRAME. A STORY.</span>
+                    <span data-i18n="footerTagline">Nhiếp Ảnh Nghệ Thuật &amp; Kể Chuyện Bằng Hình Ảnh</span>
+                </footer>
+            </div>
+        </section>
+    </main>
+
+    <!-- Fullscreen Editorial Lightbox -->
+    <div class="portfolio-lightbox" id="portfolioLightbox" role="dialog" aria-modal="true" aria-label="Xem ảnh TEEMEDIA">
+        <button class="portfolio-lightbox-close" id="portfolioLightboxClose" type="button" aria-label="Đóng">✕</button>
         <div class="portfolio-lightbox-inner">
-            <button class="portfolio-lightbox-close" id="portfolioLightboxClose" type="button" aria-label="Đóng">✕</button>
             <button class="portfolio-lightbox-nav is-prev" id="portfolioLightboxPrev" type="button" aria-label="Ảnh trước">←</button>
-            <img id="portfolioLightboxImg" src="" alt="" referrerpolicy="no-referrer">
+            <div class="portfolio-lightbox-stage">
+                <img id="portfolioLightboxImg" src="" alt="" referrerpolicy="no-referrer">
+                <img class="portfolio-lightbox-watermark" id="portfolioLightboxWatermark" src="photowedding/logo/teemedia-watermark.svg" alt="" aria-hidden="true">
+            </div>
             <button class="portfolio-lightbox-nav is-next" id="portfolioLightboxNext" type="button" aria-label="Ảnh sau">→</button>
             <div class="portfolio-lightbox-bar">
-                <span id="portfolioLightboxTitle">selectphoto</span>
+                <span id="portfolioLightboxTitle">TEEMEDIA</span>
                 <span id="portfolioLightboxCounter" class="portfolio-lightbox-counter">01 / 01</span>
             </div>
         </div>
     </div>
 
+    <!-- Minimal Direct Inquiry Drawer -->
     <aside class="admin-chat" id="adminChat">
-        <button class="admin-chat-toggle" id="adminChatToggle" type="button" aria-label="Nhắn tư vấn Studio" aria-expanded="false" title="Nhắn tư vấn Studio">
-            <svg class="admin-chat-mark" viewBox="0 0 64 64" role="img" aria-hidden="true">
-                <path fill="#2498e5" d="M5 29C5 14 17 5 32 5s27 9 27 24c0 8-4 15-10 20-7 6-17 9-29 9H8c-3 0-5-2-5-5 0-2 1-3 3-5l5-5C7 39 5 34 5 29Z"/>
-                <path fill="#62afe7" d="M30 57c13 0 23-3 29-9 4-4 7-9 8-15 1 2 2 5 2 8 0 8-4 15-10 20-7 6-17 9-29 9H17c-2 0-3-1-4-2l12-11h5Z"/>
-                <path fill="white" stroke="white" stroke-linecap="round" stroke-width="4" d="M20 24h24M20 34h15"/>
-            </svg>
-            <span>Tư vấn Studio</span>
+        <button class="admin-chat-toggle" id="adminChatToggle" type="button" aria-label="Nhắn tư vấn TEEMEDIA" aria-expanded="false">
+            <span data-i18n="chatToggle">Tư Vấn · Zalo</span>
         </button>
         <form class="admin-chat-panel" id="adminChatForm">
-            <h3>Nhắn tin &amp; Chat Zalo selectphoto</h3>
-            <p>Liên hệ trực tiếp Zalo <strong>0386 038 930</strong> hoặc để lại lời nhắn, selectphoto sẽ phản hồi sớm nhất.</p>
+            <h3>TEEMEDIA Studio</h3>
+            <p data-i18n="chatSub">Liên hệ Zalo <strong>0386 038 930</strong> hoặc gửi lời nhắn trực tiếp bên dưới.</p>
             <div class="admin-chat-zalo-card">
                 <a class="admin-chat-zalo-link" href="https://zalo.me/0386038930" target="_blank" rel="noopener" data-studio-zalo-link>
-                    <span>💬 Chat trực tiếp qua Zalo (0386 038 930)</span>
+                    <span data-i18n="chatZalo">Chat qua Zalo (0386 038 930)</span>
                     <span aria-hidden="true">↗</span>
                 </a>
                 <small>Email: <a href="mailto:thongtrong10@gmail.com">thongtrong10@gmail.com</a></small>
             </div>
             <div class="admin-chat-messages" id="adminChatMessages" aria-live="polite">
-                <div class="admin-chat-empty">Xin chào! Hãy chia sẻ với selectphoto câu chuyện hoặc lịch chụp bạn đang tìm kiếm.</div>
+                <div class="admin-chat-empty" data-i18n="chatEmpty">Chia sẻ cùng TEEMEDIA nhu cầu chụp ảnh hoặc lịch dự kiến của bạn.</div>
             </div>
-            <textarea id="adminChatInput" maxlength="2000" placeholder="Ví dụ: Mình muốn tư vấn gói chụp Phóng sự cưới / Truyền thống..."></textarea>
-            <div class="admin-chat-actions">
-                <button class="admin-chat-submit" id="adminChatSubmit" type="submit">Gửi tin nhắn</button>
-            </div>
+            <textarea id="adminChatInput" maxlength="2000" placeholder="Nội dung lời nhắn..."></textarea>
+            <button class="admin-chat-submit" id="adminChatSubmit" type="submit" data-i18n="chatSend">Gửi tin nhắn</button>
             <div class="admin-chat-message" id="adminChatMessage" role="status"></div>
         </form>
     </aside>
 
-    <script src="js/api.js"></script>
-    <script src="js/portfolio.js"></script>
+    <script src="js/api.js?v=20261129c"></script>
+    <script src="js/portfolio.js?v=20261129c"></script>
 </body>
 </html>

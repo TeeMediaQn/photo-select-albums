@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Soạn hợp đồng dịch vụ studio và in hoặc lưu thành PDF.">
-    <link rel="icon" type="image/svg+xml" href="photowedding/logo/selectphoto-logo-mark.svg">
-    <title>Hợp đồng studio - selectphoto</title>
+    <link rel="icon" type="image/svg+xml" href="photowedding/logo/teemedia-monogram.svg">
+    <title>Hợp đồng studio - TEEMEDIA</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
@@ -30,19 +30,19 @@
     <style>
         :root {
             color-scheme: light;
-            --font-display: 'Cormorant Garamond', Georgia, serif;
-            --font-sans: 'Be Vietnam Pro', system-ui, sans-serif;
-            --bg: #F6F1EA;
-            --surface: #FFFDF9;
-            --soft: #EDE5D9;
-            --text: #1B1714;
-            --muted: #6F655A;
-            --border: rgba(111, 101, 90, 0.18);
-            --accent: #B8763C;
-            --rail-bg: #161310;
-            --rail-text: #F4EDE2;
-            --rail-muted: #9D9183;
-            --shadow: 0 18px 44px -14px rgba(27, 23, 20, .12);
+            --font-display: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+            --font-sans: 'Inter', 'Be Vietnam Pro', system-ui, sans-serif;
+            --bg: #F3F0E9;
+            --surface: #FBF9F5;
+            --soft: #E9E4DA;
+            --text: #171717;
+            --muted: #777777;
+            --border: rgba(23, 23, 23, 0.14);
+            --accent: #B9A58A;
+            --rail-bg: #171717;
+            --rail-text: #F3F0E9;
+            --rail-muted: #9B9388;
+            --shadow: 0 18px 44px -14px rgba(23, 23, 23, .1);
         }
         :root[data-dashboard-theme="dark"] {
             color-scheme: dark;
@@ -51,7 +51,7 @@
             --soft: #25211D;
             --text: #F5EFE6;
             --muted: #A99E90;
-            --border: rgba(223, 173, 116, .16);
+            --border: rgba(185, 165, 138, .16);
             --accent: #DFAD74;
             --rail-bg: #0D0B0A;
             --shadow: 0 20px 50px rgba(0, 0, 0, .42);
@@ -65,17 +65,17 @@
         .topbar a { color: var(--muted); font-size: .82rem; font-weight: 700; text-decoration: none; }
         .topbar a:hover { color: var(--accent); }
         .dashboard-shell { display: grid; grid-template-columns: 248px minmax(0, 1fr); width: 100%; min-height: calc(100vh - 70px); margin: 0; }
-        .dashboard-sidebar { position: sticky; top: 70px; display: flex; height: calc(100vh - 70px); min-height: 520px; flex-direction: column; padding: 1.45rem 1rem; border-right: 1px solid rgba(223, 173, 116, .14); background: linear-gradient(180deg, #181411 0%, var(--rail-bg) 100%); color: var(--rail-text); }
+        .dashboard-sidebar { position: sticky; top: 70px; display: flex; height: calc(100vh - 70px); min-height: 520px; flex-direction: column; padding: 1.45rem 1rem; border-right: 1px solid rgba(185, 165, 138, .14); background: linear-gradient(180deg, #181411 0%, var(--rail-bg) 100%); color: var(--rail-text); }
         .sidebar-caption { margin: 0 0 .85rem .75rem; color: var(--rail-muted); font-size: .68rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
         .sidebar-nav { display: grid; gap: .38rem; }
         .sidebar-link { display: flex; width: 100%; min-height: 45px; align-items: center; gap: .75rem; padding: .65rem .85rem; border: 1px solid transparent; border-radius: 12px; color: var(--rail-muted); background: transparent; font: inherit; font-size: .83rem; font-weight: 600; text-align: left; text-decoration: none; cursor: pointer; transition: color .18s ease, background .18s ease, border-color .18s ease, transform .18s ease; }
-        .sidebar-link:hover { color: var(--rail-text); border-color: rgba(223, 173, 116, .18); background: rgba(255, 250, 242, .06); transform: translateX(3px); }
-        .sidebar-link[aria-current="page"] { color: #161310; border-color: #E3B67E; background: linear-gradient(135deg, #C88A4B 0%, #E3B67E 100%); font-weight: 700; box-shadow: 0 10px 24px rgba(200, 138, 75, .25); }
+        .sidebar-link:hover { color: var(--rail-text); border-color: rgba(185, 165, 138, .18); background: rgba(255, 250, 242, .06); transform: translateX(3px); }
+        .sidebar-link[aria-current="page"] { color: #161310; border-color: #D4C5AF; background: linear-gradient(135deg, #B9A58A 0%, #D4C5AF 100%); font-weight: 700; box-shadow: 0 10px 24px rgba(185, 165, 138, .25); }
         .sidebar-link[aria-current="page"] .sidebar-icon { color: #161310; }
         .sidebar-icon { flex: 0 0 auto; color: var(--rail-muted); font-family: "Material Symbols Rounded"; font-size: 1.25rem; font-weight: normal; font-style: normal; line-height: 1; letter-spacing: normal; text-transform: none; white-space: nowrap; word-wrap: normal; direction: ltr; -webkit-font-smoothing: antialiased; font-feature-settings: "liga"; }
-        .sidebar-divider { height: 1px; margin: .95rem .65rem; background: rgba(223, 173, 116, .16); }
-        .sidebar-account { display: flex; align-items: center; gap: .7rem; margin-top: auto; padding: .8rem; border: 1px solid rgba(223, 173, 116, .18); border-radius: 14px; background: rgba(255, 250, 242, .04); }
-        .sidebar-account-mark { display: grid; width: 36px; height: 36px; flex: 0 0 36px; place-items: center; border-radius: 10px; color: #161310; background: linear-gradient(135deg, #C88A4B, #E7BD82); font-family: var(--font-display); font-size: .88rem; font-weight: 700; }
+        .sidebar-divider { height: 1px; margin: .95rem .65rem; background: rgba(185, 165, 138, .16); }
+        .sidebar-account { display: flex; align-items: center; gap: .7rem; margin-top: auto; padding: .8rem; border: 1px solid rgba(185, 165, 138, .18); border-radius: 14px; background: rgba(255, 250, 242, .04); }
+        .sidebar-account-mark { display: grid; width: 36px; height: 36px; flex: 0 0 36px; place-items: center; border-radius: 10px; color: #161310; background: linear-gradient(135deg, #B9A58A, #D4C5AF); font-family: var(--font-display); font-size: .88rem; font-weight: 700; }
         .sidebar-account-copy { display: grid; min-width: 0; gap: .15rem; }
         .sidebar-account-copy strong { overflow: hidden; color: var(--rail-text); font-family: var(--font-display); font-size: .92rem; text-overflow: ellipsis; white-space: nowrap; }
         .sidebar-account-copy small { color: var(--rail-muted); font-size: .68rem; }
@@ -331,7 +331,7 @@
         @media (max-width: 960px) {
             html, body { max-width: 100%; overflow-x: clip; }
             .dashboard-shell { grid-template-columns: minmax(0, 1fr); }
-            .dashboard-sidebar { position: static; height: auto; min-height: 0; padding: .75rem 1rem; border-right: 0; border-bottom: 1px solid rgba(223, 173, 116, .16); background: var(--rail-bg); }
+            .dashboard-sidebar { position: static; height: auto; min-height: 0; padding: .75rem 1rem; border-right: 0; border-bottom: 1px solid rgba(185, 165, 138, .16); background: var(--rail-bg); }
             .sidebar-caption, .sidebar-divider, .sidebar-account { display: none; }
             .sidebar-nav { display: flex; gap: .45rem; overflow-x: auto; padding-bottom: .15rem; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
             .sidebar-link { flex: 0 0 auto; width: auto; min-width: max-content; min-height: 40px; padding: .5rem .8rem; white-space: nowrap; }
@@ -376,8 +376,8 @@
 <body>
     <header class="topbar">
         <a class="brand" href="./">
-            <img src="photowedding/logo/selectphoto-logo-mark.svg" alt="">
-            <span>selectphoto</span>
+            <img src="photowedding/logo/teemedia-monogram.svg" alt="">
+            <span>TEEMEDIA</span>
         </a>
         <a href="studio-photographers">← Quản lý thợ studio</a>
     </header>
@@ -414,14 +414,18 @@
                     <span>Báo cáo</span>
                 </a>
                 <div class="sidebar-divider" aria-hidden="true"></div>
+                <a class="sidebar-link" href="portfolio" target="_blank" rel="noopener">
+                    <span class="sidebar-icon" aria-hidden="true">auto_awesome_mosaic</span>
+                    <span>Xem Portfolio</span>
+                </a>
                 <button class="sidebar-link" type="button" id="openSettingsButton" aria-haspopup="dialog" aria-controls="settingsDialog">
                     <span class="sidebar-icon" aria-hidden="true">settings</span>
                     <span>Cài đặt</span>
                 </button>
             </nav>
             <div class="sidebar-account">
-                <span class="sidebar-account-mark" aria-hidden="true">SP</span>
-                <span class="sidebar-account-copy"><strong>selectphoto</strong><small>Không gian làm việc</small></span>
+                <span class="sidebar-account-mark" aria-hidden="true">TM</span>
+                <span class="sidebar-account-copy"><strong>TEEMEDIA</strong><small>Không gian làm việc</small></span>
             </div>
         </aside>
     <main>
@@ -445,7 +449,7 @@
                     <div class="form-grid">
                         <div class="form-section-label">Thông tin các bên</div>
                         <label>Tên studio *
-                            <input id="studioName" value="selectphoto" required maxlength="120">
+                            <input id="studioName" value="TEEMEDIA" required maxlength="120">
                         </label>
                         <label>Mã hợp đồng
                             <input id="contractNumber" maxlength="40">
@@ -504,7 +508,7 @@
                             <input id="shootDateSecondary" type="date">
                         </label>
                         <label class="wide">Địa điểm chụp *
-                            <input id="shootLocation" required maxlength="255" value="selectphoto, TP.HCM" placeholder="Địa chỉ hoặc địa điểm chụp">
+                            <input id="shootLocation" required maxlength="255" value="TEEMEDIA, TP.HCM" placeholder="Địa chỉ hoặc địa điểm chụp">
                         </label>
                         <label class="wide">Lịch chụp chi tiết
                             <textarea id="shootSchedule" placeholder="Ví dụ: Ngày cưới: 20/12/2026; Đám hỏi: 15/12/2026; Chụp ngoại cảnh: 18/12/2026">Ngày cưới: 20/12/2026; Chụp studio: 17/12/2026</textarea>
@@ -606,7 +610,7 @@
 
                     <div class="contract-meta-row">
                         <div><span class="contract-meta-label">Mã HĐ:</span><strong id="previewNumber">Chưa cấp</strong></div>
-                        <div><span class="contract-meta-label">Đơn vị:</span><strong id="previewStudioName">selectphoto</strong></div>
+                        <div><span class="contract-meta-label">Đơn vị:</span><strong id="previewStudioName">TEEMEDIA</strong></div>
                         <div><span class="contract-meta-label">Ngày ký:</span><span id="previewContractDate">Chưa xác định</span></div>
                     </div>
 
@@ -614,7 +618,7 @@
                         <div class="contract-party-block">
                             <div>
                                 <p class="party-title">BÊN A - BÊN CUNG CẤP DỊCH VỤ</p>
-                                <p>Đơn vị: <strong id="previewStudioNameParty">selectphoto</strong></p>
+                                <p>Đơn vị: <strong id="previewStudioNameParty">TEEMEDIA</strong></p>
                                 <p>SĐT: <span id="previewStudioPhoneParty">Chưa cập nhật</span></p>
                                 <p>Địa chỉ: <span id="previewStudioAddressParty">Chưa cập nhật</span></p>
                             </div>
@@ -684,7 +688,7 @@
                                 <strong>ĐẠI DIỆN BÊN A</strong>
                                 <p>(Ký, ghi rõ họ tên)</p>
                                 <div class="signature-space"></div>
-                                <span id="previewSignStudio">selectphoto</span>
+                                <span id="previewSignStudio">TEEMEDIA</span>
                             </div>
                             <div>
                                 <strong>ĐẠI DIỆN BÊN B</strong>
@@ -733,7 +737,7 @@
         (() => {
             const form = document.getElementById('contractForm');
             const fields = {
-                studioName: 'selectphoto',
+                studioName: 'TEEMEDIA',
                 contractNumber: '',
                 studioAddress: 'Chưa cập nhật',
                 studioPhone: 'Chưa cập nhật',
@@ -851,7 +855,7 @@
             }
             async function loadDashboardUser() {
                 if (window.location.protocol === 'file:') {
-                    dashboardUserLoadError = 'Thông tin tài khoản sẽ tải khi trang được mở từ máy chủ selectphoto.';
+                    dashboardUserLoadError = 'Thông tin tài khoản sẽ tải khi trang được mở từ máy chủ TEEMEDIA.';
                     return;
                 }
                 try {
@@ -984,13 +988,13 @@
                 const scheduleText = (values.shootSchedule || '').trim();
                 const shootDateDisplay = scheduleText ? scheduleText : `${eventLabel}: ${primaryShootDate}${secondaryShootDate}`;
                 byId('deposit').setCustomValidity(deposit > total ? 'Tiền đặt cọc không thể lớn hơn tổng giá trị hợp đồng.' : '');
-                setText('previewStudioName', values.studioName, 'selectphoto');
+                setText('previewStudioName', values.studioName, 'TEEMEDIA');
                 setText('previewStudioAddress', values.studioAddress, '');
                 setText('previewStudioPhone', values.studioPhone, '');
                 setText('previewNumber', values.contractNumber, 'Chưa cấp');
                 setText('previewContractDate', formatDate(values.contractDate), 'Chưa xác định');
                 setText('previewDateText', formatDate(values.contractDate), 'Chưa xác định');
-                setText('previewStudioNameParty', values.studioName, 'selectphoto');
+                setText('previewStudioNameParty', values.studioName, 'TEEMEDIA');
                 setText('previewStudioAddressParty', values.studioAddress, 'Chưa cập nhật');
                 setText('previewStudioPhoneParty', values.studioPhone, 'Chưa cập nhật');
                 setText('previewClientName', values.clientName, 'Chưa nhập');
@@ -1128,7 +1132,7 @@
             form.addEventListener('input', updatePreview);
             form.addEventListener('change', updatePreview);
             form.addEventListener('reset', () => setTimeout(() => {
-                byId('studioName').value = 'selectphoto';
+                byId('studioName').value = 'TEEMEDIA';
                 byId('studioAddress').value = '12 Nguyễn Huệ, Quận 1, TP.HCM';
                 byId('studioPhone').value = '0386 038 930';
                 byId('clientName').value = 'Nguyễn Văn A';
@@ -1139,7 +1143,7 @@
                 byId('eventType').value = 'Chụp cưới';
                 byId('shootDate').value = '';
                 byId('shootDateSecondary').value = '';
-                byId('shootLocation').value = 'selectphoto, TP.HCM';
+                byId('shootLocation').value = 'TEEMEDIA, TP.HCM';
                 byId('shootSchedule').value = 'Ngày cưới: 20/12/2026; Chụp studio: 17/12/2026';
                 byId('deliverables').value = '01 buổi chụp trong studio; 02 concept / 02 trang phục; 30 ảnh lớn 30x45; 80 ảnh nhỏ 10x15; 200 ảnh đã chỉnh sửa; 01 bộ hình nền / 01 album online; 01 video teaser 15-30 giây.';
                 byId('weddingAddon').value = 'Nếu khách hàng đồng ý bổ sung chụp ngày cưới, gói sẽ tăng thêm 01 buổi chụp cưới, 100 ảnh đã chỉnh sửa, 20 ảnh lớn 30x45, 40 ảnh nhỏ 10x15, 01 video highlight ngắn và 01 album online riêng theo phong cách studio.';

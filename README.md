@@ -1,4 +1,4 @@
-# selectphoto — Studio & Portfolio Management
+# TEEMEDIA — Studio & Portfolio Management
 
 Hệ thống quản trị Studio nhiếp ảnh, thiết lập **Portfolio** công khai và gửi link **chọn ảnh Google Drive** rút gọn cho khách hàng.
 
@@ -30,6 +30,6 @@ Hệ thống quản trị Studio nhiếp ảnh, thiết lập **Portfolio** côn
    ```powershell
    powershell -ExecutionPolicy Bypass -File .\scripts\build-pages.ps1
    git add .
-   git commit -m "Update selectphoto"
+   git commit -m "Update TEEMEDIA"
    git push origin main
    ```
