@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Picflow System Admin — Quản trị Hệ thống & Studio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/tokens.css">
+    <style>
+        :root {
+            --bg-body: #0d0f12;
+            --bg-surface: #15191e;
+            --bg-card: #1c2229;
+            --bg-card-hover: #232b35;
+            --border-subtle: #29323d;
+            --border-focus: #b9a58a;
+            --text-main: #f3f5f8;
+            --text-muted: #94a3b8;
+            --text-dim: #64748b;
+            --accent: #d4af37;
+            --accent-glow: rgba(212, 175, 55, 0.18);
+            --success: #10b981;
+            --success-bg: rgba(16, 185, 129, 0.14);
+            --danger: #ef4444;
+            --danger-bg: rgba(239, 68, 68, 0.14);
+            --warning: #f59e0b;
+            --warning-bg: rgba(245, 158, 11, 0.14);
+            --primary: #3b82f6;
+            --primary-bg: rgba(59, 130, 246, 0.14);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            min-height: 100vh;
+            line-height: 1.5;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Top Navigation */
+        .admin-nav {
+            background: var(--bg-surface);
+            border-bottom: 1px solid var(--border-subtle);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(12px);
+        }
+
+        .nav-inner {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .brand-area {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .brand-logo {
+            font-size: 1.35rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, #ffffff 30%, #d4af37 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .badge-cf {
+            font-size: 0.7rem;
+            padding: 0.2rem 0.6rem;
+            border-radius: 999px;
+            background: rgba(246, 130, 31, 0.15);
+            color: #f6821f;
+            border: 1px solid rgba(246, 130, 31, 0.3);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-link {
+            padding: 0.5rem 0.9rem;
+            border-radius: 8px;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+            background: transparent;
+        }
+
+        .nav-link:hover {
+            color: var(--text-main);
+            background: var(--bg-card);
+        }
+
+        .nav-link.active {
+            color: #fff;
+            background: var(--bg-card);
+            border-color: var(--border-subtle);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.55rem 1.1rem;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #d4af37 0%, #aa8524 100%);
+            color: #12100e;
+            border-color: #d4af37;
+            box-shadow: 0 4px 14px var(--accent-glow);
+        }
+
+        .btn-primary:hover {
+            opacity: 0.95;
+            transform: translateY(-1px);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--text-main);
+            border-color: var(--border-subtle);
+        }
+
+        .btn-outline:hover {
+            background: var(--bg-card);
+            border-color: var(--text-dim);
+        }
+
+        .btn-danger {
+            background: var(--danger-bg);
+            color: var(--danger);
+            border-color: rgba(239, 68, 68, 0.3);
+        }
+
+        .btn-danger:hover {
+            background: var(--danger);
+            color: #fff;
+        }
+
+        .btn-sm {
+            padding: 0.35rem 0.75rem;
+            font-size: 0.8rem;
+        }
+
+        /* Main Container */
+        .main-container {
+            max-width: 1400px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 2rem 1.5rem 4rem;
+            flex: 1;
+        }
+
+        /* Overview Stat Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.25rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 1.25rem 1.5rem;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+
+        .stat-card:hover {
+            border-color: var(--border-focus);
+            transform: translateY(-2px);
+        }
+
+        .stat-label {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .stat-val {
+            font-size: 1.85rem;
+            font-weight: 700;
+            color: #fff;
+            letter-spacing: -0.02em;
+        }
+
+        .stat-desc {
+            font-size: 0.8rem;
+            color: var(--text-dim);
+            margin-top: 0.35rem;
+        }
+
+        /* Progress Bar */
+        .progress-bar-wrap {
+            height: 6px;
+            background: var(--bg-card);
+            border-radius: 999px;
+            overflow: hidden;
+            margin-top: 0.75rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #d4af37, #f59e0b);
+            transition: width 0.4s ease;
+        }
+
+        /* Content Card */
+        .panel-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            padding: 1.75rem;
+            margin-bottom: 2rem;
+        }
+
+        .panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .panel-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .panel-controls {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .search-input {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            color: #fff;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            outline: none;
+            min-width: 260px;
+            transition: border-color 0.2s;
+        }
+
+        .search-input:focus {
+            border-color: var(--border-focus);
+        }
+
+        .select-filter {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            color: #fff;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            outline: none;
+            cursor: pointer;
+        }
+
+        /* Studios Table */
+        .data-table-wrap {
+            overflow-x: auto;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.9rem;
+        }
+
+        .data-table th {
+            padding: 0.85rem 1rem;
+            border-bottom: 1px solid var(--border-subtle);
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .data-table td {
+            padding: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            vertical-align: middle;
+        }
+
+        .data-table tr:hover td {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .studio-profile {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+        }
+
+        .studio-avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: var(--accent);
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .studio-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .studio-name {
+            font-weight: 600;
+            color: #fff;
+            display: block;
+        }
+
+        .studio-slug {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.78rem;
+            color: var(--text-dim);
+            text-decoration: none;
+        }
+
+        .studio-slug:hover {
+            color: var(--accent);
+            text-decoration: underline;
+        }
+
+        /* Badges */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.25rem 0.65rem;
+            border-radius: 6px;
+            font-size: 0.78rem;
+            font-weight: 600;
+        }
+
+        .badge-active {
+            background: var(--success-bg);
+            color: var(--success);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .badge-suspended {
+            background: var(--danger-bg);
+            color: var(--danger);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .badge-plan-free {
+            background: rgba(148, 163, 184, 0.12);
+            color: #cbd5e1;
+            border: 1px solid rgba(148, 163, 184, 0.2);
+        }
+
+        .badge-plan-pro {
+            background: rgba(59, 130, 246, 0.15);
+            color: #60a5fa;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+        }
+
+        .badge-plan-business {
+            background: rgba(212, 175, 55, 0.15);
+            color: #d4af37;
+            border: 1px solid rgba(212, 175, 55, 0.3);
+        }
+
+        .table-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+        }
+
+        /* Plans Grid */
+        .plans-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .plan-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 1.75rem;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .plan-card.featured {
+            border-color: var(--accent);
+            box-shadow: 0 8px 24px var(--accent-glow);
+        }
+
+        .plan-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 0.5rem;
+        }
+
+        .plan-price {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--accent);
+            margin-bottom: 1rem;
+        }
+
+        .plan-features {
+            list-style: none;
+            margin: 1.25rem 0 1.75rem;
+            flex: 1;
+        }
+
+        .plan-features li {
+            padding: 0.45rem 0;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .plan-features li::before {
+            content: "✓";
+            color: var(--accent);
+            font-weight: bold;
+        }
+
+        /* Storage Bars Grid */
+        .storage-studio-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        .storage-studio-item {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 1.25rem;
+        }
+
+        .storage-info-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Modal */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(6px);
+            display: grid;
+            place-items: center;
+            z-index: 999;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s;
+            padding: 1rem;
+        }
+
+        .modal-backdrop.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-box {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 18px;
+            width: min(100%, 560px);
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 2rem;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+        }
+
+        .modal-title {
+            font-size: 1.35rem;
+            font-weight: 700;
+            margin-bottom: 1.25rem;
+            color: #fff;
+        }
+
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 0.4rem;
+        }
+
+        .form-input {
+            width: 100%;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            color: #fff;
+            padding: 0.65rem 0.9rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            outline: none;
+        }
+
+        .form-input:focus {
+            border-color: var(--border-focus);
+        }
+
+        .form-help {
+            font-size: 0.78rem;
+            color: var(--text-dim);
+            margin-top: 0.35rem;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.75rem;
+            margin-top: 1.75rem;
+        }
+
+        /* Tab panels */
+        .tab-panel {
+            display: none;
+        }
+
+        .tab-panel.active {
+            display: block;
+            animation: fadeIn 0.2s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Toast */
+        .toast-container {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .toast {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-focus);
+            padding: 0.85rem 1.25rem;
+            border-radius: 10px;
+            color: #fff;
+            font-size: 0.88rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            animation: slideIn 0.25s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Navigation -->
+    <header class="admin-nav">
+        <div class="nav-inner">
+            <div class="brand-area">
+                <a href="#" class="brand-logo">
+                    PICFLOW
+                </a>
+                <span class="badge-cf">Cloudflare Pages</span>
+                <span class="badge" style="background: rgba(212, 175, 55, 0.15); color: #d4af37; border: 1px solid rgba(212, 175, 55, 0.3);">Super Admin</span>
+            </div>
+
+            <nav class="nav-links">
+                <button class="nav-link active" onclick="switchTab('studios')">🏢 Quản lý Studio</button>
+                <button class="nav-link" onclick="switchTab('plans')">📦 Gói Dịch Vụ</button>
+                <button class="nav-link" onclick="switchTab('storage')">📊 Theo dõi Dung lượng</button>
+                <button class="nav-link" onclick="switchTab('system')">⚙️ Cấu hình Hệ thống</button>
+            </nav>
+
+            <div class="nav-actions">
+                <a href="/studio-a" class="btn btn-outline btn-sm" title="Mở trang Quản trị Studio A">
+                    ⚡ Truy cập Studio A
+                </a>
+                <button class="btn btn-primary btn-sm" onclick="openCreateStudioModal()">
+                    + Tạo Studio Mới
+                </button>
+                <button class="btn btn-outline btn-sm" onclick="handleLogout()" title="Đăng xuất">
+                    🚪 Đăng xuất
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="main-container">
+
+        <!-- Top Overview Stats -->
+        <section class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Tổng số Studio <span>🏢</span></div>
+                <div class="stat-val" id="statTotalStudios">3</div>
+                <div class="stat-desc" id="statActiveRatio">2 đang hoạt động · 1 tạm khóa</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-label">Dung lượng Cloudflare R2 <span>☁️</span></div>
+                <div class="stat-val" id="statTotalStorage">56.4 GB</div>
+                <div class="stat-desc" id="statStoragePct">Đã dùng ~10% tổng quota cấp</div>
+                <div class="progress-bar-wrap">
+                    <div class="progress-fill" id="statStorageFill" style="width: 10%;"></div>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-label">Tổng Albums Bộ Ảnh <span>📁</span></div>
+                <div class="stat-val" id="statTotalAlbums">3</div>
+                <div class="stat-desc">Đang phục vụ khách hàng trên toàn quốc</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-label">Hạ tầng Cloudflare <span>⚡</span></div>
+                <div class="stat-val" style="color: var(--success); font-size: 1.4rem;">Hoạt động 100%</div>
+                <div class="stat-desc">D1 SQLite Edge + R2 Zero-Egress Storage</div>
+            </div>
+        </section>
+
+        <!-- TAB 1: STUDIOS MANAGEMENT -->
+        <section id="tab-studios" class="tab-panel active">
+            <div class="panel-card">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        🏢 Quản lý Tất cả Studio (<span id="studioCountHeader">3</span>)
+                    </div>
+                    <div class="panel-controls">
+                        <input type="text" class="search-input" id="studioSearchInput" placeholder="🔍 Tìm theo tên, slug, email, sđt..." oninput="filterStudios()">
+                        <select class="select-filter" id="studioStatusFilter" onchange="filterStudios()">
+                            <option value="all">Tất cả trạng thái</option>
+                            <option value="active">Đang hoạt động (Active)</option>
+                            <option value="suspended">Đã tạm khóa (Suspended)</option>
+                        </select>
+                        <button class="btn btn-primary btn-sm" onclick="openCreateStudioModal()">
+                            + Thêm Studio
+                        </button>
+                    </div>
+                </div>
+
+                <div class="data-table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Studio & Đường Dẫn (Slug)</th>
+                                <th>Liên Hệ</th>
+                                <th>Gói Dịch Vụ</th>
+                                <th>Dung Lượng Đã Dùng</th>
+                                <th>Albums</th>
+                                <th>Trạng Thái</th>
+                                <th style="text-align: right;">Hành Động</th>
+                            </tr>
+                        </thead>
+                        <tbody id="studiosTableBody">
+                            <!-- Populated dynamically via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: PLANS MANAGEMENT -->
+        <section id="tab-plans" class="tab-panel">
+            <div class="panel-card">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        📦 Quản lý Gói Dịch Vụ Studio
+                    </div>
+                    <div class="panel-controls">
+                        <button class="btn btn-outline btn-sm" onclick="loadPlans()">🔄 Làm mới</button>
+                    </div>
+                </div>
+                <div class="plans-grid" id="plansContainer">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: STORAGE MONITOR -->
+        <section id="tab-storage" class="tab-panel">
+            <div class="panel-card">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        📊 Theo Dõi Dung Lượng R2 Từng Studio
+                    </div>
+                    <div class="panel-controls">
+                        <span class="badge" style="background: rgba(16, 185, 129, 0.15); color: #10b981;">R2 Zero-Egress Enabled</span>
+                    </div>
+                </div>
+
+                <div class="storage-studio-list" id="storageStudioList">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 4: SYSTEM SETTINGS -->
+        <section id="tab-system" class="tab-panel">
+            <div class="panel-card">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        ⚙️ Cấu Hình Hệ Thống & Cloudflare Pages
+                    </div>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem;">
+                    <div style="background: var(--bg-card); padding: 1.5rem; border-radius: 12px; border: 1px solid var(--border-subtle);">
+                        <h4 style="margin-bottom: 0.75rem; color: #fff;">🌐 Domain & Định Tuyến</h4>
+                        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.5rem;">- Tên miền chính: <code style="color: var(--accent);">picflow.pages.dev</code></p>
+                        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.5rem;">- Trang quản trị: <code style="color: var(--accent);">picflow.pages.dev/admin</code></p>
+                        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">- Studio A Portal: <code style="color: var(--accent);">picflow.pages.dev/studio-a</code></p>
+                        <a href="/studio-a" class="btn btn-outline btn-sm">Kiểm tra Studio A ngay</a>
+                    </div>
+
+                    <div style="background: var(--bg-card); padding: 1.5rem; border-radius: 12px; border: 1px solid var(--border-subtle);">
+                        <h4 style="margin-bottom: 0.75rem; color: #fff;">💾 Cơ Sở Dữ Liệu & Lưu Trữ</h4>
+                        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.5rem;">- <strong>Cloudflare D1:</strong> SQLite phân tán toàn cầu tại Edge.</p>
+                        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.5rem;">- <strong>Cloudflare R2:</strong> Lưu ảnh gốc và thumbnail, 0đ phí tải ra.</p>
+                        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">- Chế độ tự phục hồi (Offline Fallback): Đã kích hoạt.</p>
+                        <button class="btn btn-outline btn-sm" onclick="resetDemoData()">Khôi phục dữ liệu mẫu chuẩn</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- MODAL: TẠO TÀI KHOẢN STUDIO MỚI -->
+    <div class="modal-backdrop" id="createStudioModal">
+        <div class="modal-box">
+            <h3 class="modal-title">✨ Tạo Tài Khoản Studio Mới</h3>
+            <form id="createStudioForm" onsubmit="handleCreateStudioSubmit(event)">
+                <div class="form-group">
+                    <label class="form-label">Tên Studio *</label>
+                    <input type="text" class="form-input" id="newStudioName" placeholder="Ví dụ: Studio A - Áo Cưới Paris" required oninput="autoGenerateSlug()">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Đường dẫn định danh (Slug URL) *</label>
+                    <input type="text" class="form-input" id="newStudioSlug" placeholder="studio-a" required>
+                    <div class="form-help">Link studio sẽ là: <strong id="slugPreviewText" style="color: var(--accent);">picflow.pages.dev/studio-a</strong></div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Email Đăng Nhập Studio *</label>
+                    <input type="email" class="form-input" id="newStudioEmail" placeholder="admin@studio-a.vn" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Mật khẩu khởi tạo *</label>
+                    <input type="text" class="form-input" id="newStudioPassword" value="123456" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Số điện thoại liên hệ</label>
+                    <input type="text" class="form-input" id="newStudioPhone" placeholder="0901 234 567">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Gói Dịch Vụ Ban Đầu</label>
+                    <select class="form-input" id="newStudioPlan">
+                        <option value="free">Starter Free (2 GB lưu trữ - 3 Albums)</option>
+                        <option value="pro" selected>Pro Studio (50 GB lưu trữ - 50 Albums)</option>
+                        <option value="business">Business Max VIP (500 GB - Không giới hạn)</option>
+                    </select>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-outline" onclick="closeCreateStudioModal()">Hủy</button>
+                    <button type="submit" class="btn btn-primary" id="btnSubmitNewStudio">Tạo Tài Khoản Ngay</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Scripts -->
+    <script src="/js/picflow-sdk.js"></script>
+    <script>
+        let allStudios = [];
+        let allPlans = [];
+
+        // Tab Switching
+        function switchTab(tabId) {
+            document.querySelectorAll('.nav-link').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.remove('active'));
+
+            const activeBtn = Array.from(document.querySelectorAll('.nav-link')).find(b => b.getAttribute('onclick')?.includes(tabId));
+            if (activeBtn) activeBtn.classList.add('active');
+
+            const targetPanel = document.getElementById('tab-' + tabId);
+            if (targetPanel) targetPanel.classList.add('active');
+
+            if (tabId === 'plans') loadPlans();
+            if (tabId === 'storage') loadStorageMonitor();
+        }
+
+        // Notification Toast
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            const icon = type === 'success' ? '✅' : (type === 'danger' ? '❌' : 'ℹ️');
+            toast.innerHTML = `<span>${icon}</span> <span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(10px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // Auto Slug
+        function autoGenerateSlug() {
+            const name = document.getElementById('newStudioName').value;
+            const slug = name.toLowerCase()
+                .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+                .replace(/[^a-z0-9]+/g, '-')
+                .replace(/^-+|-+$/g, '');
+            document.getElementById('newStudioSlug').value = slug;
+            document.getElementById('slugPreviewText').innerText = `picflow.pages.dev/${slug || 'studio-slug'}`;
+        }
+
+        document.getElementById('newStudioSlug').addEventListener('input', function() {
+            document.getElementById('slugPreviewText').innerText = `picflow.pages.dev/${this.value || 'studio-slug'}`;
+        });
+
+        // Modal Handlers
+        function openCreateStudioModal() {
+            document.getElementById('createStudioForm').reset();
+            document.getElementById('newStudioPassword').value = '123456';
+            document.getElementById('slugPreviewText').innerText = 'picflow.pages.dev/studio-slug';
+            document.getElementById('createStudioModal').classList.add('open');
+        }
+
+        function closeCreateStudioModal() {
+            document.getElementById('createStudioModal').classList.remove('open');
+        }
+
+        // Load & Render Studios
+        async function loadStudios() {
+            try {
+                allStudios = await Picflow.getStudios();
+                renderStudiosTable(allStudios);
+                updateOverviewStats();
+            } catch (err) {
+                showToast('Lỗi tải danh sách: ' + err.message, 'danger');
+            }
+        }
+
+        function renderStudiosTable(studios) {
+            const tbody = document.getElementById('studiosTableBody');
+            document.getElementById('studioCountHeader').innerText = studios.length;
+
+            if (!studios.length) {
+                tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding: 2rem; color: var(--text-dim);">Chưa có studio nào phù hợp bộ lọc.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = studios.map(s => {
+                const usedBytes = s.storage_used_bytes || 0;
+                const limitBytes = (s.storage_limit_mb || 2048) * 1024 * 1024;
+                const pct = Math.min(100, Math.round((usedBytes / limitBytes) * 100));
+                const planBadgeClass = s.plan_id === 'business' ? 'badge-plan-business' : (s.plan_id === 'pro' ? 'badge-plan-pro' : 'badge-plan-free');
+                const isSuspended = s.status === 'suspended';
+
+                return `
+                    <tr>
+                        <td>
+                            <div class="studio-profile">
+                                <div class="studio-avatar">
+                                    ${s.logo_url ? `<img src="${s.logo_url}" alt="">` : s.name.charAt(0)}
+                                </div>
+                                <div>
+                                    <strong class="studio-name">${s.name}</strong>
+                                    <a href="/${s.slug}" target="_blank" class="studio-slug">
+                                        picflow.pages.dev/${s.slug} ↗
+                                    </a>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div style="font-size: 0.85rem;">
+                                <div>${s.email}</div>
+                                <div style="color: var(--text-dim);">${s.phone || 'Chưa cập nhật'}</div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge ${planBadgeClass}">${s.plan_name || s.plan_id}</span>
+                        </td>
+                        <td style="min-width: 170px;">
+                            <div style="font-size: 0.82rem; display: flex; justify-content: space-between; margin-bottom: 4px;">
+                                <span>${Picflow.formatBytes(usedBytes)}</span>
+                                <span style="color: var(--text-dim);">${pct}% (${(s.storage_limit_mb / 1024).toFixed(0)} GB)</span>
+                            </div>
+                            <div class="progress-bar-wrap">
+                                <div class="progress-fill" style="width: ${pct}%; ${pct > 85 ? 'background: var(--danger);' : ''}"></div>
+                            </div>
+                        </td>
+                        <td>
+                            <span style="font-weight: 600;">${s.album_count || 0}</span>
+                        </td>
+                        <td>
+                            ${isSuspended 
+                                ? `<span class="badge badge-suspended">🔴 Đã tạm khóa</span>` 
+                                : `<span class="badge badge-active">🟢 Đang hoạt động</span>`}
+                        </td>
+                        <td style="text-align: right;">
+                            <div class="table-actions" style="justify-content: flex-end;">
+                                <a href="/${s.slug}" class="btn btn-outline btn-sm" title="Vào trang quản trị Studio">
+                                    👁️ Mở
+                                </a>
+                                <button class="btn btn-sm ${isSuspended ? 'btn-primary' : 'btn-danger'}" 
+                                        onclick="handleToggleStatus(${s.id}, '${isSuspended ? 'active' : 'suspended'}')" 
+                                        title="${isSuspended ? 'Mở khóa tài khoản' : 'Khóa tài khoản studio'}">
+                                    ${isSuspended ? '🔓 Mở khóa' : '🔒 Khóa'}
+                                </button>
+                                <button class="btn btn-outline btn-sm" onclick="handleDeleteStudio(${s.id}, '${s.name}')" title="Xóa Studio">
+                                    🗑️
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function filterStudios() {
+            const query = document.getElementById('studioSearchInput').value.toLowerCase().trim();
+            const statusFilter = document.getElementById('studioStatusFilter').value;
+
+            const filtered = allStudios.filter(s => {
+                const matchQuery = !query || 
+                    s.name.toLowerCase().includes(query) || 
+                    s.slug.toLowerCase().includes(query) || 
+                    s.email.toLowerCase().includes(query) || 
+                    (s.phone && s.phone.includes(query));
+
+                const matchStatus = statusFilter === 'all' || s.status === statusFilter;
+                return matchQuery && matchStatus;
+            });
+
+            renderStudiosTable(filtered);
+        }
+
+        // Toggle Lock/Unlock Studio
+        async function handleToggleStatus(studioId, newStatus) {
+            try {
+                const actionText = newStatus === 'suspended' ? 'khóa' : 'mở khóa';
+                if (!confirm(`Bạn có chắc muốn ${actionText} tài khoản studio này không?`)) return;
+
+                const updated = await Picflow.toggleStudioStatus(studioId, newStatus);
+                showToast(`Đã ${actionText} Studio "${updated.name}" thành công!`, newStatus === 'suspended' ? 'danger' : 'success');
+                await loadStudios();
+            } catch (err) {
+                showToast('Lỗi: ' + err.message, 'danger');
+            }
+        }
+
+        // Delete Studio
+        async function handleDeleteStudio(studioId, studioName) {
+            try {
+                if (!confirm(`CẢNH BÁO: Xóa studio "${studioName}" sẽ xóa toàn bộ albums, ảnh và khách hàng của studio này. Tiếp tục?`)) return;
+
+                await Picflow.deleteStudio(studioId);
+                showToast(`Đã xóa studio "${studioName}" khỏi hệ thống!`, 'success');
+                await loadStudios();
+            } catch (err) {
+                showToast('Lỗi: ' + err.message, 'danger');
+            }
+        }
+
+        // Submit New Studio
+        async function handleCreateStudioSubmit(e) {
+            e.preventDefault();
+            const btn = document.getElementById('btnSubmitNewStudio');
+            btn.disabled = true;
+            btn.innerText = 'Đang tạo...';
+
+            try {
+                const data = {
+                    name: document.getElementById('newStudioName').value,
+                    slug: document.getElementById('newStudioSlug').value,
+                    email: document.getElementById('newStudioEmail').value,
+                    password: document.getElementById('newStudioPassword').value,
+                    phone: document.getElementById('newStudioPhone').value,
+                    plan_id: document.getElementById('newStudioPlan').value
+                };
+
+                const created = await Picflow.createStudio(data);
+                showToast(`Đã tạo thành công Studio "${created.name}"!`, 'success');
+                closeCreateStudioModal();
+                await loadStudios();
+            } catch (err) {
+                showToast(err.message, 'danger');
+            } finally {
+                btn.disabled = false;
+                btn.innerText = 'Tạo Tài Khoản Ngay';
+            }
+        }
+
+        // Overview Stats
+        async function updateOverviewStats() {
+            try {
+                const metrics = await Picflow.getSystemMetrics();
+                document.getElementById('statTotalStudios').innerText = metrics.total_studios;
+                document.getElementById('statActiveRatio').innerText = `${metrics.active_studios} đang hoạt động · ${metrics.suspended_studios} tạm khóa`;
+                document.getElementById('statTotalStorage').innerText = Picflow.formatBytes(metrics.total_storage_used_bytes);
+                document.getElementById('statTotalAlbums').innerText = metrics.total_albums;
+
+                const limitBytes = (metrics.total_storage_limit_mb || 1024) * 1024 * 1024;
+                const pct = Math.min(100, Math.round((metrics.total_storage_used_bytes / limitBytes) * 100));
+                document.getElementById('statStoragePct').innerText = `Đã dùng ${pct}% tổng dung lượng cấp`;
+                document.getElementById('statStorageFill').style.width = pct + '%';
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        // Load Plans Tab
+        async function loadPlans() {
+            try {
+                allPlans = await Picflow.getPlans();
+                const container = document.getElementById('plansContainer');
+                container.innerHTML = allPlans.map(p => `
+                    <div class="plan-card ${p.id === 'pro' ? 'featured' : ''}">
+                        ${p.id === 'pro' ? `<span class="badge badge-plan-pro" style="position: absolute; top: 1.25rem; right: 1.25rem;">Khuyên dùng</span>` : ''}
+                        <h3 class="plan-title">${p.name}</h3>
+                        <div class="plan-price">${p.price === 0 ? 'Miễn phí' : Picflow.formatCurrency(p.price) + ' <span style="font-size: 0.9rem; font-weight: normal; color: var(--text-dim);">/tháng</span>'}</div>
+                        <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.5rem;">
+                            Dung lượng: <strong>${(p.storage_limit_mb / 1024).toFixed(0)} GB</strong> · Tối đa: <strong>${p.max_albums} Albums</strong>
+                        </div>
+                        <ul class="plan-features">
+                            ${(p.features || []).map(f => `<li>${f}</li>`).join('')}
+                        </ul>
+                        <button class="btn btn-outline" style="width: 100%; justify-content: center;" onclick="showToast('Đang ở chế độ xem gói dịch vụ', 'info')">
+                            ⚙️ Cấu hình gói này
+                        </button>
+                    </div>
+                `).join('');
+            } catch (err) {
+                showToast('Lỗi tải gói: ' + err.message, 'danger');
+            }
+        }
+
+        // Load Storage Monitor Tab
+        async function loadStorageMonitor() {
+            try {
+                const metrics = await Picflow.getSystemMetrics();
+                const list = document.getElementById('storageStudioList');
+
+                list.innerHTML = metrics.studios_usage.map(s => {
+                    const used = s.storage_used_bytes || 0;
+                    const limit = (s.storage_limit_mb || 2048) * 1024 * 1024;
+                    const pct = Math.min(100, Math.round((used / limit) * 100));
+                    const isNearLimit = pct >= 80;
+
+                    return `
+                        <div class="storage-studio-item">
+                            <div class="storage-info-row">
+                                <div>
+                                    <strong style="color: #fff; font-size: 1.05rem;">${s.name}</strong>
+                                    <span style="color: var(--text-dim); font-size: 0.82rem; margin-left: 0.5rem;">(/${s.slug})</span>
+                                    ${isNearLimit ? `<span class="badge badge-suspended" style="margin-left: 0.5rem;">⚠️ Sắp hết dung lượng (${pct}%)</span>` : ''}
+                                </div>
+                                <div style="font-weight: 600; color: var(--accent);">
+                                    ${Picflow.formatBytes(used)} / ${(s.storage_limit_mb / 1024).toFixed(0)} GB
+                                </div>
+                            </div>
+                            <div class="progress-bar-wrap" style="height: 8px;">
+                                <div class="progress-fill" style="width: ${pct}%; ${isNearLimit ? 'background: var(--danger);' : ''}"></div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        // Reset Demo Data
+        function resetDemoData() {
+            if (confirm('Khôi phục toàn bộ dữ liệu mẫu (Studios, Albums, Selections)?')) {
+                localStorage.removeItem('picflow_saas_db_v1');
+                showToast('Đã khôi phục dữ liệu mẫu chuẩn!', 'success');
+                setTimeout(() => location.reload(), 800);
+            }
+        }
+
+        function handleLogout() {
+            Picflow.clearSession();
+            showToast('Đã đăng xuất tài khoản Admin', 'info');
+            setTimeout(() => {
+                location.href = '/login.html';
+            }, 600);
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            loadStudios();
+        });
+    </script>
+</body>
+</html>

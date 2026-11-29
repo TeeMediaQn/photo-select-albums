@@ -2,831 +2,1199 @@
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
-   
-    <!-- CHỐNG CACHE TOÀN TRANG -->
-<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta http-equiv="Pragma" content="no-cache">
-<meta http-equiv="Expires" content="0">
-
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="TEEMEDIA - Chọn ảnh yêu thích từ album Google Drive và lưu danh sách nhanh chóng.">
-    <meta name="theme-color" content="#161310">
-    <link rel="icon" type="image/svg+xml" href="photowedding/logo/teemedia-monogram.svg">
-    <title>TEEMEDIA - Lựa chọn ảnh</title>
+    <title>Picflow System Admin — Quản trị Hệ thống & Studio</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://drive.google.com">
-    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
-    <link rel="stylesheet" href="css/home.css?v=20261129f">
-<script>window.__APP_USER__ = {"id":0,"name":"","email":"","phone":""};window.__SHARED_FOLDER_ID__ = "";window.__SHARED_OWNER_USER_ID__ = 0;window.__SHARED_ALBUM_ALLOW_SAVE__ = true;</script></head>
-<body class="studio-auth-pending">
-    <script>
-        (function () {
-            var q = window.location.search || '';
-            if (q.indexOf('share=') !== -1 || q.indexOf('a=') !== -1 || q.indexOf('s=') !== -1) {
-                document.body.classList.remove('studio-auth-pending');
-                document.body.classList.add('customer-view');
-            }
-        })();
-    </script>
-    <!-- HEADER -->
-    <header>
-        <div class="header-container">
-            <a class="header-left" href="./" style="text-decoration: none; color: inherit;">
-                <img class="header-logo" src="photowedding/logo/teemedia-monogram.svg" alt="">
-                TEEMEDIA
-            </a>
-            <div class="header-right">
-                <button class="header-btn studio-only-btn" id="setupPreviewTopBtn" type="button">👁️ Preview</button>
-                <button class="header-btn studio-only-btn is-primary" id="setupSaveTopBtn" type="button">💾 Lưu Portfolio</button>
-                <button class="header-btn" id="loginBtnHeader" type="button" title="Đăng nhập" style="display: none;">Đăng nhập</button>
-                <button class="header-btn" id="homeBtn" type="button" title="Trang chủ" style="display:none;">Trang chủ</button>
-                <a class="header-btn" id="manageAlbumsBtn" href="albums" title="Album gần đây" style="display: none;">Album gần đây</a>
-                <button class="header-btn notification-btn" id="notificationBtn" type="button" title="Thông báo" aria-label="Thông báo" aria-expanded="false" style="display: none;">🔔<span class="notification-badge" id="notificationBadge" hidden>0</span></button>
-                <button class="header-btn" id="shareLinkBtn" title="Chia sẻ link" style="display: none;">🔗 Chia sẻ</button>
-                <div class="user-panel" id="userPanel" aria-expanded="false" aria-haspopup="true" style="display: none;">
-                    <div class="user-avatar" id="userAvatar">K</div>
-                    <div class="user-meta">
-                        <strong id="userNameText">Khách</strong>
-                        <small id="userEmailText">Chưa đăng nhập</small>
-                    </div>
-                    <div class="account-menu" id="accountMenu" role="menu" aria-label="Cài đặt tài khoản">
-                        <div class="account-header">
-                            <div class="account-avatar" id="accountAvatar">K</div>
-                            <div class="account-profile-summary">
-                                <strong id="greetingName">Khách</strong>
-                                <small id="greetingEmail">Chưa đăng nhập</small>
-                            </div>
-                        </div>
-                        <div class="account-menu-list">
-                            <button class="account-menu-item" id="profileInfoBtn" type="button" title="Thông tin cá nhân" aria-label="Thông tin cá nhân">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                                Thông tin cá nhân
-                            </button>
-                            <button class="account-menu-item" id="changePasswordBtn" type="button" title="Tài khoản" aria-label="Tài khoản">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3"/><path d="M12 18v3"/><path d="M3 12h3"/><path d="M18 12h3"/><circle cx="12" cy="12" r="3.5"/><rect x="4" y="4" width="16" height="16" rx="4"/></svg>
-                                Tài khoản
-                            </button>
-                            <button class="account-menu-item" id="settingsBtn" type="button" title="Cài đặt" aria-label="Cài đặt">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.56V20a2 2 0 0 1-4 0v-.09A1.7 1.7 0 0 0 9.8 18.3a1.7 1.7 0 0 0-1.87.34l-.06.06A2 2 0 1 1 5.04 15.7l.06-.06A1.7 1.7 0 0 0 6 13.8a1.7 1.7 0 0 0-1.56-1H4.35a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 6 7.2a1.7 1.7 0 0 0-.34-1.87l-.06-.06A2 2 0 1 1 8.43 2.44l.06.06A1.7 1.7 0 0 0 10.36 3a1.7 1.7 0 0 0 1-1.56V1.35a2 2 0 0 1 4 0v.09A1.7 1.7 0 0 0 15.2 3a1.7 1.7 0 0 0 1.87-.34l.06-.06A2 2 0 1 1 19.96 8.3l-.06.06A1.7 1.7 0 0 0 18.6 10.2a1.7 1.7 0 0 0 1.56 1h.09a2 2 0 0 1 0 4h-.09A1.7 1.7 0 0 0 18.6 16.8Z"/></svg>
-                                Cài đặt
-                            </button>
-                            <button class="account-menu-item" id="securityBtn" type="button" title="Bảo mật" aria-label="Bảo mật">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10a5 5 0 0 0-9-3.5A5 5 0 0 0 4 12c0 6 8 10 8 10Z"/><path d="M9.09 9.09a3 3 0 0 1 5.82 1.82A3 3 0 0 1 12 15a3 3 0 0 1-2.91-4.09Z"/></svg>
-                                Bảo mật
-                            </button>
-                            <button class="account-menu-item" id="activityHistoryBtn" type="button" title="Lịch sử hoạt động" aria-label="Lịch sử hoạt động">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h3l2-6 4 12 2-6h7"/><path d="M6 19h12"/></svg>
-                                Lịch sử hoạt động
-                            </button>
-                        </div>
-                        <div class="account-footer">
-                            <button class="account-action" id="logoutBtn" type="button" title="Đăng xuất" aria-label="Đăng xuất">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
-                                Đăng xuất
-                            </button>
-                        </div>
-                    </div>
-                </div>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/tokens.css">
+    <style>
+        :root {
+            --bg-body: #0d0f12;
+            --bg-surface: #15191e;
+            --bg-card: #1c2229;
+            --bg-card-hover: #232b35;
+            --border-subtle: #29323d;
+            --border-focus: #b9a58a;
+            --text-main: #f3f5f8;
+            --text-muted: #94a3b8;
+            --text-dim: #64748b;
+            --accent: #d4af37;
+            --accent-glow: rgba(212, 175, 55, 0.18);
+            --success: #10b981;
+            --success-bg: rgba(16, 185, 129, 0.14);
+            --danger: #ef4444;
+            --danger-bg: rgba(239, 68, 68, 0.14);
+            --warning: #f59e0b;
+            --warning-bg: rgba(245, 158, 11, 0.14);
+            --primary: #3b82f6;
+            --primary-bg: rgba(59, 130, 246, 0.14);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            min-height: 100vh;
+            line-height: 1.5;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Top Navigation */
+        .admin-nav {
+            background: var(--bg-surface);
+            border-bottom: 1px solid var(--border-subtle);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(12px);
+        }
+
+        .nav-inner {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .brand-area {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .brand-logo {
+            font-size: 1.35rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, #ffffff 30%, #d4af37 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .badge-cf {
+            font-size: 0.7rem;
+            padding: 0.2rem 0.6rem;
+            border-radius: 999px;
+            background: rgba(246, 130, 31, 0.15);
+            color: #f6821f;
+            border: 1px solid rgba(246, 130, 31, 0.3);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-link {
+            padding: 0.5rem 0.9rem;
+            border-radius: 8px;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+            background: transparent;
+        }
+
+        .nav-link:hover {
+            color: var(--text-main);
+            background: var(--bg-card);
+        }
+
+        .nav-link.active {
+            color: #fff;
+            background: var(--bg-card);
+            border-color: var(--border-subtle);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.55rem 1.1rem;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #d4af37 0%, #aa8524 100%);
+            color: #12100e;
+            border-color: #d4af37;
+            box-shadow: 0 4px 14px var(--accent-glow);
+        }
+
+        .btn-primary:hover {
+            opacity: 0.95;
+            transform: translateY(-1px);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--text-main);
+            border-color: var(--border-subtle);
+        }
+
+        .btn-outline:hover {
+            background: var(--bg-card);
+            border-color: var(--text-dim);
+        }
+
+        .btn-danger {
+            background: var(--danger-bg);
+            color: var(--danger);
+            border-color: rgba(239, 68, 68, 0.3);
+        }
+
+        .btn-danger:hover {
+            background: var(--danger);
+            color: #fff;
+        }
+
+        .btn-sm {
+            padding: 0.35rem 0.75rem;
+            font-size: 0.8rem;
+        }
+
+        /* Main Container */
+        .main-container {
+            max-width: 1400px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 2rem 1.5rem 4rem;
+            flex: 1;
+        }
+
+        /* Overview Stat Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.25rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 1.25rem 1.5rem;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+
+        .stat-card:hover {
+            border-color: var(--border-focus);
+            transform: translateY(-2px);
+        }
+
+        .stat-label {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .stat-val {
+            font-size: 1.85rem;
+            font-weight: 700;
+            color: #fff;
+            letter-spacing: -0.02em;
+        }
+
+        .stat-desc {
+            font-size: 0.8rem;
+            color: var(--text-dim);
+            margin-top: 0.35rem;
+        }
+
+        /* Progress Bar */
+        .progress-bar-wrap {
+            height: 6px;
+            background: var(--bg-card);
+            border-radius: 999px;
+            overflow: hidden;
+            margin-top: 0.75rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #d4af37, #f59e0b);
+            transition: width 0.4s ease;
+        }
+
+        /* Content Card */
+        .panel-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            padding: 1.75rem;
+            margin-bottom: 2rem;
+        }
+
+        .panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .panel-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .panel-controls {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .search-input {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            color: #fff;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            outline: none;
+            min-width: 260px;
+            transition: border-color 0.2s;
+        }
+
+        .search-input:focus {
+            border-color: var(--border-focus);
+        }
+
+        .select-filter {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            color: #fff;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            outline: none;
+            cursor: pointer;
+        }
+
+        /* Studios Table */
+        .data-table-wrap {
+            overflow-x: auto;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.9rem;
+        }
+
+        .data-table th {
+            padding: 0.85rem 1rem;
+            border-bottom: 1px solid var(--border-subtle);
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .data-table td {
+            padding: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            vertical-align: middle;
+        }
+
+        .data-table tr:hover td {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .studio-profile {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+        }
+
+        .studio-avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: var(--accent);
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .studio-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .studio-name {
+            font-weight: 600;
+            color: #fff;
+            display: block;
+        }
+
+        .studio-slug {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.78rem;
+            color: var(--text-dim);
+            text-decoration: none;
+        }
+
+        .studio-slug:hover {
+            color: var(--accent);
+            text-decoration: underline;
+        }
+
+        /* Badges */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.25rem 0.65rem;
+            border-radius: 6px;
+            font-size: 0.78rem;
+            font-weight: 600;
+        }
+
+        .badge-active {
+            background: var(--success-bg);
+            color: var(--success);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .badge-suspended {
+            background: var(--danger-bg);
+            color: var(--danger);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .badge-plan-free {
+            background: rgba(148, 163, 184, 0.12);
+            color: #cbd5e1;
+            border: 1px solid rgba(148, 163, 184, 0.2);
+        }
+
+        .badge-plan-pro {
+            background: rgba(59, 130, 246, 0.15);
+            color: #60a5fa;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+        }
+
+        .badge-plan-business {
+            background: rgba(212, 175, 55, 0.15);
+            color: #d4af37;
+            border: 1px solid rgba(212, 175, 55, 0.3);
+        }
+
+        .table-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+        }
+
+        /* Plans Grid */
+        .plans-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .plan-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 1.75rem;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .plan-card.featured {
+            border-color: var(--accent);
+            box-shadow: 0 8px 24px var(--accent-glow);
+        }
+
+        .plan-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 0.5rem;
+        }
+
+        .plan-price {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--accent);
+            margin-bottom: 1rem;
+        }
+
+        .plan-features {
+            list-style: none;
+            margin: 1.25rem 0 1.75rem;
+            flex: 1;
+        }
+
+        .plan-features li {
+            padding: 0.45rem 0;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .plan-features li::before {
+            content: "✓";
+            color: var(--accent);
+            font-weight: bold;
+        }
+
+        /* Storage Bars Grid */
+        .storage-studio-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        .storage-studio-item {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 1.25rem;
+        }
+
+        .storage-info-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Modal */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(6px);
+            display: grid;
+            place-items: center;
+            z-index: 999;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s;
+            padding: 1rem;
+        }
+
+        .modal-backdrop.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-box {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 18px;
+            width: min(100%, 560px);
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 2rem;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+        }
+
+        .modal-title {
+            font-size: 1.35rem;
+            font-weight: 700;
+            margin-bottom: 1.25rem;
+            color: #fff;
+        }
+
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 0.4rem;
+        }
+
+        .form-input {
+            width: 100%;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            color: #fff;
+            padding: 0.65rem 0.9rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            outline: none;
+        }
+
+        .form-input:focus {
+            border-color: var(--border-focus);
+        }
+
+        .form-help {
+            font-size: 0.78rem;
+            color: var(--text-dim);
+            margin-top: 0.35rem;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.75rem;
+            margin-top: 1.75rem;
+        }
+
+        /* Tab panels */
+        .tab-panel {
+            display: none;
+        }
+
+        .tab-panel.active {
+            display: block;
+            animation: fadeIn 0.2s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Toast */
+        .toast-container {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .toast {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-focus);
+            padding: 0.85rem 1.25rem;
+            border-radius: 10px;
+            color: #fff;
+            font-size: 0.88rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            animation: slideIn 0.25s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Navigation -->
+    <header class="admin-nav">
+        <div class="nav-inner">
+            <div class="brand-area">
+                <a href="#" class="brand-logo">
+                    PICFLOW
+                </a>
+                <span class="badge-cf">Cloudflare Pages</span>
+                <span class="badge" style="background: rgba(212, 175, 55, 0.15); color: #d4af37; border: 1px solid rgba(212, 175, 55, 0.3);">Super Admin</span>
+            </div>
+
+            <nav class="nav-links">
+                <button class="nav-link active" onclick="switchTab('studios')">🏢 Quản lý Studio</button>
+                <button class="nav-link" onclick="switchTab('plans')">📦 Gói Dịch Vụ</button>
+                <button class="nav-link" onclick="switchTab('storage')">📊 Theo dõi Dung lượng</button>
+                <button class="nav-link" onclick="switchTab('system')">⚙️ Cấu hình Hệ thống</button>
+            </nav>
+
+            <div class="nav-actions">
+                <a href="/studio-a" class="btn btn-outline btn-sm" title="Mở trang Quản trị Studio A">
+                    ⚡ Truy cập Studio A
+                </a>
+                <button class="btn btn-primary btn-sm" onclick="openCreateStudioModal()">
+                    + Tạo Studio Mới
+                </button>
+                <button class="btn btn-outline btn-sm" onclick="handleLogout()" title="Đăng xuất">
+                    🚪 Đăng xuất
+                </button>
             </div>
         </div>
     </header>
 
-    <!-- MAIN CONTAINER -->
-    <div class="container">
-        <div id="studioHomeSetupRoot" class="studio-setup-shell">
-            <aside class="studio-setup-sidebar" aria-label="Menu không gian làm việc">
-                <p class="studio-sidebar-caption">Không gian làm việc</p>
-                <nav class="studio-sidebar-nav" aria-label="Điều hướng chính">
-                    <a class="studio-sidebar-link is-active" href="./" aria-current="page">
-                        <span class="studio-sidebar-icon" aria-hidden="true">home</span>
-                        <span>Trang chủ</span>
-                    </a>
-                    <a class="studio-sidebar-link" href="albums">
-                        <span class="studio-sidebar-icon" aria-hidden="true">photo_library</span>
-                        <span>Album gần đây</span>
-                    </a>
-                    <a class="studio-sidebar-link" href="studio-contracts">
-                        <span class="studio-sidebar-icon" aria-hidden="true">description</span>
-                        <span>Hợp đồng</span>
-                    </a>
-                    <a class="studio-sidebar-link" href="studio-invoices">
-                        <span class="studio-sidebar-icon" aria-hidden="true">receipt_long</span>
-                        <span>Hóa đơn in ảnh</span>
-                    </a>
-                    <a class="studio-sidebar-link" href="studio-photographers">
-                        <span class="studio-sidebar-icon" aria-hidden="true">groups</span>
-                        <span>Quản lý thợ</span>
-                    </a>
-                    <a class="studio-sidebar-link" href="studio-customers">
-                        <span class="studio-sidebar-icon" aria-hidden="true">group</span>
-                        <span>Khách hàng</span>
-                    </a>
-                    <a class="studio-sidebar-link" href="studio-reports">
-                        <span class="studio-sidebar-icon" aria-hidden="true">insights</span>
-                        <span>Báo cáo</span>
-                    </a>
-                    <div class="studio-sidebar-divider" aria-hidden="true"></div>
-                    <a class="studio-sidebar-link" href="portfolio" target="_blank" rel="noopener">
-                        <span class="studio-sidebar-icon" aria-hidden="true">auto_awesome_mosaic</span>
-                        <span>Xem Portfolio</span>
-                    </a>
-                    <button class="studio-sidebar-link" id="setupSidebarSettingsBtn" type="button">
-                        <span class="studio-sidebar-icon" aria-hidden="true">settings</span>
-                        <span>Cài đặt</span>
-                    </button>
-                </nav>
-                <div class="studio-sidebar-account">
-                    <span class="studio-sidebar-mark" aria-hidden="true">TM</span>
-                    <span class="studio-sidebar-account-copy">
-                        <strong>TEEMEDIA</strong>
-                        <small>Setup Portfolio</small>
-                    </span>
+    <!-- Main Container -->
+    <main class="main-container">
+
+        <!-- Top Overview Stats -->
+        <section class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Tổng số Studio <span>🏢</span></div>
+                <div class="stat-val" id="statTotalStudios">3</div>
+                <div class="stat-desc" id="statActiveRatio">2 đang hoạt động · 1 tạm khóa</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-label">Dung lượng Cloudflare R2 <span>☁️</span></div>
+                <div class="stat-val" id="statTotalStorage">56.4 GB</div>
+                <div class="stat-desc" id="statStoragePct">Đã dùng ~10% tổng quota cấp</div>
+                <div class="progress-bar-wrap">
+                    <div class="progress-fill" id="statStorageFill" style="width: 10%;"></div>
                 </div>
-            </aside>
+            </div>
 
-            <main class="studio-setup-main">
-                <section class="setup-page-heading">
-                    <div>
-                        <p class="setup-eyebrow">TEEMEDIA / Thiết lập Portfolio</p>
-                        <h1>Quản Lý Bộ Sưu Tập Portfolio</h1>
-                        <p>Tạo các bộ sưu tập theo nhu cầu khách hàng (Chân dung, Phóng sự cưới, Kỷ yếu, Sự kiện, Du lịch...), chọn thể loại, ảnh bìa, mô tả và đồng bộ lên trang Portfolio TEEMEDIA.</p>
+            <div class="stat-card">
+                <div class="stat-label">Tổng Albums Bộ Ảnh <span>📁</span></div>
+                <div class="stat-val" id="statTotalAlbums">3</div>
+                <div class="stat-desc">Đang phục vụ khách hàng trên toàn quốc</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-label">Hạ tầng Cloudflare <span>⚡</span></div>
+                <div class="stat-val" style="color: var(--success); font-size: 1.4rem;">Hoạt động 100%</div>
+                <div class="stat-desc">D1 SQLite Edge + R2 Zero-Egress Storage</div>
+            </div>
+        </section>
+
+        <!-- TAB 1: STUDIOS MANAGEMENT -->
+        <section id="tab-studios" class="tab-panel active">
+            <div class="panel-card">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        🏢 Quản lý Tất cả Studio (<span id="studioCountHeader">3</span>)
                     </div>
-                    <div class="setup-heading-actions">
-                        <span id="setupStatusText" class="setup-status-pill">Đang tải cấu hình...</span>
-                        <div class="setup-cta-row">
-                            <button id="setupCopyLinkBtn" type="button" class="setup-btn">🔗 Copy link Portfolio</button>
-                            <button id="setupPreviewBtn" type="button" class="setup-btn">👁️ Preview</button>
-                            <button id="setupSaveBtn" type="button" class="setup-btn is-primary">💾 Lưu &amp; Xuất bản</button>
+                    <div class="panel-controls">
+                        <input type="text" class="search-input" id="studioSearchInput" placeholder="🔍 Tìm theo tên, slug, email, sđt..." oninput="filterStudios()">
+                        <select class="select-filter" id="studioStatusFilter" onchange="filterStudios()">
+                            <option value="all">Tất cả trạng thái</option>
+                            <option value="active">Đang hoạt động (Active)</option>
+                            <option value="suspended">Đã tạm khóa (Suspended)</option>
+                        </select>
+                        <button class="btn btn-primary btn-sm" onclick="openCreateStudioModal()">
+                            + Thêm Studio
+                        </button>
+                    </div>
+                </div>
+
+                <div class="data-table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Studio & Đường Dẫn (Slug)</th>
+                                <th>Liên Hệ</th>
+                                <th>Gói Dịch Vụ</th>
+                                <th>Dung Lượng Đã Dùng</th>
+                                <th>Albums</th>
+                                <th>Trạng Thái</th>
+                                <th style="text-align: right;">Hành Động</th>
+                            </tr>
+                        </thead>
+                        <tbody id="studiosTableBody">
+                            <!-- Populated dynamically via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: PLANS MANAGEMENT -->
+        <section id="tab-plans" class="tab-panel">
+            <div class="panel-card">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        📦 Quản lý Gói Dịch Vụ Studio
+                    </div>
+                    <div class="panel-controls">
+                        <button class="btn btn-outline btn-sm" onclick="loadPlans()">🔄 Làm mới</button>
+                    </div>
+                </div>
+                <div class="plans-grid" id="plansContainer">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: STORAGE MONITOR -->
+        <section id="tab-storage" class="tab-panel">
+            <div class="panel-card">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        📊 Theo Dõi Dung Lượng R2 Từng Studio
+                    </div>
+                    <div class="panel-controls">
+                        <span class="badge" style="background: rgba(16, 185, 129, 0.15); color: #10b981;">R2 Zero-Egress Enabled</span>
+                    </div>
+                </div>
+
+                <div class="storage-studio-list" id="storageStudioList">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 4: SYSTEM SETTINGS -->
+        <section id="tab-system" class="tab-panel">
+            <div class="panel-card">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        ⚙️ Cấu Hình Hệ Thống & Cloudflare Pages
+                    </div>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem;">
+                    <div style="background: var(--bg-card); padding: 1.5rem; border-radius: 12px; border: 1px solid var(--border-subtle);">
+                        <h4 style="margin-bottom: 0.75rem; color: #fff;">🌐 Domain & Định Tuyến</h4>
+                        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.5rem;">- Tên miền chính: <code style="color: var(--accent);">picflow.pages.dev</code></p>
+                        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.5rem;">- Trang quản trị: <code style="color: var(--accent);">picflow.pages.dev/admin</code></p>
+                        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">- Studio A Portal: <code style="color: var(--accent);">picflow.pages.dev/studio-a</code></p>
+                        <a href="/studio-a" class="btn btn-outline btn-sm">Kiểm tra Studio A ngay</a>
+                    </div>
+
+                    <div style="background: var(--bg-card); padding: 1.5rem; border-radius: 12px; border: 1px solid var(--border-subtle);">
+                        <h4 style="margin-bottom: 0.75rem; color: #fff;">💾 Cơ Sở Dữ Liệu & Lưu Trữ</h4>
+                        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.5rem;">- <strong>Cloudflare D1:</strong> SQLite phân tán toàn cầu tại Edge.</p>
+                        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.5rem;">- <strong>Cloudflare R2:</strong> Lưu ảnh gốc và thumbnail, 0đ phí tải ra.</p>
+                        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">- Chế độ tự phục hồi (Offline Fallback): Đã kích hoạt.</p>
+                        <button class="btn btn-outline btn-sm" onclick="resetDemoData()">Khôi phục dữ liệu mẫu chuẩn</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- MODAL: TẠO TÀI KHOẢN STUDIO MỚI -->
+    <div class="modal-backdrop" id="createStudioModal">
+        <div class="modal-box">
+            <h3 class="modal-title">✨ Tạo Tài Khoản Studio Mới</h3>
+            <form id="createStudioForm" onsubmit="handleCreateStudioSubmit(event)">
+                <div class="form-group">
+                    <label class="form-label">Tên Studio *</label>
+                    <input type="text" class="form-input" id="newStudioName" placeholder="Ví dụ: Studio A - Áo Cưới Paris" required oninput="autoGenerateSlug()">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Đường dẫn định danh (Slug URL) *</label>
+                    <input type="text" class="form-input" id="newStudioSlug" placeholder="studio-a" required>
+                    <div class="form-help">Link studio sẽ là: <strong id="slugPreviewText" style="color: var(--accent);">picflow.pages.dev/studio-a</strong></div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Email Đăng Nhập Studio *</label>
+                    <input type="email" class="form-input" id="newStudioEmail" placeholder="admin@studio-a.vn" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Mật khẩu khởi tạo *</label>
+                    <input type="text" class="form-input" id="newStudioPassword" value="123456" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Số điện thoại liên hệ</label>
+                    <input type="text" class="form-input" id="newStudioPhone" placeholder="0901 234 567">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Gói Dịch Vụ Ban Đầu</label>
+                    <select class="form-input" id="newStudioPlan">
+                        <option value="free">Starter Free (2 GB lưu trữ - 3 Albums)</option>
+                        <option value="pro" selected>Pro Studio (50 GB lưu trữ - 50 Albums)</option>
+                        <option value="business">Business Max VIP (500 GB - Không giới hạn)</option>
+                    </select>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-outline" onclick="closeCreateStudioModal()">Hủy</button>
+                    <button type="submit" class="btn btn-primary" id="btnSubmitNewStudio">Tạo Tài Khoản Ngay</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Scripts -->
+    <script src="/js/picflow-sdk.js"></script>
+    <script>
+        let allStudios = [];
+        let allPlans = [];
+
+        // Tab Switching
+        function switchTab(tabId) {
+            document.querySelectorAll('.nav-link').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.remove('active'));
+
+            const activeBtn = Array.from(document.querySelectorAll('.nav-link')).find(b => b.getAttribute('onclick')?.includes(tabId));
+            if (activeBtn) activeBtn.classList.add('active');
+
+            const targetPanel = document.getElementById('tab-' + tabId);
+            if (targetPanel) targetPanel.classList.add('active');
+
+            if (tabId === 'plans') loadPlans();
+            if (tabId === 'storage') loadStorageMonitor();
+        }
+
+        // Notification Toast
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            const icon = type === 'success' ? '✅' : (type === 'danger' ? '❌' : 'ℹ️');
+            toast.innerHTML = `<span>${icon}</span> <span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(10px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // Auto Slug
+        function autoGenerateSlug() {
+            const name = document.getElementById('newStudioName').value;
+            const slug = name.toLowerCase()
+                .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+                .replace(/[^a-z0-9]+/g, '-')
+                .replace(/^-+|-+$/g, '');
+            document.getElementById('newStudioSlug').value = slug;
+            document.getElementById('slugPreviewText').innerText = `picflow.pages.dev/${slug || 'studio-slug'}`;
+        }
+
+        document.getElementById('newStudioSlug').addEventListener('input', function() {
+            document.getElementById('slugPreviewText').innerText = `picflow.pages.dev/${this.value || 'studio-slug'}`;
+        });
+
+        // Modal Handlers
+        function openCreateStudioModal() {
+            document.getElementById('createStudioForm').reset();
+            document.getElementById('newStudioPassword').value = '123456';
+            document.getElementById('slugPreviewText').innerText = 'picflow.pages.dev/studio-slug';
+            document.getElementById('createStudioModal').classList.add('open');
+        }
+
+        function closeCreateStudioModal() {
+            document.getElementById('createStudioModal').classList.remove('open');
+        }
+
+        // Load & Render Studios
+        async function loadStudios() {
+            try {
+                allStudios = await Picflow.getStudios();
+                renderStudiosTable(allStudios);
+                updateOverviewStats();
+            } catch (err) {
+                showToast('Lỗi tải danh sách: ' + err.message, 'danger');
+            }
+        }
+
+        function renderStudiosTable(studios) {
+            const tbody = document.getElementById('studiosTableBody');
+            document.getElementById('studioCountHeader').innerText = studios.length;
+
+            if (!studios.length) {
+                tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding: 2rem; color: var(--text-dim);">Chưa có studio nào phù hợp bộ lọc.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = studios.map(s => {
+                const usedBytes = s.storage_used_bytes || 0;
+                const limitBytes = (s.storage_limit_mb || 2048) * 1024 * 1024;
+                const pct = Math.min(100, Math.round((usedBytes / limitBytes) * 100));
+                const planBadgeClass = s.plan_id === 'business' ? 'badge-plan-business' : (s.plan_id === 'pro' ? 'badge-plan-pro' : 'badge-plan-free');
+                const isSuspended = s.status === 'suspended';
+
+                return `
+                    <tr>
+                        <td>
+                            <div class="studio-profile">
+                                <div class="studio-avatar">
+                                    ${s.logo_url ? `<img src="${s.logo_url}" alt="">` : s.name.charAt(0)}
+                                </div>
+                                <div>
+                                    <strong class="studio-name">${s.name}</strong>
+                                    <a href="/${s.slug}" target="_blank" class="studio-slug">
+                                        picflow.pages.dev/${s.slug} ↗
+                                    </a>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div style="font-size: 0.85rem;">
+                                <div>${s.email}</div>
+                                <div style="color: var(--text-dim);">${s.phone || 'Chưa cập nhật'}</div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge ${planBadgeClass}">${s.plan_name || s.plan_id}</span>
+                        </td>
+                        <td style="min-width: 170px;">
+                            <div style="font-size: 0.82rem; display: flex; justify-content: space-between; margin-bottom: 4px;">
+                                <span>${Picflow.formatBytes(usedBytes)}</span>
+                                <span style="color: var(--text-dim);">${pct}% (${(s.storage_limit_mb / 1024).toFixed(0)} GB)</span>
+                            </div>
+                            <div class="progress-bar-wrap">
+                                <div class="progress-fill" style="width: ${pct}%; ${pct > 85 ? 'background: var(--danger);' : ''}"></div>
+                            </div>
+                        </td>
+                        <td>
+                            <span style="font-weight: 600;">${s.album_count || 0}</span>
+                        </td>
+                        <td>
+                            ${isSuspended 
+                                ? `<span class="badge badge-suspended">🔴 Đã tạm khóa</span>` 
+                                : `<span class="badge badge-active">🟢 Đang hoạt động</span>`}
+                        </td>
+                        <td style="text-align: right;">
+                            <div class="table-actions" style="justify-content: flex-end;">
+                                <a href="/${s.slug}" class="btn btn-outline btn-sm" title="Vào trang quản trị Studio">
+                                    👁️ Mở
+                                </a>
+                                <button class="btn btn-sm ${isSuspended ? 'btn-primary' : 'btn-danger'}" 
+                                        onclick="handleToggleStatus(${s.id}, '${isSuspended ? 'active' : 'suspended'}')" 
+                                        title="${isSuspended ? 'Mở khóa tài khoản' : 'Khóa tài khoản studio'}">
+                                    ${isSuspended ? '🔓 Mở khóa' : '🔒 Khóa'}
+                                </button>
+                                <button class="btn btn-outline btn-sm" onclick="handleDeleteStudio(${s.id}, '${s.name}')" title="Xóa Studio">
+                                    🗑️
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function filterStudios() {
+            const query = document.getElementById('studioSearchInput').value.toLowerCase().trim();
+            const statusFilter = document.getElementById('studioStatusFilter').value;
+
+            const filtered = allStudios.filter(s => {
+                const matchQuery = !query || 
+                    s.name.toLowerCase().includes(query) || 
+                    s.slug.toLowerCase().includes(query) || 
+                    s.email.toLowerCase().includes(query) || 
+                    (s.phone && s.phone.includes(query));
+
+                const matchStatus = statusFilter === 'all' || s.status === statusFilter;
+                return matchQuery && matchStatus;
+            });
+
+            renderStudiosTable(filtered);
+        }
+
+        // Toggle Lock/Unlock Studio
+        async function handleToggleStatus(studioId, newStatus) {
+            try {
+                const actionText = newStatus === 'suspended' ? 'khóa' : 'mở khóa';
+                if (!confirm(`Bạn có chắc muốn ${actionText} tài khoản studio này không?`)) return;
+
+                const updated = await Picflow.toggleStudioStatus(studioId, newStatus);
+                showToast(`Đã ${actionText} Studio "${updated.name}" thành công!`, newStatus === 'suspended' ? 'danger' : 'success');
+                await loadStudios();
+            } catch (err) {
+                showToast('Lỗi: ' + err.message, 'danger');
+            }
+        }
+
+        // Delete Studio
+        async function handleDeleteStudio(studioId, studioName) {
+            try {
+                if (!confirm(`CẢNH BÁO: Xóa studio "${studioName}" sẽ xóa toàn bộ albums, ảnh và khách hàng của studio này. Tiếp tục?`)) return;
+
+                await Picflow.deleteStudio(studioId);
+                showToast(`Đã xóa studio "${studioName}" khỏi hệ thống!`, 'success');
+                await loadStudios();
+            } catch (err) {
+                showToast('Lỗi: ' + err.message, 'danger');
+            }
+        }
+
+        // Submit New Studio
+        async function handleCreateStudioSubmit(e) {
+            e.preventDefault();
+            const btn = document.getElementById('btnSubmitNewStudio');
+            btn.disabled = true;
+            btn.innerText = 'Đang tạo...';
+
+            try {
+                const data = {
+                    name: document.getElementById('newStudioName').value,
+                    slug: document.getElementById('newStudioSlug').value,
+                    email: document.getElementById('newStudioEmail').value,
+                    password: document.getElementById('newStudioPassword').value,
+                    phone: document.getElementById('newStudioPhone').value,
+                    plan_id: document.getElementById('newStudioPlan').value
+                };
+
+                const created = await Picflow.createStudio(data);
+                showToast(`Đã tạo thành công Studio "${created.name}"!`, 'success');
+                closeCreateStudioModal();
+                await loadStudios();
+            } catch (err) {
+                showToast(err.message, 'danger');
+            } finally {
+                btn.disabled = false;
+                btn.innerText = 'Tạo Tài Khoản Ngay';
+            }
+        }
+
+        // Overview Stats
+        async function updateOverviewStats() {
+            try {
+                const metrics = await Picflow.getSystemMetrics();
+                document.getElementById('statTotalStudios').innerText = metrics.total_studios;
+                document.getElementById('statActiveRatio').innerText = `${metrics.active_studios} đang hoạt động · ${metrics.suspended_studios} tạm khóa`;
+                document.getElementById('statTotalStorage').innerText = Picflow.formatBytes(metrics.total_storage_used_bytes);
+                document.getElementById('statTotalAlbums').innerText = metrics.total_albums;
+
+                const limitBytes = (metrics.total_storage_limit_mb || 1024) * 1024 * 1024;
+                const pct = Math.min(100, Math.round((metrics.total_storage_used_bytes / limitBytes) * 100));
+                document.getElementById('statStoragePct').innerText = `Đã dùng ${pct}% tổng dung lượng cấp`;
+                document.getElementById('statStorageFill').style.width = pct + '%';
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        // Load Plans Tab
+        async function loadPlans() {
+            try {
+                allPlans = await Picflow.getPlans();
+                const container = document.getElementById('plansContainer');
+                container.innerHTML = allPlans.map(p => `
+                    <div class="plan-card ${p.id === 'pro' ? 'featured' : ''}">
+                        ${p.id === 'pro' ? `<span class="badge badge-plan-pro" style="position: absolute; top: 1.25rem; right: 1.25rem;">Khuyên dùng</span>` : ''}
+                        <h3 class="plan-title">${p.name}</h3>
+                        <div class="plan-price">${p.price === 0 ? 'Miễn phí' : Picflow.formatCurrency(p.price) + ' <span style="font-size: 0.9rem; font-weight: normal; color: var(--text-dim);">/tháng</span>'}</div>
+                        <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.5rem;">
+                            Dung lượng: <strong>${(p.storage_limit_mb / 1024).toFixed(0)} GB</strong> · Tối đa: <strong>${p.max_albums} Albums</strong>
                         </div>
+                        <ul class="plan-features">
+                            ${(p.features || []).map(f => `<li>${f}</li>`).join('')}
+                        </ul>
+                        <button class="btn btn-outline" style="width: 100%; justify-content: center;" onclick="showToast('Đang ở chế độ xem gói dịch vụ', 'info')">
+                            ⚙️ Cấu hình gói này
+                        </button>
                     </div>
-                </section>
+                `).join('');
+            } catch (err) {
+                showToast('Lỗi tải gói: ' + err.message, 'danger');
+            }
+        }
 
-                <section class="setup-summary-row" aria-label="Thống kê Portfolio">
-                    <article class="setup-summary-card">
-                        <span class="setup-summary-label">Album đang hiển thị</span>
-                        <strong class="setup-summary-value" id="setupSelectedAlbumsCount">0</strong>
-                    </article>
-                    <article class="setup-summary-card">
-                        <span class="setup-summary-label">Album nổi bật</span>
-                        <strong class="setup-summary-value" id="setupFeaturedAlbumsCount">0</strong>
-                    </article>
-                    <article class="setup-summary-card">
-                        <span class="setup-summary-label">Tổng ảnh Portfolio</span>
-                        <strong class="setup-summary-value" id="setupSelectedPhotosCount">0</strong>
-                    </article>
-                    <article class="setup-summary-card">
-                        <span class="setup-summary-label">Lần xuất bản gần nhất</span>
-                        <strong class="setup-summary-value is-small" id="setupPublishedTimeText">Chưa xuất bản</strong>
-                    </article>
-                </section>
+        // Load Storage Monitor Tab
+        async function loadStorageMonitor() {
+            try {
+                const metrics = await Picflow.getSystemMetrics();
+                const list = document.getElementById('storageStudioList');
 
-                <section class="setup-panel">
-                    <div class="setup-section-head">
-                        <div>
-                            <h2>Bước 1: Tạo &amp; Sắp Xếp Album Portfolio</h2>
-                            <p>Quản trị danh sách bộ ảnh theo chủ đề hiển thị trên trang Portfolio. Bấm vào một album để chỉnh sửa thông tin và chọn ảnh bên dưới.</p>
-                        </div>
-                        <div class="setup-cta-row">
-                            <a class="setup-btn" href="albums">+ Kho Google Drive</a>
-                            <button id="setupCreateAlbumBtn" type="button" class="setup-btn is-primary">＋ Tạo album mới</button>
-                        </div>
-                    </div>
+                list.innerHTML = metrics.studios_usage.map(s => {
+                    const used = s.storage_used_bytes || 0;
+                    const limit = (s.storage_limit_mb || 2048) * 1024 * 1024;
+                    const pct = Math.min(100, Math.round((used / limit) * 100));
+                    const isNearLimit = pct >= 80;
 
-                    <div id="setupAlbumsList" class="setup-albums-grid">
-                        <div class="setup-empty-card"><p>Đang tải danh sách album Portfolio...</p></div>
-                    </div>
-
-                    <form id="setupAlbumEditor" class="setup-album-editor" hidden>
-                        <div class="setup-editor-head">
-                            <h3 id="setupEditorHeading">Chỉnh sửa thông tin album</h3>
-                            <div class="setup-editor-switches">
-                                <label class="setup-editor-switch">
-                                    <input id="setupEditAlbumFeatured" type="checkbox" checked>
-                                    <span>★ Bộ sưu tập nổi bật</span>
-                                </label>
-                                <label class="setup-editor-switch">
-                                    <input id="setupEditAlbumVisible" type="checkbox" checked>
-                                    <span>Hiển thị trên Portfolio</span>
-                                </label>
+                    return `
+                        <div class="storage-studio-item">
+                            <div class="storage-info-row">
+                                <div>
+                                    <strong style="color: #fff; font-size: 1.05rem;">${s.name}</strong>
+                                    <span style="color: var(--text-dim); font-size: 0.82rem; margin-left: 0.5rem;">(/${s.slug})</span>
+                                    ${isNearLimit ? `<span class="badge badge-suspended" style="margin-left: 0.5rem;">⚠️ Sắp hết dung lượng (${pct}%)</span>` : ''}
+                                </div>
+                                <div style="font-weight: 600; color: var(--accent);">
+                                    ${Picflow.formatBytes(used)} / ${(s.storage_limit_mb / 1024).toFixed(0)} GB
+                                </div>
+                            </div>
+                            <div class="progress-bar-wrap" style="height: 8px;">
+                                <div class="progress-fill" style="width: ${pct}%; ${isNearLimit ? 'background: var(--danger);' : ''}"></div>
                             </div>
                         </div>
-                        <div class="setup-editor-grid">
-                            <label>
-                                Tên bộ sưu tập *
-                                <input id="setupEditAlbumName" type="text" required maxlength="80" placeholder="VD: Phóng sự cưới, Kỷ yếu lớp, Chân dung...">
-                            </label>
-                            <label>
-                                Thể loại / Nhu cầu
-                                <select id="setupEditAlbumCategory">
-                                    <option value="PORTRAIT">Chân dung (Portrait)</option>
-                                    <option value="WEDDING">Phóng sự cưới (Wedding)</option>
-                                    <option value="GRADUATION">Kỷ yếu (Graduation)</option>
-                                    <option value="EVENT">Sự kiện (Event)</option>
-                                    <option value="TRAVEL &amp; LANDSCAPE">Du lịch &amp; Phong cảnh</option>
-                                    <option value="LIFESTYLE">Đời thường (Lifestyle)</option>
-                                    <option value="SPORTS">Thể thao (Sports)</option>
-                                </select>
-                            </label>
-                            <label>
-                                Thứ tự hiển thị
-                                <input id="setupEditAlbumOrder" type="number" min="1" max="999" value="1">
-                            </label>
-                            <label class="is-wide">
-                                Mô tả ngắn (tùy chọn)
-                                <input id="setupEditAlbumDesc" type="text" maxlength="180" placeholder="VD: Lưu giữ cảm xúc tự nhiên, ánh sáng tinh tế và những khoảnh khắc đắt giá...">
-                            </label>
-                        </div>
-                        <div class="setup-editor-actions">
-                            <button id="setupApplyAlbumMetaBtn" type="submit" class="setup-btn is-primary is-sm">✓ Cập nhật thông tin album</button>
-                            <button id="setupCancelCreateBtn" type="button" class="setup-btn is-sm" hidden>Hủy tạo mới</button>
-                            <button id="setupDeleteAlbumBtn" type="button" class="setup-btn is-sm is-danger">🗑️ Xóa album này</button>
-                        </div>
-                    </form>
-                </section>
+                    `;
+                }).join('');
+            } catch (err) {
+                console.error(err);
+            }
+        }
 
-                <section id="setupSelectedTray" class="setup-tray-panel" hidden>
-                    <div class="setup-section-head">
-                        <div>
-                            <h2 id="setupSelectedTrayTitle">Ảnh Trong Album Đang Chọn</h2>
-                            <p>Chọn <strong>★ Bìa</strong> để đặt làm ảnh bìa lớn cho album trên trang Portfolio, hoặc bấm <strong>✕</strong> để bỏ ảnh khỏi album.</p>
-                        </div>
-                    </div>
-                    <div id="setupSelectedTrayStrip" class="setup-tray-strip"></div>
-                </section>
+        // Reset Demo Data
+        function resetDemoData() {
+            if (confirm('Khôi phục toàn bộ dữ liệu mẫu (Studios, Albums, Selections)?')) {
+                localStorage.removeItem('picflow_saas_db_v1');
+                showToast('Đã khôi phục dữ liệu mẫu chuẩn!', 'success');
+                setTimeout(() => location.reload(), 800);
+            }
+        }
 
-                <section class="setup-panel" id="setupCuratorPanel">
-                    <div class="setup-curator-head">
-                        <div>
-                            <h2 id="setupActiveAlbumTitle">Bước 2: Chọn Ảnh Đưa Vào Album</h2>
-                            <p id="setupActiveAlbumMeta">Chọn một album Portfolio ở Bước 1, sau đó chọn thư mục nguồn Google Drive để thêm ảnh vào album.</p>
-                        </div>
-                        <div class="setup-curator-controls">
-                            <select id="setupSourceFolderSelect" class="setup-source-select" aria-label="Chọn thư mục nguồn Google Drive">
-                                <option value="">Đang tải kho Drive...</option>
-                            </select>
-                            <input id="setupPhotoSearch" type="search" placeholder="Tìm ảnh trong kho..." aria-label="Tìm ảnh trong kho">
-                            <button type="button" class="setup-filter-chip is-active" data-setup-filter="all">Tất cả</button>
-                            <button type="button" class="setup-filter-chip" data-setup-filter="selected">✓ Đã đưa vào album</button>
-                            <button type="button" class="setup-filter-chip" data-setup-filter="unselected">Chưa thêm</button>
-                            <button type="button" id="setupSelectTop6Btn" class="setup-btn is-sm">✨ Thêm 6 ảnh đầu</button>
-                            <button type="button" id="setupSelectAllBtn" class="setup-btn is-sm">＋ Thêm tất cả</button>
-                            <button type="button" id="setupClearAlbumBtn" class="setup-btn is-sm">Bỏ hết ảnh album</button>
-                        </div>
-                    </div>
-                    <div id="setupPhotosGrid" class="setup-photos-grid">
-                        <div class="setup-empty-card"><p>Đang chuẩn bị lưới ảnh từ Google Drive...</p></div>
-                    </div>
-                </section>
-            </main>
-        </div>
+        function handleLogout() {
+            Picflow.clearSession();
+            showToast('Đã đăng xuất tài khoản Admin', 'info');
+            setTimeout(() => {
+                location.href = '/login.html';
+            }, 600);
+        }
 
-        <div id="setupStickyDock" class="setup-sticky-dock" hidden>
-            <div class="setup-sticky-info">
-                <strong>Portfolio Setup</strong>
-                <span id="setupStickyCount">0 album · 0 ảnh ❤️</span>
-            </div>
-            <div class="setup-sticky-actions">
-                <button type="button" id="setupStickyPreviewBtn" class="setup-btn">👁️ Preview</button>
-                <button type="button" id="setupStickySaveBtn" class="setup-btn is-primary">💾 Lưu &amp; Xuất bản</button>
-            </div>
-        </div>
-
-        <section class="customer-album-title" id="customerAlbumHeaderSection" aria-live="polite">
-            <div class="guest-hero-showcase" id="guestHeroShowcase">
-                <img class="guest-hero-main-img" id="guestHeroMainImg" src="" alt="" referrerpolicy="no-referrer" decoding="async">
-                <div class="guest-hero-scrim" aria-hidden="true"></div>
-                <div class="guest-hero-topbar">
-                    <div class="guest-hero-topbar-left">
-                        <a class="guest-back-portfolio-btn" id="guestBackPortfolioBtn" href="portfolio" hidden>← Portfolio TEEMEDIA</a>
-                        <span class="guest-hero-studio-pill" id="guestHeroStudioPill">✨ TEEMEDIA GALLERY</span>
-                    </div>
-                    <button class="guest-hero-zoom-btn" id="guestHeroOpenLightboxBtn" type="button">🔍 Xem ảnh lớn</button>
-                </div>
-                <div class="guest-hero-footer">
-                    <div class="guest-hero-info">
-                        <span class="guest-hero-eyebrow">Bộ sưu tập ảnh</span>
-                        <h1 id="customerAlbumTitle">Album ảnh</h1>
-                        <p class="guest-hero-meta" id="guestHeroMeta">Đang tải những khoảnh khắc đẹp nhất...</p>
-                        <p class="guest-permission-status" id="guestPermissionStatus" aria-live="polite"></p>
-                    </div>
-                    <div class="guest-hero-strip-wrap" id="guestHeroStripWrap" hidden>
-                        <div class="guest-hero-strip" id="guestHeroStrip" role="list" aria-label="Ảnh nổi bật trong album"></div>
-                    </div>
-                </div>
-            </div>
-            <div id="guestSelectionIdentityBar" class="guest-selection-dock" style="display:none;">
-                <div class="guest-dock-identity">
-                    <label for="guestNameInput">Tên của bạn:</label>
-                    <input id="guestNameInput" type="text" maxlength="60" placeholder="VD: Cô dâu Lan / Chú rể Minh">
-                    <button id="confirmGuestSelectionBtn" type="button" class="guest-confirm-btn">✅ Gửi danh sách đã chọn cho Studio</button>
-                </div>
-                <div id="guestDownloadActions" class="guest-download-actions" style="display:none;gap:.45rem;flex-wrap:wrap;justify-content:center;align-items:center;">
-                    <button id="guestDownloadSelectedBtn" class="guest-download-btn" type="button">⬇️ Tải ảnh đã chọn (Chất lượng gốc)</button>
-                    <button id="guestDownloadAllBtn" class="guest-download-btn is-secondary" type="button">📦 Tải toàn bộ album (Gốc)</button>
-                </div>
-            </div>
-        </section>
-
-        <input type="hidden" id="folderId">
-
-    <nav class="album-category-nav" id="albumCategoryNav" aria-label="Chọn thư mục ảnh"></nav>
-
-        <!-- STATISTICS -->
-        <div class="statistics" id="statistics" style="display: none;">
-            <div class="stat-item" data-filter="all">
-                <div class="stat-value" id="statTotal">0</div>
-                <div class="stat-label">Tổng ảnh</div>
-            </div>
-            <div class="stat-item" data-filter="selected">
-                <div class="stat-value" id="statSelected">0</div>
-                <div class="stat-label">Đã chọn ❤️</div>
-            </div>
-            <div class="stat-item" data-filter="unselected">
-                <div class="stat-value" id="statUnselected">0</div>
-                <div class="stat-label">Chưa chọn 🤍</div>
-            </div>
-            <div class="stat-item" id="commentStatBtn" role="button" tabindex="0" aria-expanded="false">
-                <div class="stat-value" id="statComments">0</div>
-                <div class="stat-label">Bình luận 💬</div>
-            </div>
-        </div>
-
-        <section class="comment-summary-panel" id="commentSummaryPanel" aria-live="polite">
-            <strong class="comment-summary-title">Ảnh có bình luận của khách</strong>
-            <div id="commentSummaryContent" class="comment-summary-loading">Chưa tải danh sách bình luận.</div>
-        </section>
-
-        <!-- TOOLBAR -->
-        <div class="toolbar" id="toolbar" style="display: none;">
-            <div class="search-box">
-                <input type="search" id="searchInput" inputmode="search" placeholder="Tìm số thứ tự (#5, 12) hoặc tên ảnh..." aria-label="Tìm theo số thứ tự hoặc tên ảnh">
-                <button type="button" class="search-clear-btn" id="clearSearchBtn" hidden aria-label="Xóa tìm kiếm">✕</button>
-            </div>
-            <div class="filter-controls">
-                <div class="filter-status-pills" role="group" aria-label="Lọc trạng thái chọn ảnh">
-                    <button class="filter-btn active" data-filter="all" type="button">Tất cả (<span id="allFilterCount">0</span>)</button>
-                    <button class="filter-btn" data-filter="selected" id="selectedFilterBtn" type="button">❤️ Đã chọn (<span id="selectedFilterCount">0</span>)</button>
-                    <button class="filter-btn" data-filter="unselected" type="button">🤍 Chưa chọn (<span id="unselectedFilterCount">0</span>)</button>
-                </div>
-                <select id="categorySelect" aria-label="Nhóm ảnh">
-                    <option value="all">Tất cả nhóm</option>
-                </select>
-                <select id="sortSelect" aria-label="Sắp xếp ảnh">
-                    <option value="default">Thứ tự chuẩn</option>
-                    <option value="name-asc">Tên A → Z</option>
-                    <option value="name-desc">Tên Z → A</option>
-                </select>
-                <button class="export-btn" id="toolbarZipBtn" type="button"><svg class="download-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m-5-5 5 5 5-5M4 15v4h16v-4"/></svg> Tải ảnh yêu thích</button>
-                <button class="export-btn" id="toolbarCopyBtn" type="button">🖼️ Lọc ảnh nhanh: <span id="copiedCount">0</span></button>
-                <button class="export-btn" id="toolbarExportBtn" type="button">⬇️ Xuất .txt</button>
-            </div>
-        </div>
-
-        <!-- PHOTO GRID -->
-        <div class="photo-grid" id="photoGrid" style="display: none;"></div>
-
-        <!-- EMPTY STATE -->
-        <div id="emptyState" class="album-empty-state" style="display: none; text-align: center; padding: 3.2rem 1rem;">
-            <div class="empty-state-icon" style="font-size: 3rem; margin-bottom: 0.5rem;">📷</div>
-            <h3 id="emptyStateTitle">Không có bức ảnh nào để hiển thị</h3>
-            <p id="emptyStateDesc" style="color: var(--secondary); margin-top: 0.35rem;">Vui lòng kết nối thư mục hoặc chọn bộ lọc khác</p>
-            <button type="button" class="empty-reset-btn" id="resetAllFiltersBtn" hidden>↩️ Quay lại xem tất cả ảnh</button>
-        </div>
-
-        <!-- LOADING TEXT -->
-        <p id="loadingText" style="text-align: center; display: none; padding: 3rem; font-weight: 700; color: var(--accent);">
-            Đang quét và kết nối ảnh từ Google Drive...
-        </p>
-
-    </div>
-
-    <div class="modal" id="recentAlbumsModal" role="dialog" aria-modal="true" aria-labelledby="recentAlbumsTitle">
-        <div class="modal-content">
-            <button class="auth-close" id="recentAlbumsClose" type="button" aria-label="Đóng">✕</button>
-            <div class="saved-albums">
-                <div class="saved-albums-heading">
-                    <h4 id="recentAlbumsTitle">📁 Album đã lưu gần đây</h4>
-                    <div class="album-management-actions">
-                        <button class="album-management-btn" type="button" id="editRecentAlbumBtn">Sửa</button>
-                        <button class="album-management-btn danger" type="button" id="deleteRecentAlbumBtn">Xóa</button>
-                        <button class="album-management-btn" type="button" id="showDeletedAlbumsBtn">Lịch sử</button>
-                        <div class="album-delete-mode-actions">
-                            <button class="album-management-btn danger" type="button" id="confirmDeleteAlbumsBtn">Xác nhận xóa</button>
-                            <button class="album-management-btn" type="button" id="cancelDeleteAlbumsBtn">Thoát</button>
-                        </div>
-                    </div>
-                </div>
-                <div id="savedAlbumsList" class="saved-albums-list"></div>
-                <div id="savedAlbumsPagination" class="saved-albums-pagination" aria-label="Phân trang album đã xem gần đây"></div>
-                <div id="deletedAlbumsHistory" class="deleted-albums-history"></div>
-            </div>
-        </div>
-    </div>
-
-    <!-- BOTTOM BAR -->
-    <div class="bottom-bar" id="bottomBar">
-        <span class="bottom-bar-text">❤️ Đã chọn <span id="bottomBarCount">0</span> ảnh</span>
-    </div>
-
-    <nav class="page-jump-controls" aria-label="Điều hướng trang">
-        <button class="page-jump-btn" id="pageTopBtn" type="button" title="Lên đầu trang" aria-label="Lên đầu trang">↑</button>
-        <button class="page-jump-btn" id="pageMiddleBtn" type="button" title="Đến giữa trang" aria-label="Đến giữa trang">↕</button>
-        <button class="page-jump-btn" id="pageBottomBtn" type="button" title="Xuống cuối trang" aria-label="Xuống cuối trang">↓</button>
-    </nav>
-
-    <aside class="admin-chat" id="adminChat">
-        <button class="admin-chat-toggle" id="adminChatToggle" type="button" aria-label="Chat Zalo &amp; Tư vấn" aria-expanded="false" title="Chat Zalo &amp; Tư vấn">
-            <svg class="admin-chat-mark" viewBox="0 0 64 64" role="img" aria-hidden="true">
-                <path fill="#2498e5" d="M5 29C5 14 17 5 32 5s27 9 27 24c0 8-4 15-10 20-7 6-17 9-29 9H8c-3 0-5-2-5-5 0-2 1-3 3-5l5-5C7 39 5 34 5 29Z"/>
-                <path fill="#62afe7" d="M30 57c13 0 23-3 29-9 4-4 7-9 8-15 1 2 2 5 2 8 0 8-4 15-10 20-7 6-17 9-29 9H17c-2 0-3-1-4-2l12-11h5Z"/>
-                <path fill="white" stroke="white" stroke-linecap="round" stroke-width="4" d="M20 24h24M20 34h15"/>
-            </svg>
-            <span>Chat Zalo</span>
-        </button>
-        <form class="admin-chat-panel" id="adminChatForm">
-            <h3>Chat Zalo &amp; Nhắn Studio</h3>
-            <p>Liên hệ trực tiếp Zalo <strong>0386 038 930</strong> hoặc để lại lời nhắn nhanh ngay tại đây.</p>
-            <div class="admin-chat-zalo-card">
-                <a class="admin-chat-zalo-link" href="https://zalo.me/0386038930" target="_blank" rel="noopener">
-                    <span>💬 Mở Chat Zalo (0386 038 930)</span>
-                    <span aria-hidden="true">↗</span>
-                </a>
-                <small>Email: <a href="mailto:thongtrong10@gmail.com">thongtrong10@gmail.com</a></small>
-            </div>
-            <div class="admin-chat-messages" id="adminChatMessages" aria-live="polite">
-                <div class="admin-chat-empty">Chưa có tin nhắn nào.</div>
-            </div>
-            <div class="admin-chat-typing" id="adminChatTyping" aria-live="polite"></div>
-            <textarea id="adminChatInput" maxlength="2000" placeholder="Ví dụ: Tôi muốn góp ý về cách hiển thị ảnh..."></textarea>
-            <div class="admin-chat-actions">
-                <button class="admin-chat-report-toggle" id="adminChatReportToggle" type="button" aria-pressed="false">⚠️ Báo lỗi</button>
-                <button class="admin-chat-submit" id="adminChatSubmit" type="submit">Gửi góp ý</button>
-            </div>
-            <div class="admin-chat-message" id="adminChatMessage" role="status"></div>
-        </form>
-    </aside>
-
-    <!-- LIGHTBOX -->
-    <div class="lightbox" id="lightbox">
-        <div class="lightbox-content">
-            <button class="lightbox-close" id="lightboxClose">✕</button>
-            <img class="lightbox-image" id="lightboxImage" src="" alt="">
-            <div class="lightbox-photo-number" id="lightboxPhotoNumber" aria-live="polite"></div>
-            <div class="lightbox-caption" id="lightboxCaption"></div>
-            <div class="lightbox-controls">
-                <button class="lightbox-btn" id="lightboxPrev">←</button>
-                <button class="lightbox-btn" id="lightboxHeart">❤️</button>
-                <div class="lightbox-download-wrap" id="lightboxDownloadWrap">
-                    <button class="lightbox-btn lightbox-download-toggle" id="lightboxDownloadToggle" type="button" title="Tải ảnh gốc chất lượng cao nhất" aria-label="Tải ảnh gốc chất lượng cao nhất"><svg class="download-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m-5-5 5 5 5-5M4 15v4h16v-4"/></svg></button>
-                </div>
-                <button class="lightbox-btn" id="lightboxNext">→</button>
-            </div>
-            <div class="lightbox-comment-panel">
-                <div class="lightbox-comments" id="lightboxComments">Đang tải bình luận...</div>
-                <form class="lightbox-comment-form" id="lightboxCommentForm">
-                    <input id="lightboxCommentInput" type="text" maxlength="500" placeholder="Viết bình luận cho ảnh này..." required>
-                    <button type="submit">Gửi</button>
-                </form>
-            </div>
-        </div>
-    </div>
-
-    <div class="modal" id="shareModal" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
-        <div class="modal-content share-modal-content">
-            <button class="auth-close" id="shareClose" type="button" aria-label="Đóng">✕</button>
-            <h3 id="shareTitle">Chia sẻ album</h3>
-            <div id="shareSecurityQuestion">
-                <p class="share-security-question">Bạn có muốn đặt mã bảo mật cho link gửi khách không?</p>
-                <div class="share-security-actions">
-                    <button class="btn btn-secondary" id="shareWithoutCodeBtn" type="button">Không đặt mã</button>
-                    <button class="btn btn-primary" id="shareWithCodeBtn" type="button">Đặt mã bảo vệ</button>
-                </div>
-            </div>
-            <div id="shareCodeForm" hidden>
-                <label class="share-security-option" for="shareAccessCode">Mã bảo mật</label>
-                <input id="shareAccessCode" class="share-code-input" type="password" minlength="4" maxlength="64" autocomplete="new-password" placeholder="Nhập mã từ 4 ký tự">
-                <button class="btn btn-primary" id="createProtectedShareBtn" type="button">Tạo link có mã</button>
-            </div>
-            <p id="shareSecurityMessage" class="share-security-message"></p>
-            <div class="share-link-row">
-                <input id="shareUrlInput" type="text" readonly aria-label="Link album" placeholder="Link sẽ xuất hiện sau khi tạo">
-                <button id="copyShareUrlBtn" type="button">Copy link</button>
-            </div>
-            <div class="share-preview">
-                <div class="share-qr-placeholder" id="shareQrPlaceholder" aria-label="Album sẵn sàng chia sẻ">
-                    <svg viewBox="0 0 120 120" role="img" aria-hidden="true">
-                        <rect x="16" y="24" width="88" height="70" rx="10" fill="#d4af37" opacity=".2" stroke="#d4af37" stroke-width="2"/>
-                        <path d="M25 79 47 56l15 15 11-12 22 20" fill="none" stroke="#d4af37" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-                        <circle cx="77" cy="45" r="7" fill="#d4af37"/>
-                        <path d="M60 12v17M51.5 20.5h17" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
-                        <path d="m96 14 2 5 5 2-5 2-2 5-2-5-5-2 5-2 2-5Z" fill="#fff"/>
-                    </svg>
-                </div>
-                <img class="share-qr" id="shareQrImage" alt="Mã QR chia sẻ album" hidden>
-            </div>
-        </div>
-    </div>
-
-    <!-- AUTH MODAL -->
-    <div class="modal auth-modal" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
-        <div class="modal-content">
-            <div class="auth-layout">
-                <section class="auth-welcome">
-                    <span class="brand-tag">✨ TEEMEDIA</span>
-                    <h2 id="authTitle">CHỌN ẢNH YÊU THÍCH DỄ DÀNG</h2>
-                    <p>Chạm tim để lưu lại những khoảnh khắc ưng ý nhất và tải trọn bộ album đã chọn về máy chỉ trong một thao tác.</p>
-                    <div class="auth-features">
-                        <div class="auth-feature"><span>⚡</span><strong>Tốc độ</strong><small>Tải ảnh tức thì</small></div>
-                        <div class="auth-feature"><span>🔒</span><strong>Bảo mật</strong><small>Tài khoản riêng</small></div>
-                        <div class="auth-feature"><span>☁️</span><strong>Drive Sync</strong><small>Đồng bộ mượt</small></div>
-                    </div>
-                </section>
-                <section class="auth-form-panel">
-                    <button class="auth-close" id="authClose" type="button" aria-label="Đóng">✕</button>
-                    <div class="auth-tabs">
-                        <button class="auth-tab active" type="button" data-auth-tab="login">Đăng nhập nội bộ</button>
-                    </div>
-                    <form class="auth-form active" data-auth-form="login">
-                        <label>ID hoặc Email được cấp<input name="login_id" type="text" required placeholder="Nhập tài khoản hoặc email..."></label>
-                        <label>Mật khẩu<input name="password" type="password" required placeholder="Nhập mật khẩu"></label>
-                        <div class="auth-options-row">
-                            <label class="remember-login"><input name="remember_me" type="checkbox" value="1"> Ghi nhớ đăng nhập trên thiết bị này</label>
-                        </div>
-                        <p class="auth-session-note">Cổng quản trị nội bộ dành riêng cho chủ Studio và nhân sự được cấp tài khoản.</p>
-                        <button type="submit" class="btn btn-primary">Vào hệ thống</button>
-                    </form>
-                    <p class="auth-message" id="authMessage" role="status"></p>
-                </section>
-            </div>
-        </div>
-    </div>
-
-    <!-- PROFILE MODAL -->
-    <div class="modal" id="profileModal" role="dialog" aria-modal="true" aria-labelledby="profileTitle">
-        <div class="modal-content">
-            <button class="auth-close" id="profileClose" type="button" aria-label="Đóng">✕</button>
-            <h3 id="profileTitle" style="margin-bottom: 1.2rem; color: var(--primary);">Thông tin cá nhân</h3>
-            <div class="password-form">
-                <label>Họ và tên
-                    <input id="profileNameInput" class="profile-info-readonly" type="text" readonly>
-                </label>
-                <label>Email
-                    <input id="profileEmailInput" class="profile-info-readonly" type="email" readonly>
-                </label>
-                <label>Số điện thoại
-                    <input id="profilePhoneInput" type="tel" inputmode="tel" placeholder="0912 345 678">
-                </label>
-            </div>
-            <div class="profile-save-row">
-                <button class="btn btn-primary" id="profileSaveBtn" type="button">Lưu số điện thoại</button>
-                <button class="profile-cancel-btn" id="profileCancelBtn" type="button">Đóng</button>
-            </div>
-            <p class="password-message" id="profileMessage" role="status"></p>
-        </div>
-    </div>
-
-    <div class="modal" id="notificationModal" role="dialog" aria-modal="true" aria-labelledby="notificationTitle">
-        <div class="modal-content">
-            <button class="auth-close" id="notificationClose" type="button" aria-label="Đóng">✕</button>
-            <h3 id="notificationTitle" style="margin-bottom:1.2rem;color:var(--primary);">Thông báo</h3>
-            <div id="notificationList" class="notification-list"><p class="hint">Chưa có thông báo mới.</p></div>
-        </div>
-    </div>
-
-    <!-- CHANGE PASSWORD MODAL -->
-    <div class="modal" id="passwordModal" role="dialog" aria-modal="true" aria-labelledby="passwordTitle">
-        <div class="modal-content">
-            <button class="auth-close" id="passwordClose" type="button" aria-label="Đóng">✕</button>
-            <h3 id="passwordTitle" style="margin-bottom: 1.2rem; color: var(--primary);">Đổi mật khẩu</h3>
-            <form class="password-form" id="passwordForm">
-                <label>Mật khẩu hiện tại<input name="old_password" type="password" required></label>
-                <label>Mật khẩu mới<input name="new_password" type="password" minlength="6" required></label>
-                <label>Xác nhận mật khẩu mới<input name="confirm_password" type="password" minlength="6" required></label>
-                <button type="submit" class="btn btn-primary">Cập nhật mật khẩu</button>
-            </form>
-            <p class="password-message" id="passwordMessage" role="status"></p>
-        </div>
-    </div>
-
-    <div class="modal settings-modal" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
-        <div class="modal-content">
-            <button class="auth-close" id="settingsClose" type="button" aria-label="Đóng">✕</button>
-            <h3 id="settingsTitle">Cài đặt giao diện</h3>
-            <div class="dashboard-theme-options" role="group" aria-label="Chọn giao diện">
-                <button class="dashboard-theme-option" type="button" data-settings-theme="sage" aria-pressed="false">
-                    <span class="dashboard-theme-option-icon" aria-hidden="true">☼</span>
-                    <strong>Giao diện sáng</strong>
-                    <small>Sáng rõ, tinh tế và dễ quan sát.</small>
-                </button>
-                <button class="dashboard-theme-option" type="button" data-settings-theme="dark" aria-pressed="false">
-                    <span class="dashboard-theme-option-icon" aria-hidden="true">◐</span>
-                    <strong>Giao diện tối</strong>
-                    <small>Nền trầm, chữ sáng, dịu mắt.</small>
-                </button>
-            </div>
-            <p class="dashboard-theme-status" id="settingsThemeStatus" role="status" aria-live="polite"></p>
-        </div>
-    </div>
-
-    <!-- EXPORT MODAL -->
-    <div class="modal" id="exportModal" role="dialog" aria-modal="true" aria-labelledby="exportModalTitle">
-        <div class="modal-content">
-            <button class="auth-close" id="exportClose" type="button" aria-label="Đóng">✕</button>
-            <h3 id="exportModalTitle" style="margin-bottom: 1rem;">Xuất danh sách ảnh đã chọn</h3>
-            <label class="export-include-name" for="exportIncludeName">
-                <input id="exportIncludeName" type="checkbox">
-                <span>Kèm tên file ảnh (bỏ chọn để chỉ xuất mã số)</span>
-            </label>
-            <div class="config-group" style="margin-bottom: 1rem;">
-                <label>Độ dài mã số (có thể chọn nhiều)</label>
-                <div class="export-digit-options">
-                    <label><input type="checkbox" name="exportDigitCount" value="3">3 số</label>
-                    <label><input type="checkbox" name="exportDigitCount" value="4" checked>4 số</label>
-                    <label><input type="checkbox" name="exportDigitCount" value="5">5 số</label>
-                    <label><input type="checkbox" name="exportDigitCount" value="6">6 số</label>
-                </div>
-            </div>
-            <div class="config-group" style="margin-bottom: 1.5rem;">
-                <label for="exportSeparator">Dấu ngăn cách giữa ảnh</label>
-                <select id="exportSeparator" style="width: 100%;">
-                    <option value=",">Dấu phẩy (,)</option>
-                    <option value=" . ">Dấu chấm (.)</option>
-                    <option value="\n">Xuống dòng</option>
-                    <option value=" ">Khoảng trắng</option>
-                    <option value="\t">Tab</option>
-                    <option value=";">Chấm phẩy (;)</option>
-                    <option value=" | ">Gạch đứng ( | )</option>
-                    <option value=" - ">Gạch ngang ( - )</option>
-                    <option value=" / ">Gạch chéo ( / )</option>
-                    <option value="custom">Tùy chỉnh</option>
-                </select>
-                <input id="exportCustomSeparator" type="text" maxlength="12" placeholder="Nhập dấu phân cách" aria-label="Dấu phân cách tùy chỉnh" hidden>
-            </div>
-            <div class="export-preview">
-                <label for="exportPreview">Xem trước</label>
-                <pre id="exportPreview">Chọn ảnh yêu thích để xem trước.</pre>
-            </div>
-            <div class="modal-buttons">
-                <button class="modal-btn-cancel" id="exportCancel">Hủy</button>
-                <button class="modal-btn-confirm" id="exportCopyBtn" type="button">📋 Copy nhanh</button>
-                <button class="modal-btn-confirm" id="exportDownloadBtn">Tải File .txt</button>
-            </div>
-        </div>
-    </div>
-
-    <div class="modal" id="downloadConfirmModal" role="dialog" aria-modal="true" aria-labelledby="downloadConfirmTitle">
-        <div class="modal-content zip-setup-content">
-            <button class="auth-close" id="downloadConfirmClose" type="button" aria-label="Đóng">✕</button>
-            <h3 id="downloadConfirmTitle">Xác nhận tải ảnh</h3>
-            <p class="zip-setup-note" id="downloadConfirmMessage">Bạn có chắc chắn muốn tải ảnh chất lượng gốc về máy không?</p>
-            <div class="modal-buttons">
-                <button class="modal-btn-cancel" id="downloadConfirmCancelBtn" type="button">Đóng</button>
-                <button class="modal-btn-confirm" id="downloadConfirmProceedBtn" type="button">✅ Xác nhận tải</button>
-            </div>
-        </div>
-    </div>
-
-    <div class="modal" id="zipProgressModal" role="dialog" aria-modal="true" aria-labelledby="zipProgressTitle">
-        <div class="modal-content zip-progress-content">
-            <button class="auth-close" id="zipProgressClose" type="button" aria-label="Đóng">✕</button>
-            <div class="zip-progress-icon">📁</div>
-            <h3 id="zipProgressTitle">Đang đóng gói ảnh yêu thích</h3>
-            <p class="zip-progress-status" id="zipProgressStatus">Đang bắt đầu...</p>
-            <p class="zip-progress-warning" id="zipProgressWarning">Ảnh sẽ được đóng gói thành một file ZIP và giữ nguyên tên file gốc.</p>
-            <div class="zip-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="zipProgressTrack">
-                <div class="zip-progress-fill" id="zipProgressFill"></div>
-            </div>
-            <div class="zip-progress-percent" id="zipProgressPercent">0%</div>
-            <div class="modal-buttons" style="margin-top: 0.9rem;">
-                <button class="modal-btn-cancel" id="zipProgressCloseBtn" type="button">Đóng</button>
-            </div>
-        </div>
-    </div>
-
-    <div class="modal" id="mobileDownloadNoticeModal" role="dialog" aria-modal="true" aria-labelledby="mobileDownloadNoticeTitle">
-        <div class="modal-content">
-            <button class="auth-close" id="mobileDownloadNoticeTopClose" type="button" aria-label="Đóng">✕</button>
-            <h3 id="mobileDownloadNoticeTitle" style="margin-bottom:0.7rem;color:var(--primary);">Tải toàn album trên máy tính</h3>
-            <p style="color:var(--secondary);line-height:1.55;">Trên điện thoại, bạn vẫn có thể tải từng ảnh đang xem. Tải toàn bộ album hiện chỉ hỗ trợ trên máy tính.</p>
-            <div class="modal-buttons">
-                <button class="modal-btn-confirm" id="mobileDownloadNoticeClose" type="button">Đã hiểu</button>
-            </div>
-        </div>
-    </div>
-
-    <div class="modal" id="albumFolderDownloadModal" role="dialog" aria-modal="true" aria-labelledby="albumFolderDownloadTitle">
-        <div class="modal-content zip-setup-content">
-            <button class="auth-close" id="albumFolderDownloadClose" type="button" aria-label="Đóng">✕</button>
-            <h3 id="albumFolderDownloadTitle">Chọn thư mục con cần tải</h3>
-            <p class="zip-setup-note">Ảnh ở thư mục album luôn được thêm vào ZIP. Chọn một thư mục cha để bao gồm cả các thư mục con bên trong.</p>
-            <label class="album-folder-select-all">
-                <input id="albumFolderSelectAll" type="checkbox" checked>
-                <span>Chọn tất cả thư mục con</span>
-            </label>
-            <div class="album-folder-list" id="albumFolderList"></div>
-            <p class="album-folder-selection-status" id="albumFolderSelectionStatus" role="status"></p>
-            <div class="modal-buttons">
-                <button class="modal-btn-cancel" id="albumFolderDownloadCancel" type="button">Hủy</button>
-                <button class="modal-btn-confirm" id="albumFolderDownloadStart" type="button">Đóng gói và tải ZIP</button>
-            </div>
-        </div>
-    </div>
-
-    <div class="modal" id="zipSetupModal" role="dialog" aria-modal="true" aria-labelledby="zipSetupTitle">
-        <div class="modal-content zip-setup-content">
-            <button class="auth-close" id="zipSetupClose" type="button" aria-label="Đóng">✕</button>
-            <h3 id="zipSetupTitle">Xác nhận tải ảnh yêu thích</h3>
-            
-            <p class="zip-setup-note">Hệ thống sẽ đóng gói toàn bộ ảnh đã chọn thành một file ZIP rồi tải vào Downloads mặc định của trình duyệt.</p>
-            <p class="zip-setup-warning">Lưu ý: Ảnh được tải trực tiếp từ Google Drive, là ảnh gốc.</p>
-            
-            <div class="modal-buttons">
-                <button class="modal-btn-cancel" id="zipSetupCancel" type="button">Đóng</button>
-                <button class="modal-btn-confirm" id="zipSetupStart" type="button">✅ Xác nhận tải ZIP</button>
-            </div>
-        </div>
-    </div>
-
-    <div class="modal" id="driveUploadModal" role="dialog" aria-modal="true" aria-labelledby="driveUploadTitle">
-        <div class="modal-content drive-upload-content">
-            <h3 id="driveUploadTitle">Sao chép ảnh yêu thích vào Google Drive</h3>
-            <p class="drive-upload-note">Dán link thư mục Google Drive để tạo thư mục con và sao chép ảnh yêu thích vào đó.</p>
-            <label class="drive-upload-label" for="driveUploadFolderLink">Link thư mục đích</label>
-            <input class="drive-upload-input" id="driveUploadFolderLink" type="url" placeholder="https://drive.google.com/drive/folders/..." autocomplete="off">
-            <button class="drive-permission-guide-btn" id="drivePermissionGuideBtn" type="button">Hướng dẫn</button>
-            <p class="drive-upload-status" id="driveUploadStatus" role="status"></p>
-            <div class="modal-buttons">
-                <button class="modal-btn-cancel" id="driveUploadCancel" type="button">Hủy</button>
-                <button class="modal-btn-confirm" id="driveUploadStart" type="button">🚀 Bắt đầu sao chép</button>
-            </div>
-        </div>
-    </div>
-
-    <div class="modal" id="drivePermissionGuideModal" role="dialog" aria-modal="true" aria-labelledby="drivePermissionGuideTitle">
-        <div class="modal-content drive-guide-content">
-            <button class="auth-close" id="drivePermissionGuideClose" type="button" aria-label="Đóng">✕</button>
-            <h3 id="drivePermissionGuideTitle">Cấp quyền thư mục Google Drive</h3>
-            <ol>
-                <li>Mở thư mục Google Drive muốn nhận ảnh.</li>
-                <li>Bấm nút <strong>Chia sẻ</strong> ở góc phải.</li>
-                <li>Tại <strong>Quyền truy cập chung</strong>, chọn <code>Bất kỳ ai có đường liên kết</code>.</li>
-                <li>Ở quyền bên phải, chọn <code>Người chỉnh sửa</code>.</li>
-                <li>Bấm <strong>Sao chép đường liên kết</strong>, sau đó bấm <strong>Xong</strong>.</li>
-                <li>Quay lại cửa sổ sao chép ảnh, dán link vào ô <strong>Link thư mục đích</strong>.</li>
-            </ol>
-            <div class="modal-buttons">
-                <button class="modal-btn-confirm" id="drivePermissionGuideDone" type="button">Đã hiểu</button>
-            </div>
-        </div>
-    </div>
-
-    <div class="modal" id="quickFilterModal" role="dialog" aria-modal="true" aria-labelledby="quickFilterTitle">
-        <div class="modal-content quick-filter-content">
-            <h3 id="quickFilterTitle">Lọc &amp; Copy ảnh + RAW từ .txt</h3>
-            <p class="quick-filter-summary" id="quickFilterSummary">Chọn file .txt hoặc dùng danh sách ảnh đã thả tim, sau đó chọn thư mục chứa ảnh trong máy để tạo thư mục con và copy ảnh kèm RAW.</p>
-            <div class="quick-filter-block">
-                <div class="quick-filter-folder-row">
-                    <input type="file" id="quickFilterTxtInput" accept=".txt,text/plain" hidden>
-                    <button class="btn btn-secondary" id="quickFilterTxtBtn" type="button">📄 Chọn file .txt</button>
-                    <span class="quick-filter-folder-name" id="quickFilterTxtName">Mặc định dùng ảnh đã chọn</span>
-                </div>
-                <textarea class="quick-filter-textarea" id="quickFilterTxtArea" rows="4" placeholder="Danh sách tên ảnh (.txt), ví dụ:&#10;3376-ATEP3376.jpg&#10;3662-ATEP3366-2.jpg" aria-label="Danh sách tên ảnh cần lọc"></textarea>
-            </div>
-            <div class="quick-filter-folder-row">
-                <button class="btn btn-secondary" id="quickFilterSourceBtn" type="button">📂 Chọn thư mục chứa</button>
-                <span class="quick-filter-folder-name" id="quickFilterSourceName">Chưa chọn thư mục chứa</span>
-            </div>
-            <label class="quick-filter-option">
-                <input type="checkbox" id="quickFilterAutoSubfolder" checked>
-                <span>Tự động tạo thư mục con ngay bên trong thư mục vừa chọn</span>
-            </label>
-            <div class="quick-filter-subfolder-row" id="quickFilterSubfolderRow">
-                <label for="quickFilterSubfolderName">Tên thư mục con:</label>
-                <input class="quick-filter-subfolder-input" id="quickFilterSubfolderName" type="text" value="Anh_Da_Chon" placeholder="Anh_Da_Chon">
-            </div>
-            <div class="quick-filter-folder-row" id="quickFilterCustomDestRow" hidden>
-                <button class="btn btn-secondary" id="quickFilterDestinationBtn" type="button">Chọn thư mục lưu riêng</button>
-                <span class="quick-filter-folder-name" id="quickFilterDestinationName">Chưa chọn thư mục lưu</span>
-            </div>
-            <label class="quick-filter-option">
-                <input type="checkbox" id="quickFilterIncludeRaw" checked>
-                <span>Tự động tìm &amp; copy kèm file ảnh RAW cùng tên (.CR2, .CR3, .NEF, .ARW, .RAF, .DNG...)</span>
-            </label>
-            <p class="quick-filter-status" id="quickFilterStatus" role="status"></p>
-            <div class="modal-buttons">
-                <button class="modal-btn-cancel" id="quickFilterCancel" type="button">Hủy</button>
-                <button class="modal-btn-confirm" id="quickFilterStart" type="button">▶ Tạo thư mục &amp; Copy ảnh + RAW</button>
-            </div>
-        </div>
-    </div>
-
-    <script src="js/api.js?v=20261129f"></script>
-    <script src="js/local-filter.js?v=20261128d"></script>
-    <script src="photowedding/index.js?v=20261129f"></script>
-    <script src="js/portfolio-setup.js?v=20261129f"></script>
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            loadStudios();
+        });
+    </script>
 </body>
 </html>

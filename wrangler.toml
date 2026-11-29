@@ -1,0 +1,19 @@
+name = "picflow"
+compatibility_date = "2024-09-23"
+pages_build_output_dir = "."
+
+# Cloudflare D1 Database binding
+[[d1_databases]]
+binding = "DB"
+database_name = "picflow-d1"
+database_id = "your-d1-database-id-here"
+
+# Cloudflare R2 Bucket binding for fast photo storage with 0 egress cost
+[[r2_buckets]]
+binding = "PHOTOS_BUCKET"
+bucket_name = "picflow-photos"
+
+[vars]
+ENVIRONMENT = "production"
+JWT_SECRET = "picflow-super-secret-key-2026"
+SUPERADMIN_EMAIL = "admin@picflow.dev"
