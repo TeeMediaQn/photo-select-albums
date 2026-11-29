@@ -114,6 +114,7 @@
                 description: String(album.description || '').trim(),
                 order: Number.isFinite(Number(album.order)) && Number(album.order) > 0 ? Number(album.order) : idx + 1,
                 visible: album.visible !== false,
+                featured: album.featured !== false,
                 created_at: album.created_at || new Date().toISOString(),
                 cover_photo_id: coverId,
                 photo_ids: normalizedPhotos.map(p => p.id),
@@ -158,6 +159,7 @@
 
     function updateSummaryAndStatus() {
         const albumsEl = document.getElementById('setupSelectedAlbumsCount');
+        const featuredEl = document.getElementById('setupFeaturedAlbumsCount');
         const photosEl = document.getElementById('setupSelectedPhotosCount');
         const publishedEl = document.getElementById('setupPublishedTimeText');
         const statusEl = document.getElementById('setupStatusText');
@@ -166,11 +168,13 @@
 
         const visibleWithPhotos = setupState.portfolioAlbums.filter(a => a.visible !== false && (a.photos || []).length > 0);
         const totalAlbums = visibleWithPhotos.length;
+        const featuredAlbums = setupState.portfolioAlbums.filter(a => a.visible !== false && a.featured !== false).length;
         const totalPhotos = visibleWithPhotos.reduce((sum, a) => sum + (a.photos || []).length, 0);
 
         if (albumsEl) albumsEl.textContent = String(totalAlbums);
+        if (featuredEl) featuredEl.textContent = String(featuredAlbums);
         if (photosEl) photosEl.textContent = String(totalPhotos);
-        if (stickyCount) stickyCount.textContent = `${totalAlbums} album hiển thị · ${totalPhotos} ảnh`;
+        if (stickyCount) stickyCount.textContent = `${totalAlbums} album (${featuredAlbums} nổi bật) · ${totalPhotos} ảnh`;
         if (stickyBar) stickyBar.hidden = setupState.portfolioAlbums.length < 1 && !setupState.dirty;
 
         if (publishedEl) {
@@ -207,6 +211,7 @@
         const orderInput = document.getElementById('setupEditAlbumOrder');
         const descInput = document.getElementById('setupEditAlbumDesc');
         const visibleInput = document.getElementById('setupEditAlbumVisible');
+        const featuredInput = document.getElementById('setupEditAlbumFeatured');
         const applyBtn = document.getElementById('setupApplyAlbumMetaBtn');
         const cancelBtn = document.getElementById('setupCancelCreateBtn');
         const deleteBtn = document.getElementById('setupDeleteAlbumBtn');
@@ -219,6 +224,7 @@
             if (orderInput) orderInput.value = String(setupState.portfolioAlbums.length + 1);
             if (descInput) descInput.value = '';
             if (visibleInput) visibleInput.checked = true;
+            if (featuredInput) featuredInput.checked = true;
             if (applyBtn) applyBtn.textContent = '＋ Tạo bộ sưu tập này';
             if (cancelBtn) cancelBtn.hidden = false;
             if (deleteBtn) deleteBtn.hidden = true;
@@ -239,6 +245,7 @@
         if (orderInput) orderInput.value = String(active.order || 1);
         if (descInput) descInput.value = active.description || '';
         if (visibleInput) visibleInput.checked = active.visible !== false;
+        if (featuredInput) featuredInput.checked = active.featured !== false;
         if (applyBtn) applyBtn.textContent = '✓ Cập nhật bộ sưu tập';
         if (cancelBtn) cancelBtn.hidden = true;
         if (deleteBtn) deleteBtn.hidden = false;
@@ -332,7 +339,22 @@
             catBadge.className = 'setup-album-cat-pill';
             catBadge.textContent = SETUP_CATEGORIES[catCode] || 'Chân dung';
 
-            topRow.append(orderBadge, catBadge, visLabel);
+            const isFeatured = album.featured !== false;
+            const featBtn = document.createElement('button');
+            featBtn.type = 'button';
+            featBtn.className = `setup-featured-pill${isFeatured ? ' is-featured' : ''}`;
+            featBtn.title = isFeatured ? 'Đang hiển thị ở Bộ Sưu Tập Nổi Bật (bấm để tắt)' : 'Đưa vào Bộ Sưu Tập Nổi Bật';
+            featBtn.textContent = isFeatured ? '★ Nổi bật' : '☆ Nổi bật';
+            featBtn.addEventListener('click', e => {
+                e.stopPropagation();
+                album.featured = !isFeatured;
+                setupState.dirty = true;
+                updateSummaryAndStatus();
+                renderAlbumsList();
+                renderAlbumEditor();
+            });
+
+            topRow.append(orderBadge, catBadge, featBtn, visLabel);
 
             const bodyRow = document.createElement('div');
             bodyRow.className = 'setup-album-card-body';
@@ -684,16 +706,20 @@
         const form = document.getElementById('setupAlbumEditor');
         if (!active || !form || form.hidden) return;
         const nameVal = String(document.getElementById('setupEditAlbumName')?.value || '').trim();
+        const catVal = String(document.getElementById('setupEditAlbumCategory')?.value || '').trim().toUpperCase();
         const orderVal = Number(document.getElementById('setupEditAlbumOrder')?.value || active.order || 1);
         const descVal = String(document.getElementById('setupEditAlbumDesc')?.value || '').trim();
         const visVal = Boolean(document.getElementById('setupEditAlbumVisible')?.checked);
+        const featVal = Boolean(document.getElementById('setupEditAlbumFeatured')?.checked);
         if (nameVal) {
             active.album_name = nameVal;
             (active.photos || []).forEach(p => { p.album_name = nameVal; });
         }
+        if (catVal && SETUP_CATEGORIES[catVal]) active.category = catVal;
         active.order = Number.isFinite(orderVal) && orderVal > 0 ? orderVal : active.order || 1;
         active.description = descVal;
         active.visible = visVal;
+        active.featured = featVal;
     }
 
     function openPortfolioPreview() {
@@ -800,6 +826,7 @@
             const orderVal = Math.max(1, Number(document.getElementById('setupEditAlbumOrder')?.value || 1));
             const descVal = String(document.getElementById('setupEditAlbumDesc')?.value || '').trim();
             const visVal = Boolean(document.getElementById('setupEditAlbumVisible')?.checked);
+            const featVal = Boolean(document.getElementById('setupEditAlbumFeatured')?.checked);
 
             if (setupState.isCreatingNew) {
                 const newId = `pf-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
@@ -811,6 +838,7 @@
                     description: descVal,
                     order: orderVal,
                     visible: visVal,
+                    featured: featVal,
                     created_at: new Date().toISOString(),
                     cover_photo_id: '',
                     photos: []
@@ -826,6 +854,7 @@
                     active.order = orderVal;
                     active.description = descVal;
                     active.visible = visVal;
+                    active.featured = featVal;
                     (active.photos || []).forEach(p => { p.album_name = nameVal; });
                     showSetupToast(`✓ Đã cập nhật "${nameVal}". Bấm Lưu & Xuất bản để phát hành.`);
                 }

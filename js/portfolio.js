@@ -341,11 +341,16 @@
         }
     }
 
+    function getFeaturedAlbums() {
+        return state.albums.filter(a => a.isFeatured !== false);
+    }
+
     function renderCollectionCategoryTabs() {
         const container = document.getElementById('tmCollectionCategoryTabs');
         if (!container) return;
+        const featuredList = getFeaturedAlbums();
         const uniqueCodes = [];
-        state.albums.forEach(a => {
+        featuredList.forEach(a => {
             if (a.categoryCode && !uniqueCodes.includes(a.categoryCode)) {
                 uniqueCodes.push(a.categoryCode);
             }
@@ -358,9 +363,9 @@
         container.replaceChildren();
 
         const tabs = [
-            { code: 'ALL', label: `${t('allTab')} (${state.albums.length})` },
+            { code: 'ALL', label: `${t('allTab')} (${featuredList.length})` },
             ...uniqueCodes.map(code => {
-                const count = state.albums.filter(a => a.categoryCode === code).length;
+                const count = featuredList.filter(a => a.categoryCode === code).length;
                 return { code, label: `${getCategoryLabel(code)} (${count})` };
             })
         ];
@@ -383,9 +388,10 @@
         const container = document.getElementById('portfolioAlbumsGrid');
         if (!container) return;
 
+        const featuredList = getFeaturedAlbums();
         const visibleAlbums = state.activeCategoryFilter === 'ALL'
-            ? state.albums
-            : state.albums.filter(a => a.categoryCode === state.activeCategoryFilter);
+            ? featuredList
+            : featuredList.filter(a => a.categoryCode === state.activeCategoryFilter);
 
         if (!visibleAlbums.length) {
             container.innerHTML = `<div class="tm-empty">${t('emptyCollections')}</div>`;
@@ -700,6 +706,7 @@
                     ...a,
                     id: aid,
                     categoryCode: catCode,
+                    isFeatured: a.featured === undefined ? true : Boolean(a.featured),
                     description: String(a.description || '').trim(),
                     order: Number(a.order || 999),
                     samples,
