@@ -1,4 +1,7 @@
 # Cloudflare Pages Routing Rules
-/admin /admin/index.html 200
-/studio /studio/index.html 200
-/client /client/index.html 200
+/admin /admin.html 200
+/contracts /studio-contracts.html 200
+/invoices /studio-invoices.html 200
+/team /studio-photographers.html 200
+/customers /studio-customers.html 200
+/reports /studio-reports.html 200

@@ -1,16 +1,42 @@
-// Cloudflare Pages Dynamic Route: /:studio/:album (e.g. /studio-a/minh-lan-dalat)
+// Cloudflare Pages Dynamic Route: /:studio/:subpage (e.g. /studio-a/albums, /studio-a/customers)
 export async function onRequest(context) {
     const { request, env } = context;
     const url = new URL(request.url);
-    const { studio, album } = context.params;
+    const studio = String(context.params.studio || '').toLowerCase();
+    const sub = String(context.params.album || '').toLowerCase().replace(/\.html$/, '');
 
-    const reserved = ['admin', 'studio', 'client', 'api', 'css', 'js', 'photowedding'];
-    if (reserved.includes(String(studio).toLowerCase())) {
+    const reserved = new Set(['admin', 'api', 'css', 'js', 'photowedding']);
+    if (reserved.has(studio)) {
         return env.ASSETS.fetch(request);
     }
 
-    const assetUrl = new URL('/client/index.html', url.origin);
-    assetUrl.searchParams.set('studio', studio);
-    assetUrl.searchParams.set('album', album);
-    return env.ASSETS.fetch(new Request(assetUrl.toString(), request));
+    const pageMap = {
+        'index': '/index.html',
+        'home': '/index.html',
+        'albums': '/albums.html',
+        'studio-contracts': '/studio-contracts.html',
+        'contracts': '/studio-contracts.html',
+        'studio-invoices': '/studio-invoices.html',
+        'invoices': '/studio-invoices.html',
+        'studio-photographers': '/studio-photographers.html',
+        'team': '/studio-photographers.html',
+        'studio-customers': '/studio-customers.html',
+        'customers': '/studio-customers.html',
+        'studio-reports': '/studio-reports.html',
+        'reports': '/studio-reports.html',
+        'portfolio': '/portfolio.html'
+    };
+
+    const targetPage = pageMap[sub];
+    if (targetPage) {
+        const redirectUrl = new URL(targetPage.replace(/\.html$/, ''), url.origin);
+        redirectUrl.searchParams.set('studio', studio);
+        return Response.redirect(redirectUrl.toString(), 302);
+    }
+
+    // Treat /:studio/:album-slug as customer album share link on original TEEMEDIA index.html
+    const shareUrl = new URL('/', url.origin);
+    shareUrl.searchParams.set('a', sub);
+    shareUrl.searchParams.set('studio', studio);
+    return Response.redirect(shareUrl.toString(), 302);
 }

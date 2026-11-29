@@ -149,23 +149,53 @@
         const laterDate = new Date(today.getTime() + 10 * 86400000).toISOString().slice(0, 10);
         return {
             nextId: 200,
+            plans: [
+                { id: 'basic', name: 'Gói Cơ bản', price: 0, storageLimitGb: 5, maxAlbums: 5, description: '5 GB lưu trữ · Tối đa 5 album · Gửi link chọn ảnh cơ bản' },
+                { id: 'pro', name: 'Gói Studio Pro', price: 299000, storageLimitGb: 50, maxAlbums: 50, description: '50 GB lưu trữ · 50 album · Hợp đồng, Hóa đơn, Lọc ảnh RAW .txt' },
+                { id: 'vip', name: 'Gói Studio VIP', price: 699000, storageLimitGb: 500, maxAlbums: 9999, description: '500 GB lưu trữ · Không giới hạn album · Toàn bộ tính năng & Portfolio' }
+            ],
             users: [
                 {
                     id: 1,
                     name: 'TEEMEDIA',
+                    slug: 'teemedia',
+                    role: 'superadmin',
                     email: 'studio@gmail.com',
                     phone: '0386 038 930',
                     contactEmail: 'thongtrong10@gmail.com',
                     zalo: '0386038930',
                     password: '123456',
                     status: 'active',
+                    planId: 'vip',
+                    storageLimitGb: 500,
+                    storageUsedMb: 1450,
+                    created_at: '2026-09-01 08:00:00',
+                    avatar: ''
+                },
+                {
+                    id: 2,
+                    name: 'Studio A',
+                    slug: 'studio-a',
+                    role: 'studio',
+                    email: 'studio-a@gmail.com',
+                    phone: '0901 234 567',
+                    contactEmail: 'studio-a@gmail.com',
+                    zalo: '0901234567',
+                    password: '123456',
+                    status: 'active',
+                    planId: 'pro',
+                    storageLimitGb: 50,
+                    storageUsedMb: 860,
+                    created_at: '2026-10-15 09:30:00',
                     avatar: ''
                 }
             ],
             albums: [
                 { id: 1, user_id: 1, album_name: 'Pre-Wedding Minh & Lan - Đà Lạt', folder_id: 'demo-album-dalat-01', allow_save: 1, created_at: '2026-10-02 08:30:00', deleted_at: null },
                 { id: 2, user_id: 1, album_name: 'Lễ Gia Tiên & Tiệc Cưới Hoàng Anh', folder_id: 'demo-album-tiectuoi-02', allow_save: 0, created_at: '2026-10-01 14:15:00', deleted_at: null },
-                { id: 3, user_id: 1, album_name: 'Studio Concept Minimalist 2026', folder_id: 'demo-album-studio-03', allow_save: 1, created_at: '2026-09-28 19:05:00', deleted_at: null }
+                { id: 3, user_id: 1, album_name: 'Studio Concept Minimalist 2026', folder_id: 'demo-album-studio-03', allow_save: 1, created_at: '2026-09-28 19:05:00', deleted_at: null },
+                { id: 4, user_id: 2, album_name: 'Studio A - Pre-Wedding Đà Lạt Minh & Lan', folder_id: 'demo-album-dalat-01', allow_save: 1, created_at: '2026-10-18 10:00:00', deleted_at: null },
+                { id: 5, user_id: 2, album_name: 'Studio A - Tiệc Cưới Hoàng Anh', folder_id: 'demo-album-tiectuoi-02', allow_save: 1, created_at: '2026-10-20 14:00:00', deleted_at: null }
             ],
             driveFolders: getSeedDemoFolders(),
             savedState: {
@@ -364,23 +394,64 @@
         };
     }
 
+    const RESERVED_APP_ROUTES = new Set([
+        '', 'index', 'index.html', 'albums', 'albums.html', 'portfolio', 'portfolio.html',
+        'login', 'login.html', 'admin', 'admin.html', 'studio-contracts', 'studio-contracts.html',
+        'contracts', 'studio-invoices', 'studio-invoices.html', 'invoices',
+        'studio-photographers', 'studio-photographers.html', 'team',
+        'studio-customers', 'studio-customers.html', 'customers',
+        'studio-reports', 'studio-reports.html', 'reports', '404.html',
+        'css', 'js', 'photowedding', 'api'
+    ]);
+
+    function detectStudioSlugFromLocation() {
+        try {
+            const params = new URLSearchParams(global.location.search || '');
+            const qSlug = String(params.get('studio') || '').trim().toLowerCase();
+            if (qSlug) return qSlug;
+            const parts = String(global.location.pathname || '').split('/').filter(Boolean);
+            if (parts.length > 0) {
+                const first = parts[0].toLowerCase().replace(/\.html$/, '');
+                if (!RESERVED_APP_ROUTES.has(first) && !RESERVED_APP_ROUTES.has(parts[0].toLowerCase())) {
+                    return first;
+                }
+            }
+        } catch {}
+        return '';
+    }
+
     function loadMockState() {
         try {
+            const seeded = buildSeedMockState();
             const raw = localStorage.getItem(MOCK_STORAGE_KEY);
             if (!raw) {
-                const seeded = buildSeedMockState();
                 localStorage.setItem(MOCK_STORAGE_KEY, JSON.stringify(seeded));
                 return seeded;
             }
             const parsed = JSON.parse(raw);
             if (!parsed.driveFolders) parsed.driveFolders = getSeedDemoFolders();
             if (!Array.isArray(parsed.photo_selections)) parsed.photo_selections = [];
-            if (Array.isArray(parsed.users)) {
-                parsed.users.forEach(u => {
-                    if (/(hd[\s-]*design|photo[\s-]*select|luna[\s-]*frame|selectphoto|teemedia)/i.test(String(u?.name || ''))) {
-                        u.name = 'TEEMEDIA';
-                    }
-                });
+            if (!Array.isArray(parsed.plans) || !parsed.plans.length) parsed.plans = seeded.plans;
+            if (!Array.isArray(parsed.users)) parsed.users = seeded.users;
+
+            parsed.users.forEach(u => {
+                if (Number(u?.id) === 1 && /(hd[\s-]*design|photo[\s-]*select|luna[\s-]*frame|selectphoto|teemedia)/i.test(String(u?.name || ''))) {
+                    u.name = 'TEEMEDIA';
+                }
+                if (!u.slug) u.slug = toCleanSlug(u.name || `studio-${u.id}`, `studio-${u.id}`);
+                if (!u.planId) u.planId = Number(u.id) === 1 ? 'vip' : 'pro';
+                if (!u.storageLimitGb) u.storageLimitGb = u.planId === 'vip' ? 500 : (u.planId === 'pro' ? 50 : 5);
+                if (u.storageUsedMb === undefined) u.storageUsedMb = Number(u.id) === 1 ? 1450 : 860;
+            });
+
+            // Ensure Studio A exists in users list
+            if (!parsed.users.some(u => String(u.slug || '').toLowerCase() === 'studio-a')) {
+                const seedStudioA = seeded.users.find(u => u.slug === 'studio-a');
+                if (seedStudioA) parsed.users.push(seedStudioA);
+            }
+            // Ensure Studio A seed albums exist
+            if (Array.isArray(parsed.albums) && !parsed.albums.some(a => Number(a.user_id) === 2)) {
+                seeded.albums.filter(a => Number(a.user_id) === 2).forEach(a => parsed.albums.push(a));
             }
             return parsed;
         } catch {
@@ -397,12 +468,37 @@
     }
 
     function getStaticSessionUser(state) {
+        const urlSlug = detectStudioSlugFromLocation();
+        if (urlSlug) {
+            const matchedStudio = (state.users || []).find(u =>
+                String(u.slug || toCleanSlug(u.name)).toLowerCase() === urlSlug
+            );
+            if (matchedStudio) {
+                if (matchedStudio.status === 'disabled') {
+                    return null;
+                }
+                localStorage.setItem(STATIC_SESSION_KEY, String(matchedStudio.id));
+            }
+        }
         const raw = localStorage.getItem(STATIC_SESSION_KEY);
-        const storedId = raw === null ? 0 : Number(raw);
+        if (raw === '0') return null;
+        const storedId = raw === null ? 1 : Number(raw);
         if (!storedId || storedId <= 0) return null;
-        const user = (state.users || []).find(u => Number(u.id) === storedId);
+        const user = (state.users || []).find(u => Number(u.id) === storedId) || (state.users || [])[0];
         if (!user || user.status === 'disabled') return null;
-        return { id: user.id, name: user.name, email: user.email, phone: user.phone, status: user.status || 'active', avatar: user.avatar || '' };
+        return {
+            id: user.id,
+            name: user.name,
+            slug: user.slug || toCleanSlug(user.name, `studio-${user.id}`),
+            role: user.role || (Number(user.id) === 1 ? 'superadmin' : 'studio'),
+            email: user.email,
+            phone: user.phone,
+            planId: user.planId || 'pro',
+            storageLimitGb: user.storageLimitGb || 50,
+            storageUsedMb: user.storageUsedMb || 0,
+            status: user.status || 'active',
+            avatar: user.avatar || ''
+        };
     }
 
     function enrichDemoFile(file) {
@@ -796,7 +892,8 @@
 
             case 'load_albums': {
                 if (!user) return { success: true, data: [] };
-                const active = (state.albums || []).filter(a => !a.deleted_at);
+                const uid = Number(user.id || 1);
+                const active = (state.albums || []).filter(a => !a.deleted_at && Number(a.user_id || 1) === uid);
                 const enriched = await Promise.all(active.map(async a => {
                     const cloudData = await cloudGet(`selections/${encodeURIComponent(a.folder_id)}`);
                     const records = cloudData?.records || (state.photo_selections || []).filter(r => r.folder_id === a.folder_id);
@@ -903,13 +1000,35 @@
 
             case 'save_album': {
                 if (!user) return { success: false, message: 'Chưa đăng nhập.' };
-                const folderId = String(payload.folder_id || '').trim();
-                if (state.albums.some(item => String(item.folder_id) === folderId && !item.deleted_at)) {
+                const uid = Number(user.id || 1);
+                const folderId = String(payload.folder_id || '').trim() || `upload-${Date.now().toString(36)}`;
+                if (state.albums.some(item => String(item.folder_id) === folderId && Number(item.user_id || 1) === uid && !item.deleted_at)) {
                     return { success: false, message: 'Album này đã có trong danh sách.' };
+                }
+                if (Array.isArray(payload.uploaded_files) && payload.uploaded_files.length > 0) {
+                    state.driveFolders = state.driveFolders || {};
+                    state.driveFolders[folderId] = {
+                        name: payload.album_name || `Album Upload (${payload.uploaded_files.length} ảnh)`,
+                        files: payload.uploaded_files.map((f, idx) => ({
+                            id: f.id || `up-${Date.now()}-${idx}`,
+                            name: f.name || `IMG_${1001 + idx}.JPG`,
+                            mimeType: f.mimeType || 'image/jpeg',
+                            size: Number(f.size || 0),
+                            category: f.category || 'Ảnh tải lên',
+                            createdTime: new Date().toISOString(),
+                            thumbnailUrl: f.dataUrl || '',
+                            fullUrl: f.dataUrl || ''
+                        }))
+                    };
+                    const totalBytes = payload.uploaded_files.reduce((s, f) => s + Number(f.size || 2500000), 0);
+                    const studioRecord = (state.users || []).find(u => Number(u.id) === uid);
+                    if (studioRecord) {
+                        studioRecord.storageUsedMb = Math.round((Number(studioRecord.storageUsedMb || 0) + (totalBytes / (1024 * 1024))) * 10) / 10;
+                    }
                 }
                 const newAlbum = {
                     id: ++state.nextId,
-                    user_id: user?.id || 1,
+                    user_id: uid,
                     album_name: payload.album_name || `Album ${folderId.slice(0, 8)}`,
                     folder_id: folderId,
                     allow_save: payload.allow_save ? 1 : 0,
@@ -1209,13 +1328,15 @@
             case 'set_chat_typing':
                 return { success: true, conversation_id: payload.conversation_id || 'demo-conversation' };
 
-            case 'photographers_list':
+            case 'photographers_list': {
                 if (!user) return { success: false, message: 'Chưa đăng nhập.' };
-                return { success: true, photographers: state.photographers || [] };
+                const uid = Number(user.id || 1);
+                return { success: true, photographers: (state.photographers || []).filter(x => Number(x.user_id || 1) === uid) };
+            }
 
             case 'photographers_save': {
                 if (!user) return { success: false, message: 'Chưa đăng nhập.' };
-                const p = { ...(payload.photographer || {}) };
+                const p = { ...(payload.photographer || {}), user_id: Number(user.id || 1) };
                 if (p.id) {
                     const idx = state.photographers.findIndex(x => String(x.id) === String(p.id));
                     if (idx >= 0) state.photographers[idx] = p;
@@ -1235,13 +1356,15 @@
                 await pushWorkspaceSection('photographers', state.photographers);
                 return { success: true };
 
-            case 'contracts_list':
+            case 'contracts_list': {
                 if (!user) return { success: false, message: 'Chưa đăng nhập.' };
-                return { success: true, contracts: state.contracts || [] };
+                const uid = Number(user.id || 1);
+                return { success: true, contracts: (state.contracts || []).filter(x => Number(x.user_id || 1) === uid) };
+            }
 
             case 'contracts_save': {
                 if (!user) return { success: false, message: 'Chưa đăng nhập.' };
-                const c = { ...(payload.contract || {}) };
+                const c = { ...(payload.contract || {}), user_id: Number(user.id || 1) };
                 if (c.id) {
                     const idx = state.contracts.findIndex(x => String(x.id) === String(c.id));
                     if (idx >= 0) state.contracts[idx] = c;
@@ -1261,9 +1384,11 @@
                 await pushWorkspaceSection('contracts', state.contracts);
                 return { success: true };
 
-            case 'invoices_list':
+            case 'invoices_list': {
                 if (!user) return { success: false, message: 'Chưa đăng nhập.' };
-                return { success: true, invoices: state.invoices || [] };
+                const uid = Number(user.id || 1);
+                return { success: true, invoices: (state.invoices || []).filter(x => Number(x.user_id || 1) === uid) };
+            }
 
             case 'invoices_save': {
                 if (!user) return { success: false, message: 'Chưa đăng nhập.' };
@@ -1308,13 +1433,15 @@
                 return { success: true, catalog: state.invoiceCatalog };
             }
 
-            case 'customers_list':
+            case 'customers_list': {
                 if (!user) return { success: false, message: 'Chưa đăng nhập.' };
-                return { success: true, customers: state.customers || [] };
+                const uid = Number(user.id || 1);
+                return { success: true, customers: (state.customers || []).filter(x => Number(x.user_id || 1) === uid) };
+            }
 
             case 'customers_save': {
                 if (!user) return { success: false, message: 'Chưa đăng nhập.' };
-                const c = { ...(payload.customer || {}) };
+                const c = { ...(payload.customer || {}), user_id: Number(user.id || 1) };
                 if (c.id) {
                     const idx = state.customers.findIndex(x => String(x.id) === String(c.id));
                     if (idx >= 0) state.customers[idx] = c;
@@ -1336,8 +1463,11 @@
 
             case 'reports_summary': {
                 if (!user) return { success: false, message: 'Chưa đăng nhập.' };
-                const albums = (state.albums || []).filter(a => !a.deleted_at);
-                const contracts = state.contracts || [];
+                const uid = Number(user.id || 1);
+                const albums = (state.albums || []).filter(a => !a.deleted_at && Number(a.user_id || 1) === uid);
+                const contracts = (state.contracts || []).filter(c => Number(c.user_id || 1) === uid);
+                const customers = (state.customers || []).filter(c => Number(c.user_id || 1) === uid);
+                const photographers = (state.photographers || []).filter(p => Number(p.user_id || 1) === uid);
                 const totalContractValue = contracts.reduce((s, c) => s + (Number(c.totalPrice) || 0), 0);
                 const totalContractDeposit = contracts.reduce((s, c) => s + (Number(c.deposit) || 0), 0);
                 return {
@@ -1347,15 +1477,181 @@
                         allowedAlbums: albums.filter(a => Number(a.allow_save) === 1).length,
                         totalSelectedPhotos: (state.photo_selections || []).length,
                         totalComments: (state.comments || []).length,
-                        totalPhotographers: (state.photographers || []).length,
-                        activePhotographers: (state.photographers || []).filter(p => p.status === 'active').length,
-                        totalCustomers: (state.customers || []).length,
+                        totalPhotographers: photographers.length,
+                        activePhotographers: photographers.filter(p => p.status === 'active').length,
+                        totalCustomers: customers.length,
                         totalContracts: contracts.length,
                         totalContractValue,
                         totalContractDeposit,
                         recentContracts: contracts.slice(0, 6)
                     }
                 };
+            }
+
+            case 'admin_overview': {
+                const plans = Array.isArray(state.plans) ? state.plans : buildSeedMockState().plans;
+                const studios = (state.users || []).map(u => {
+                    const uid = Number(u.id);
+                    const sAlbums = (state.albums || []).filter(a => !a.deleted_at && Number(a.user_id || 1) === uid);
+                    const sCustomers = (state.customers || []).filter(c => Number(c.user_id || 1) === uid);
+                    const sContracts = (state.contracts || []).filter(c => Number(c.user_id || 1) === uid);
+                    const plan = plans.find(p => p.id === (u.planId || 'pro')) || plans[1] || plans[0];
+                    const usedMb = Number(u.storageUsedMb || (sAlbums.length * 420));
+                    const limitGb = Number(u.storageLimitGb || plan?.storageLimitGb || 50);
+                    return {
+                        id: u.id,
+                        name: u.name,
+                        slug: u.slug || toCleanSlug(u.name, `studio-${u.id}`),
+                        role: u.role || (uid === 1 ? 'superadmin' : 'studio'),
+                        email: u.email,
+                        phone: u.phone || '',
+                        status: u.status || 'active',
+                        planId: u.planId || plan?.id || 'pro',
+                        planName: plan?.name || 'Gói Studio Pro',
+                        storageUsedMb: usedMb,
+                        storageLimitGb: limitGb,
+                        albumCount: sAlbums.length,
+                        customerCount: sCustomers.length,
+                        contractCount: sContracts.length,
+                        created_at: u.created_at || '2026-10-01 08:00:00'
+                    };
+                });
+                return {
+                    success: true,
+                    studios,
+                    plans
+                };
+            }
+
+            case 'admin_create_studio': {
+                const name = String(payload.name || '').trim();
+                const slug = toCleanSlug(payload.slug || name, `studio-${Date.now().toString(36)}`);
+                const email = String(payload.email || '').trim().toLowerCase();
+                const phone = String(payload.phone || '').trim();
+                const password = String(payload.password || '123456');
+                const planId = String(payload.planId || 'pro');
+                if (!name || !email || password.length < 4) {
+                    return { success: false, message: 'Vui lòng nhập đầy đủ Tên Studio, Email và Mật khẩu.' };
+                }
+                if ((state.users || []).some(u => String(u.email || '').toLowerCase() === email)) {
+                    return { success: false, message: 'Email này đã được cấp cho một Studio khác.' };
+                }
+                if ((state.users || []).some(u => String(u.slug || '').toLowerCase() === slug)) {
+                    return { success: false, message: `Đường dẫn /${slug} đã tồn tại. Vui lòng chọn slug khác.` };
+                }
+                const plan = (state.plans || []).find(p => p.id === planId);
+                const limitGb = Number(payload.storageLimitGb) || Number(plan?.storageLimitGb) || 50;
+                const newStudio = {
+                    id: ++state.nextId,
+                    name,
+                    slug,
+                    role: 'studio',
+                    email,
+                    phone,
+                    password,
+                    status: 'active',
+                    planId,
+                    storageLimitGb: limitGb,
+                    storageUsedMb: 0,
+                    created_at: new Date().toISOString().replace('T', ' ').slice(0, 19),
+                    avatar: ''
+                };
+                state.users.push(newStudio);
+                saveMockState(state);
+                await pushWorkspaceSection('users', state.users);
+                try {
+                    nativeFetch('/api/admin/studios', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ slug, name, email, password, phone, plan_id: planId })
+                    }).catch(() => {});
+                } catch {}
+                return { success: true, studio: newStudio, message: `Đã tạo tài khoản ${name} (/${slug}).` };
+            }
+
+            case 'admin_update_studio': {
+                const target = (state.users || []).find(u => Number(u.id) === Number(payload.studio_id));
+                if (!target) return { success: false, message: 'Không tìm thấy Studio.' };
+                if (payload.name) target.name = String(payload.name).trim();
+                if (payload.slug) target.slug = toCleanSlug(payload.slug, target.slug);
+                if (payload.phone !== undefined) target.phone = String(payload.phone).trim();
+                if (payload.planId) {
+                    target.planId = String(payload.planId);
+                    const plan = (state.plans || []).find(p => p.id === target.planId);
+                    if (plan && !payload.storageLimitGb) target.storageLimitGb = plan.storageLimitGb;
+                }
+                if (payload.storageLimitGb) target.storageLimitGb = Number(payload.storageLimitGb);
+                if (payload.password && String(payload.password).length >= 4) {
+                    target.password = String(payload.password);
+                    delete target.passwordHash;
+                    delete target.passwordSalt;
+                }
+                saveMockState(state);
+                await pushWorkspaceSection('users', state.users);
+                return { success: true, studio: target, message: `Đã cập nhật ${target.name}.` };
+            }
+
+            case 'admin_toggle_studio': {
+                const target = (state.users || []).find(u => Number(u.id) === Number(payload.studio_id));
+                if (!target) return { success: false, message: 'Không tìm thấy Studio.' };
+                if (Number(target.id) === 1) return { success: false, message: 'Không thể khóa tài khoản Super Admin gốc.' };
+                target.status = target.status === 'disabled' ? 'active' : 'disabled';
+                saveMockState(state);
+                await pushWorkspaceSection('users', state.users);
+                try {
+                    nativeFetch('/api/admin/studios', {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ id: target.id, status: target.status === 'disabled' ? 'suspended' : 'active' })
+                    }).catch(() => {});
+                } catch {}
+                return {
+                    success: true,
+                    status: target.status,
+                    message: target.status === 'disabled' ? `Đã tạm khóa ${target.name}.` : `Đã mở khóa ${target.name}.`
+                };
+            }
+
+            case 'admin_delete_studio': {
+                const targetId = Number(payload.studio_id);
+                if (targetId === 1) return { success: false, message: 'Không thể xóa tài khoản quản trị hệ thống.' };
+                state.users = (state.users || []).filter(u => Number(u.id) !== targetId);
+                state.albums = (state.albums || []).filter(a => Number(a.user_id) !== targetId);
+                state.customers = (state.customers || []).filter(c => Number(c.user_id) !== targetId);
+                state.contracts = (state.contracts || []).filter(c => Number(c.user_id) !== targetId);
+                saveMockState(state);
+                await pushWorkspaceSection('users', state.users);
+                return { success: true, message: 'Đã xóa Studio khỏi hệ thống.' };
+            }
+
+            case 'admin_save_plan': {
+                state.plans = Array.isArray(state.plans) ? state.plans : buildSeedMockState().plans;
+                const pId = toCleanSlug(payload.id || payload.name, `plan-${Date.now()}`);
+                const planObj = {
+                    id: pId,
+                    name: String(payload.name || 'Gói dịch vụ').trim(),
+                    price: Number(payload.price || 0),
+                    storageLimitGb: Number(payload.storageLimitGb || 50),
+                    maxAlbums: Number(payload.maxAlbums || 50),
+                    description: String(payload.description || '').trim()
+                };
+                const idx = state.plans.findIndex(p => p.id === pId);
+                if (idx >= 0) state.plans[idx] = planObj;
+                else state.plans.push(planObj);
+                saveMockState(state);
+                await pushWorkspaceSection('plans', state.plans);
+                return { success: true, plans: state.plans, message: `Đã lưu ${planObj.name}.` };
+            }
+
+            case 'admin_switch_studio': {
+                const target = (state.users || []).find(u =>
+                    Number(u.id) === Number(payload.studio_id) ||
+                    String(u.slug || '').toLowerCase() === String(payload.slug || '').toLowerCase()
+                );
+                if (!target) return { success: false, message: 'Không tìm thấy Studio.' };
+                if (target.status === 'disabled') return { success: false, message: `Tài khoản ${target.name} đang bị khóa.` };
+                localStorage.setItem(STATIC_SESSION_KEY, String(target.id));
+                return { success: true, studio: target };
             }
 
             case 'list_staff_accounts': {
@@ -1776,6 +2072,53 @@
                 global.location.href = global.location.protocol === 'file:' ? 'login.html' : 'login';
             }
         });
+
+        function syncStudioWorkspaceUI() {
+            const state = loadMockState();
+            const user = getStaticSessionUser(state);
+            const sidebarNav = document.querySelector('.sidebar-nav');
+            if (sidebarNav && !sidebarNav.querySelector('[data-admin-nav-link]')) {
+                const adminLink = document.createElement('a');
+                adminLink.className = 'sidebar-link';
+                adminLink.href = global.location.protocol === 'file:' ? 'admin.html' : '/admin';
+                adminLink.setAttribute('data-admin-nav-link', '1');
+                if (/\/admin(\.html)?$/i.test(global.location.pathname)) {
+                    adminLink.setAttribute('aria-current', 'page');
+                }
+                adminLink.innerHTML = '<span class="sidebar-icon" aria-hidden="true">admin_panel_settings</span><span>Quản trị Studio (Admin)</span>';
+                sidebarNav.insertBefore(adminLink, sidebarNav.firstChild);
+            }
+            if (!user) return;
+
+            const plans = Array.isArray(state.plans) ? state.plans : [];
+            const plan = plans.find(p => p.id === user.planId);
+            const usedGb = (Number(user.storageUsedMb || 0) / 1024).toFixed(2);
+            const limitGb = Number(user.storageLimitGb || plan?.storageLimitGb || 50);
+
+            const accCopyStrong = document.querySelector('.sidebar-account-copy strong');
+            const accCopySmall = document.querySelector('.sidebar-account-copy small');
+            const accMark = document.querySelector('.sidebar-account-mark');
+            if (accCopyStrong) accCopyStrong.textContent = user.name || 'TEEMEDIA';
+            if (accCopySmall) accCopySmall.textContent = `${plan?.name || 'Gói Studio'} · ${usedGb}/${limitGb} GB`;
+            if (accMark) {
+                const initials = String(user.name || 'TM').split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+                accMark.textContent = initials || 'TM';
+            }
+
+            const brandEl = document.querySelector('header .brand, header .header-left');
+            if (brandEl && user.name) {
+                const textNodes = Array.from(brandEl.childNodes).filter(n => n.nodeType === 3 && n.textContent.trim());
+                if (textNodes.length) {
+                    textNodes[textNodes.length - 1].textContent = `\n            ${user.name}\n        `;
+                }
+            }
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', syncStudioWorkspaceUI);
+        } else {
+            syncStudioWorkspaceUI();
+        }
 
     global.PhotoSelectAPI = {
         CONFIG,

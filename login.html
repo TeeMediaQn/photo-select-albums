@@ -269,40 +269,26 @@
             </div>
 
             <div class="login-tabs" role="tablist">
-                <button class="login-tab is-active" type="button" data-tab="login">Đăng nhập Picflow &amp; Studio</button>
+                <button class="login-tab is-active" type="button" data-tab="login">Đăng nhập nội bộ</button>
             </div>
 
             <form class="login-form is-active" id="loginForm" data-panel="login">
-                <label>Email đăng nhập
-                    <input id="loginIdentifier" name="email" type="email" required autocomplete="username" placeholder="admin@picflow.dev hoặc admin@studio-a.vn" value="admin@picflow.dev">
+                <label>Email hoặc ID được cấp
+                    <input id="loginIdentifier" name="login_id" type="text" required autocomplete="username" placeholder="Nhập email hoặc ID tài khoản...">
                 </label>
                 <label>Mật khẩu
-                    <input id="loginPassword" name="password" type="password" required autocomplete="current-password" placeholder="Nhập mật khẩu" value="admin123">
+                    <input id="loginPassword" name="password" type="password" required autocomplete="current-password" placeholder="Nhập mật khẩu">
                 </label>
                 <div class="login-row">
                     <label class="login-remember"><input type="checkbox" name="remember_me" value="1" checked> Ghi nhớ đăng nhập</label>
                 </div>
-                <button class="button button-primary" type="submit" id="btnLoginSubmit">Đăng nhập vào hệ thống</button>
-
-                <!-- Demo Quick Logins -->
-                <div style="margin-top: 1rem; padding-top: 0.85rem; border-top: 1px dashed var(--border); display: flex; flex-direction: column; gap: 0.5rem;">
-                    <div style="font-size: 0.78rem; color: var(--muted); font-weight: 600;">⚡ ĐĂNG NHẬP NHANH DEMO:</div>
-                    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-                        <a href="admin/index.html" class="button" style="font-size: 0.78rem; padding: 0.4rem 0.75rem; text-decoration: none;">
-                            👑 Super Admin (picflow.pages.dev/admin)
-                        </a>
-                        <a href="studio/index.html?studio=studio-a" class="button" style="font-size: 0.78rem; padding: 0.4rem 0.75rem; text-decoration: none;">
-                            📸 Studio A (picflow.pages.dev/studio-a)
-                        </a>
-                    </div>
-                </div>
+                <button class="button button-primary" type="submit">Đăng nhập vào hệ thống</button>
             </form>
 
             <p class="login-status" id="loginStatus" role="status"></p>
         </section>
     </main>
 
-    <script src="js/picflow-sdk.js"></script>
     <script src="js/api.js?v=20261129h"></script>
     <script>
         (() => {
@@ -342,28 +328,25 @@
             }
 
             async function submitAuth(form) {
-                const email = document.getElementById('loginIdentifier').value.trim();
-                const password = document.getElementById('loginPassword').value;
-
-                statusEl.textContent = 'Đang xác thực tài khoản...';
+                const payload = Object.fromEntries(new FormData(form));
+                payload.action = 'login';
+                statusEl.textContent = 'Đang xác thực...';
                 statusEl.className = 'login-status';
-
                 try {
-                    const res = await Picflow.login(email, password);
-                    statusEl.textContent = 'Đăng nhập thành công! Đang chuyển hướng...';
+                    const res = await fetch('photowedding/app.php', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    const result = await res.json();
+                    if (!res.ok || !result.success) {
+                        throw new Error(result.message || 'Không thể đăng nhập.');
+                    }
+                    statusEl.textContent = result.message || 'Đăng nhập thành công!';
                     statusEl.className = 'login-status is-success';
-
-                    setTimeout(() => {
-                        if (res.session.role === 'superadmin') {
-                            window.location.href = 'admin/index.html';
-                        } else if (res.session.role === 'studio') {
-                            window.location.href = `studio/index.html?studio=${res.session.studio.slug}`;
-                        } else {
-                            window.location.href = 'albums';
-                        }
-                    }, 400);
+                    window.location.replace(redirectTarget);
                 } catch (err) {
-                    statusEl.textContent = err.message || 'Lỗi đăng nhập.';
+                    statusEl.textContent = err.message || 'Lỗi kết nối máy chủ.';
                     statusEl.className = 'login-status is-error';
                 }
             }

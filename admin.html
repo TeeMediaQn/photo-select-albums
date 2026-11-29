@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="description" content="Quản trị hệ thống và tất cả Studio trên nền tảng TEEMEDIA.">
+    <script>
+        if (location.protocol !== 'file:' && /^\/admin\/$/i.test(location.pathname)) {
+            document.write('<base href="/">');
+        }
+    </script>
+    <link rel="icon" type="image/svg+xml" href="photowedding/logo/teemedia-monogram.svg">
+    <title>Quản trị hệ thống &amp; Studio - TEEMEDIA</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0" rel="stylesheet">
+    <script src="js/theme-init.js"></script>
+    <link rel="stylesheet" href="css/tokens.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/modals.css">
+    <link rel="stylesheet" href="css/responsive.css">
+    <style>
+        .admin-kpis {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: .85rem;
+            margin-bottom: 1.4rem;
+        }
+        .admin-grid {
+            display: grid;
+            grid-template-columns: 1.05fr 1fr;
+            gap: 1.2rem;
+            margin-bottom: 1.35rem;
+        }
+        .admin-panel {
+            min-width: 0;
+            padding: 1.35rem;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            background: var(--surface);
+            box-shadow: 0 10px 24px rgba(63, 80, 69, .05);
+        }
+        .admin-panel-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: .75rem;
+            flex-wrap: wrap;
+            margin-bottom: 1rem;
+        }
+        .admin-panel h2 {
+            margin: 0;
+            font-size: 1.02rem;
+            font-weight: 800;
+        }
+        .admin-form {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: .8rem;
+        }
+        .admin-form .full-span {
+            grid-column: 1 / -1;
+        }
+        .admin-form label {
+            display: grid;
+            gap: .32rem;
+            font-size: .78rem;
+            font-weight: 700;
+            color: var(--muted);
+        }
+        .admin-form input,
+        .admin-form select,
+        .admin-toolbar input,
+        .admin-toolbar select {
+            width: 100%;
+            min-height: 40px;
+            padding: .55rem .75rem;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: var(--bg);
+            color: var(--text);
+            font: inherit;
+            font-size: .85rem;
+            outline: none;
+        }
+        .admin-form input:focus,
+        .admin-form select:focus,
+        .admin-toolbar input:focus,
+        .admin-toolbar select:focus {
+            border-color: var(--accent);
+        }
+        .admin-slug-hint {
+            font-size: .75rem;
+            color: var(--muted);
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .admin-toolbar {
+            display: flex;
+            align-items: center;
+            gap: .65rem;
+            flex-wrap: wrap;
+        }
+        .admin-toolbar input {
+            width: 240px;
+        }
+        .admin-toolbar select {
+            width: 175px;
+        }
+        .admin-table-wrap {
+            overflow-x: auto;
+        }
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: .84rem;
+        }
+        .admin-table th,
+        .admin-table td {
+            padding: .75rem .6rem;
+            border-bottom: 1px solid var(--border);
+            text-align: left;
+            vertical-align: middle;
+        }
+        .admin-table th {
+            color: var(--muted);
+            font-size: .72rem;
+            text-transform: uppercase;
+            letter-spacing: .04em;
+        }
+        .studio-path-link {
+            display: inline-flex;
+            align-items: center;
+            gap: .25rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: .76rem;
+            color: var(--accent);
+            text-decoration: none;
+        }
+        .studio-path-link:hover {
+            text-decoration: underline;
+        }
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: .3rem;
+            padding: .22rem .6rem;
+            border-radius: 99px;
+            font-size: .74rem;
+            font-weight: 700;
+        }
+        .status-pill.is-active {
+            background: rgba(16, 185, 129, .14);
+            color: #10b981;
+        }
+        .status-pill.is-locked {
+            background: rgba(239, 68, 68, .14);
+            color: #ef4444;
+        }
+        .storage-track {
+            height: 8px;
+            border-radius: 99px;
+            background: var(--surface-soft);
+            overflow: hidden;
+            margin-top: .32rem;
+        }
+        .storage-fill {
+            height: 100%;
+            border-radius: inherit;
+            background: var(--accent);
+            transition: width .3s ease;
+        }
+        .plans-list {
+            display: grid;
+            gap: .65rem;
+            margin-bottom: 1.1rem;
+        }
+        .plan-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: .75rem;
+            padding: .7rem .85rem;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: var(--bg);
+        }
+        .plan-row-meta {
+            font-size: .78rem;
+            color: var(--muted);
+        }
+        .row-actions {
+            display: flex;
+            align-items: center;
+            gap: .4rem;
+            flex-wrap: wrap;
+        }
+        @media (max-width: 980px) {
+            .admin-grid { grid-template-columns: 1fr; }
+            .admin-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        @media (max-width: 560px) {
+            .admin-kpis { grid-template-columns: 1fr; }
+            .admin-form { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <a class="brand" href="./" aria-label="Về trang chủ">
+            <img class="brand-logo" src="photowedding/logo/teemedia-monogram.svg" alt="">
+            TEEMEDIA
+        </a>
+        <nav class="header-actions" aria-label="Điều hướng">
+            <a class="button" href="/studio-a">📸 Mở Studio A (/studio-a)</a>
+            <a class="button" href="albums">Album gần đây</a>
+            <button class="button button-primary" id="adminRefreshBtn" type="button">Làm mới</button>
+            <div class="user-panel" id="userPanel" aria-expanded="false" aria-haspopup="true">
+                <div class="user-avatar" id="userAvatar">A</div>
+                <div class="user-meta">
+                    <strong id="userNameText">Super Admin</strong>
+                    <small id="userEmailText">studio@gmail.com</small>
+                </div>
+                <div class="account-menu" id="accountMenu" role="menu" aria-label="Cài đặt tài khoản">
+                    <div class="account-header">
+                        <div class="account-avatar" id="accountAvatar">A</div>
+                        <div class="account-profile-summary">
+                            <strong id="greetingName">Super Admin</strong>
+                            <small id="greetingEmail">studio@gmail.com</small>
+                        </div>
+                    </div>
+                    <div class="account-footer">
+                        <a class="account-action" href="./?logout=1" role="menuitem">Đăng xuất</a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="dashboard-dialog" id="dashboardDialog" role="dialog" aria-modal="true" aria-labelledby="dashboardDialogTitle">
+        <section class="dashboard-dialog-content">
+            <button class="button dashboard-dialog-close" id="dashboardDialogClose" type="button" aria-label="Đóng">×</button>
+            <h2 id="dashboardDialogTitle">Cài đặt</h2>
+            <div id="dashboardDialogBody"></div>
+        </section>
+    </div>
+
+    <div class="dashboard-shell">
+        <aside class="dashboard-sidebar" aria-label="Menu chính">
+            <p class="sidebar-caption">Không gian làm việc</p>
+            <nav class="sidebar-nav" aria-label="Điều hướng chính">
+                <a class="sidebar-link" href="/admin" aria-current="page" data-admin-nav-link="1">
+                    <span class="sidebar-icon" aria-hidden="true">admin_panel_settings</span>
+                    <span>Quản trị Studio (Admin)</span>
+                </a>
+                <a class="sidebar-link" href="./">
+                    <span class="sidebar-icon" aria-hidden="true">home</span>
+                    <span>Trang chủ</span>
+                </a>
+                <a class="sidebar-link" href="albums">
+                    <span class="sidebar-icon" aria-hidden="true">photo_library</span>
+                    <span>Album gần đây</span>
+                </a>
+                <a class="sidebar-link" href="studio-contracts">
+                    <span class="sidebar-icon" aria-hidden="true">description</span>
+                    <span>Hợp đồng</span>
+                </a>
+                <a class="sidebar-link" href="studio-invoices">
+                    <span class="sidebar-icon" aria-hidden="true">receipt_long</span>
+                    <span>Hóa đơn in ảnh</span>
+                </a>
+                <a class="sidebar-link" href="studio-photographers">
+                    <span class="sidebar-icon" aria-hidden="true">groups</span>
+                    <span>Quản lý thợ</span>
+                </a>
+                <a class="sidebar-link" href="studio-customers">
+                    <span class="sidebar-icon" aria-hidden="true">group</span>
+                    <span>Khách hàng</span>
+                </a>
+                <a class="sidebar-link" href="studio-reports">
+                    <span class="sidebar-icon" aria-hidden="true">insights</span>
+                    <span>Báo cáo</span>
+                </a>
+                <div class="sidebar-divider" aria-hidden="true"></div>
+                <a class="sidebar-link" href="portfolio" target="_blank" rel="noopener">
+                    <span class="sidebar-icon" aria-hidden="true">auto_awesome_mosaic</span>
+                    <span>Xem Portfolio</span>
+                </a>
+                <button class="sidebar-link" type="button" data-dashboard-dialog="settings-menu">
+                    <span class="sidebar-icon" aria-hidden="true">settings</span>
+                    <span>Cài đặt</span>
+                </button>
+            </nav>
+            <div class="sidebar-account">
+                <span class="sidebar-account-mark" aria-hidden="true">TM</span>
+                <span class="sidebar-account-copy">
+                    <strong>TEEMEDIA</strong>
+                    <small>Quản trị hệ thống</small>
+                </span>
+            </div>
+        </aside>
+
+        <main>
+            <section class="page-heading">
+                <div>
+                    <p class="eyebrow">Dashboard / Hệ thống Super Admin</p>
+                    <h1>Quản trị tất cả Studio &amp; Gói dịch vụ</h1>
+                    <p>Tạo tài khoản studio, khóa/mở tài khoản, quản lý gói dịch vụ, theo dõi dung lượng và truy cập trực tiếp vào không gian làm việc của từng Studio (ví dụ: <code>/studio-a</code>).</p>
+                </div>
+                <p class="status" id="adminStatusMsg" role="status">Hệ thống sẵn sàng</p>
+            </section>
+
+            <!-- 4 KPI Summary Cards -->
+            <section class="admin-kpis" aria-label="Tổng quan hệ thống">
+                <article class="summary-card">
+                    <span class="summary-label">Tổng số Studio</span>
+                    <strong class="summary-value" id="kpiTotalStudios">0</strong>
+                </article>
+                <article class="summary-card">
+                    <span class="summary-label">Trạng thái Studio</span>
+                    <strong class="summary-value" id="kpiActiveStudios">0 hoạt động</strong>
+                </article>
+                <article class="summary-card">
+                    <span class="summary-label">Dung lượng đã dùng</span>
+                    <strong class="summary-value" id="kpiTotalStorage">0 GB</strong>
+                </article>
+                <article class="summary-card">
+                    <span class="summary-label">Tổng Album &amp; Khách hàng</span>
+                    <strong class="summary-value" id="kpiTotalAlbums">0 album</strong>
+                </article>
+            </section>
+
+            <!-- 2-Column Grid: Create Studio + Plans & Storage Monitor -->
+            <div class="admin-grid">
+                <!-- Panel 1: Create Studio Account -->
+                <section class="admin-panel">
+                    <div class="admin-panel-head">
+                        <h2>➕ Tạo tài khoản Studio mới</h2>
+                        <span class="admin-slug-hint" id="slugPreviewBadge">URL: /studio-a</span>
+                    </div>
+                    <form class="admin-form" id="createStudioForm">
+                        <label>Tên Studio *
+                            <input type="text" id="stName" required placeholder="VD: Studio A">
+                        </label>
+                        <label>Đường dẫn định danh (Slug) *
+                            <input type="text" id="stSlug" required placeholder="VD: studio-a">
+                        </label>
+                        <label>Email đăng nhập *
+                            <input type="email" id="stEmail" required placeholder="studio-a@gmail.com">
+                        </label>
+                        <label>Mật khẩu cấp *
+                            <input type="text" id="stPassword" required value="123456" minlength="4">
+                        </label>
+                        <label>Số điện thoại
+                            <input type="tel" id="stPhone" placeholder="0901 234 567">
+                        </label>
+                        <label>Gói dịch vụ
+                            <select id="stPlan">
+                                <option value="basic">Gói Cơ bản (5 GB · 5 Album)</option>
+                                <option value="pro" selected>Gói Studio Pro (50 GB · 50 Album)</option>
+                                <option value="vip">Gói Studio VIP (500 GB · Không giới hạn)</option>
+                            </select>
+                        </label>
+                        <div class="full-span" style="display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin-top:.25rem;">
+                            <small id="createStudioFeedback" style="color:var(--muted);"></small>
+                            <button class="button button-primary" type="submit">Tạo tài khoản Studio</button>
+                        </div>
+                    </form>
+                </section>
+
+                <!-- Panel 2: Service Plans & Storage Monitor -->
+                <section class="admin-panel">
+                    <div class="admin-panel-head">
+                        <h2>📦 Quản lý gói dịch vụ &amp; Theo dõi dung lượng</h2>
+                        <button class="button" type="button" id="editPlanBtn">+ Tùy chỉnh gói</button>
+                    </div>
+                    <div class="plans-list" id="plansListContainer"></div>
+                    <h2 style="margin: .9rem 0 .6rem; font-size: .92rem;">📊 Theo dõi dung lượng từng Studio</h2>
+                    <div id="storageBarsContainer" style="display:grid;gap:.65rem;"></div>
+                </section>
+            </div>
+
+            <!-- Full-Width Studio Management Table -->
+            <section class="admin-panel">
+                <div class="admin-panel-head">
+                    <h2>🏢 Danh sách tất cả Studio trong hệ thống</h2>
+                    <div class="admin-toolbar">
+                        <input type="search" id="searchStudioInput" placeholder="Tìm tên studio, slug, email, SĐT...">
+                        <select id="filterStudioStatus">
+                            <option value="all">Tất cả trạng thái</option>
+                            <option value="active">Đang hoạt động</option>
+                            <option value="disabled">Đang tạm khóa</option>
+                        </select>
+                        <a class="button button-primary" href="/studio-a">🚀 Vào quản trị Studio A (/studio-a)</a>
+                    </div>
+                </div>
+
+                <div class="admin-table-wrap">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Tên Studio &amp; Đường dẫn</th>
+                                <th>Tài khoản đăng nhập</th>
+                                <th>Gói dịch vụ</th>
+                                <th>Theo dõi dung lượng</th>
+                                <th>Dữ liệu</th>
+                                <th>Trạng thái</th>
+                                <th>Thao tác quản trị</th>
+                            </tr>
+                        </thead>
+                        <tbody id="studiosTableBody"></tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="js/api.js?v=20261129i"></script>
+    <script src="js/state.js"></script>
+    <script src="js/theme.js"></script>
+    <script src="js/dialog.js"></script>
+    <script>
+        (function initSuperAdminPage(global) {
+            const API = global.PhotoSelectAPI;
+            const Dialog = global.PhotoSelectDialog;
+            const Theme = global.PhotoSelectTheme;
+
+            let cachedStudios = [];
+            let cachedPlans = [];
+
+            function escapeHtml(text) {
+                const div = document.createElement('div');
+                div.textContent = String(text ?? '');
+                return div.innerHTML;
+            }
+
+            function toSlug(raw) {
+                return String(raw || '')
+                    .normalize('NFD')
+                    .replace(/[\u0300-\u036f]/g, '')
+                    .replace(/[đĐ]/g, 'd')
+                    .toLowerCase()
+                    .replace(/[^a-z0-9]+/g, '-')
+                    .replace(/^-+|-+$/g, '');
+            }
+
+            function formatVnd(amount) {
+                if (!Number(amount)) return 'Miễn phí';
+                return new Intl.NumberFormat('vi-VN').format(Number(amount)) + ' đ/tháng';
+            }
+
+            async function loadAdminOverview() {
+                const statusEl = document.getElementById('adminStatusMsg');
+                statusEl.textContent = 'Đang đồng bộ danh sách Studio...';
+                try {
+                    const { ok, result } = await API.callJson({ action: 'admin_overview' });
+                    if (!ok || !result?.success) throw new Error(result?.message || 'Không thể tải dữ liệu quản trị.');
+
+                    cachedStudios = Array.isArray(result.studios) ? result.studios : [];
+                    cachedPlans = Array.isArray(result.plans) ? result.plans : [];
+
+                    renderKpis();
+                    renderPlansAndStorage();
+                    renderStudiosTable();
+                    statusEl.textContent = `Đã đồng bộ ${cachedStudios.length} Studio`;
+                } catch (err) {
+                    statusEl.textContent = err.message || 'Lỗi tải dữ liệu';
+                }
+            }
+
+            function renderKpis() {
+                const total = cachedStudios.length;
+                const active = cachedStudios.filter(s => s.status !== 'disabled').length;
+                const locked = total - active;
+                const totalUsedMb = cachedStudios.reduce((sum, s) => sum + Number(s.storageUsedMb || 0), 0);
+                const totalLimitGb = cachedStudios.reduce((sum, s) => sum + Number(s.storageLimitGb || 50), 0);
+                const totalAlbums = cachedStudios.reduce((sum, s) => sum + Number(s.albumCount || 0), 0);
+                const totalCustomers = cachedStudios.reduce((sum, s) => sum + Number(s.customerCount || 0), 0);
+
+                document.getElementById('kpiTotalStudios').textContent = `${total} Studio`;
+                document.getElementById('kpiActiveStudios').textContent = `${active} mở · ${locked} khóa`;
+                document.getElementById('kpiTotalStorage').textContent = `${(totalUsedMb / 1024).toFixed(2)} / ${totalLimitGb} GB`;
+                document.getElementById('kpiTotalAlbums').textContent = `${totalAlbums} album · ${totalCustomers} khách`;
+            }
+
+            function renderPlansAndStorage() {
+                const plansEl = document.getElementById('plansListContainer');
+                const planSelect = document.getElementById('stPlan');
+                if (cachedPlans.length && planSelect) {
+                    const currentVal = planSelect.value || 'pro';
+                    planSelect.innerHTML = cachedPlans.map(p =>
+                        `<option value="${escapeHtml(p.id)}" ${p.id === currentVal ? 'selected' : ''}>${escapeHtml(p.name)} (${p.storageLimitGb} GB · ${formatVnd(p.price)})</option>`
+                    ).join('');
+                }
+
+                plansEl.innerHTML = cachedPlans.map(p => `
+                    <div class="plan-row">
+                        <div>
+                            <strong>${escapeHtml(p.name)}</strong>
+                            <span style="margin-left:.45rem;font-size:.78rem;font-weight:700;color:var(--accent);">${formatVnd(p.price)}</span>
+                            <div class="plan-row-meta">Giới hạn: ${p.storageLimitGb} GB · Tối đa ${p.maxAlbums >= 9000 ? 'Không giới hạn' : p.maxAlbums} album</div>
+                        </div>
+                        <button class="button" type="button" data-edit-plan="${escapeHtml(p.id)}" style="font-size:.78rem;padding:.35rem .65rem;">Sửa gói</button>
+                    </div>
+                `).join('');
+
+                plansEl.querySelectorAll('[data-edit-plan]').forEach(btn => {
+                    btn.addEventListener('click', () => promptEditPlan(btn.dataset.editPlan));
+                });
+
+                const barsEl = document.getElementById('storageBarsContainer');
+                barsEl.innerHTML = cachedStudios.map(s => {
+                    const usedGb = Number(s.storageUsedMb || 0) / 1024;
+                    const limitGb = Math.max(1, Number(s.storageLimitGb || 50));
+                    const pct = Math.min(100, Math.round((usedGb / limitGb) * 100));
+                    return `
+                        <div>
+                            <div style="display:flex;justify-content:space-between;font-size:.78rem;font-weight:700;">
+                                <span>${escapeHtml(s.name)} <code style="color:var(--muted);">/${escapeHtml(s.slug)}</code></span>
+                                <span>${usedGb.toFixed(2)} GB / ${limitGb} GB (${pct}%)</span>
+                            </div>
+                            <div class="storage-track">
+                                <div class="storage-fill" style="width:${Math.max(4, pct)}%;${pct >= 85 ? 'background:#ef4444;' : ''}"></div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            function renderStudiosTable() {
+                const q = document.getElementById('searchStudioInput').value.trim().toLowerCase();
+                const statusFilter = document.getElementById('filterStudioStatus').value;
+
+                const filtered = cachedStudios.filter(s => {
+                    const matchQ = !q ||
+                        String(s.name || '').toLowerCase().includes(q) ||
+                        String(s.slug || '').toLowerCase().includes(q) ||
+                        String(s.email || '').toLowerCase().includes(q) ||
+                        String(s.phone || '').toLowerCase().includes(q);
+                    const matchStatus = statusFilter === 'all' ||
+                        (statusFilter === 'active' && s.status !== 'disabled') ||
+                        (statusFilter === 'disabled' && s.status === 'disabled');
+                    return matchQ && matchStatus;
+                });
+
+                const tbody = document.getElementById('studiosTableBody');
+                if (!filtered.length) {
+                    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:1.5rem;">Không tìm thấy Studio nào phù hợp.</td></tr>`;
+                    return;
+                }
+
+                tbody.innerHTML = filtered.map(s => {
+                    const isLocked = s.status === 'disabled';
+                    const usedGb = (Number(s.storageUsedMb || 0) / 1024).toFixed(2);
+                    const limitGb = Number(s.storageLimitGb || 50);
+                    const pct = Math.min(100, Math.round(((Number(s.storageUsedMb || 0) / 1024) / Math.max(1, limitGb)) * 100));
+                    const isRootAdmin = Number(s.id) === 1;
+
+                    const planOptions = cachedPlans.map(p =>
+                        `<option value="${escapeHtml(p.id)}" ${p.id === s.planId ? 'selected' : ''}>${escapeHtml(p.name)} (${p.storageLimitGb}GB)</option>`
+                    ).join('');
+
+                    return `
+                        <tr>
+                            <td>
+                                <strong>${escapeHtml(s.name)}</strong>
+                                ${isRootAdmin ? '<span style="font-size:.7rem;margin-left:.35rem;padding:.12rem .4rem;border-radius:6px;background:var(--surface-soft);">Hệ thống</span>' : ''}
+                                <div>
+                                    <a class="studio-path-link" href="/${escapeHtml(s.slug)}" data-open-studio="${s.id}" data-studio-slug="${escapeHtml(s.slug)}">
+                                        /${escapeHtml(s.slug)} ↗
+                                    </a>
+                                </div>
+                            </td>
+                            <td>
+                                <div>${escapeHtml(s.email)}</div>
+                                <small style="color:var(--muted);">${escapeHtml(s.phone || 'Chưa cập nhật SĐT')}</small>
+                            </td>
+                            <td>
+                                <select data-change-plan="${s.id}" style="padding:.35rem .55rem;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:.78rem;">
+                                    ${planOptions}
+                                </select>
+                            </td>
+                            <td style="min-width:150px;">
+                                <div style="font-size:.78rem;font-weight:600;">${usedGb} / ${limitGb} GB (${pct}%)</div>
+                                <div class="storage-track">
+                                    <div class="storage-fill" style="width:${Math.max(4, pct)}%;"></div>
+                                </div>
+                            </td>
+                            <td>
+                                <span style="font-size:.8rem;">${s.albumCount || 0} album · ${s.customerCount || 0} khách</span>
+                            </td>
+                            <td>
+                                <span class="status-pill ${isLocked ? 'is-locked' : 'is-active'}">
+                                    ${isLocked ? '🔒 Đang khóa' : '🟢 Hoạt động'}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="row-actions">
+                                    <a class="button button-primary" href="/${escapeHtml(s.slug)}" data-open-studio="${s.id}" data-studio-slug="${escapeHtml(s.slug)}" style="font-size:.78rem;padding:.38rem .7rem;">
+                                        Mở Studio
+                                    </a>
+                                    ${!isRootAdmin ? `
+                                        <button class="button" type="button" data-toggle-studio="${s.id}" style="font-size:.78rem;padding:.38rem .7rem;">
+                                            ${isLocked ? '🔓 Mở tài khoản' : '🔒 Khóa tài khoản'}
+                                        </button>
+                                        <button class="button" type="button" data-delete-studio="${s.id}" data-studio-name="${escapeHtml(s.name)}" style="font-size:.78rem;padding:.38rem .6rem;">
+                                            🗑️
+                                        </button>
+                                    ` : ''}
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+
+                tbody.querySelectorAll('[data-open-studio]').forEach(link => {
+                    link.addEventListener('click', async event => {
+                        event.preventDefault();
+                        const stId = Number(link.dataset.openStudio);
+                        const slug = link.dataset.studioSlug;
+                        const { ok, result } = await API.callJson({ action: 'admin_switch_studio', studio_id: stId, slug });
+                        if (!ok || !result?.success) {
+                            alert(result?.message || 'Không thể mở Studio này.');
+                            return;
+                        }
+                        global.location.href = global.location.protocol === 'file:' ? `albums.html?studio=${encodeURIComponent(slug)}` : `/${encodeURIComponent(slug)}`;
+                    });
+                });
+
+                tbody.querySelectorAll('[data-toggle-studio]').forEach(btn => {
+                    btn.addEventListener('click', async () => {
+                        const stId = Number(btn.dataset.toggleStudio);
+                        const { ok, result } = await API.callJson({ action: 'admin_toggle_studio', studio_id: stId });
+                        if (ok && result?.success) {
+                            await loadAdminOverview();
+                        } else {
+                            alert(result?.message || 'Không thể đổi trạng thái tài khoản.');
+                        }
+                    });
+                });
+
+                tbody.querySelectorAll('[data-change-plan]').forEach(sel => {
+                    sel.addEventListener('change', async () => {
+                        const stId = Number(sel.dataset.changePlan);
+                        await API.callJson({ action: 'admin_update_studio', studio_id: stId, planId: sel.value });
+                        await loadAdminOverview();
+                    });
+                });
+
+                tbody.querySelectorAll('[data-delete-studio]').forEach(btn => {
+                    btn.addEventListener('click', async () => {
+                        const stId = Number(btn.dataset.deleteStudio);
+                        const name = btn.dataset.studioName || 'Studio';
+                        if (!confirm(`Bạn có chắc muốn xóa tài khoản "${name}" và toàn bộ dữ liệu của Studio này?`)) return;
+                        await API.callJson({ action: 'admin_delete_studio', studio_id: stId });
+                        await loadAdminOverview();
+                    });
+                });
+            }
+
+            async function promptEditPlan(planId) {
+                const current = cachedPlans.find(p => p.id === planId) || { id: '', name: 'Gói Studio Mới', price: 299000, storageLimitGb: 50, maxAlbums: 50 };
+                const name = prompt('Tên gói dịch vụ:', current.name);
+                if (!name) return;
+                const price = prompt('Giá gói (VNĐ/tháng, nhập 0 nếu miễn phí):', String(current.price ?? 0));
+                if (price === null) return;
+                const limitGb = prompt('Giới hạn dung lượng lưu trữ (GB):', String(current.storageLimitGb ?? 50));
+                if (limitGb === null) return;
+                const maxAlbums = prompt('Số lượng Album tối đa:', String(current.maxAlbums ?? 50));
+                if (maxAlbums === null) return;
+
+                await API.callJson({
+                    action: 'admin_save_plan',
+                    id: current.id || toSlug(name),
+                    name,
+                    price: Number(price) || 0,
+                    storageLimitGb: Number(limitGb) || 50,
+                    maxAlbums: Number(maxAlbums) || 50
+                });
+                await loadAdminOverview();
+            }
+
+            document.getElementById('stName').addEventListener('input', event => {
+                const slug = toSlug(event.target.value) || 'studio-a';
+                document.getElementById('stSlug').value = slug;
+                document.getElementById('slugPreviewBadge').textContent = `URL: /${slug}`;
+            });
+
+            document.getElementById('stSlug').addEventListener('input', event => {
+                const slug = toSlug(event.target.value) || 'studio-a';
+                document.getElementById('slugPreviewBadge').textContent = `URL: /${slug}`;
+            });
+
+            document.getElementById('createStudioForm').addEventListener('submit', async event => {
+                event.preventDefault();
+                const fb = document.getElementById('createStudioFeedback');
+                fb.textContent = 'Đang tạo tài khoản Studio...';
+                const payload = {
+                    action: 'admin_create_studio',
+                    name: document.getElementById('stName').value,
+                    slug: document.getElementById('stSlug').value,
+                    email: document.getElementById('stEmail').value,
+                    password: document.getElementById('stPassword').value,
+                    phone: document.getElementById('stPhone').value,
+                    planId: document.getElementById('stPlan').value
+                };
+                const { ok, result } = await API.callJson(payload);
+                if (!ok || !result?.success) {
+                    fb.style.color = '#ef4444';
+                    fb.textContent = result?.message || 'Không thể tạo tài khoản.';
+                    return;
+                }
+                fb.style.color = '#10b981';
+                fb.textContent = result.message || 'Đã tạo tài khoản Studio thành công!';
+                event.target.reset();
+                document.getElementById('stPassword').value = '123456';
+                document.getElementById('slugPreviewBadge').textContent = 'URL: /studio-a';
+                await loadAdminOverview();
+            });
+
+            document.getElementById('editPlanBtn').addEventListener('click', () => promptEditPlan(''));
+            document.getElementById('searchStudioInput').addEventListener('input', renderStudiosTable);
+            document.getElementById('filterStudioStatus').addEventListener('change', renderStudiosTable);
+            document.getElementById('adminRefreshBtn').addEventListener('click', loadAdminOverview);
+
+            // Bind standard TEEMEDIA header & settings dialog
+            document.querySelectorAll('[data-dashboard-dialog]').forEach(button => {
+                button.addEventListener('click', event => {
+                    event.stopPropagation();
+                    Dialog?.openDashboardDialog(button.dataset.dashboardDialog);
+                });
+            });
+            document.getElementById('dashboardDialogClose')?.addEventListener('click', () => {
+                document.getElementById('dashboardDialog').classList.remove('is-open');
+            });
+            document.getElementById('dashboardDialogBody')?.addEventListener('click', event => {
+                const sectionButton = event.target.closest('[data-dashboard-setting-section]');
+                if (sectionButton) {
+                    Dialog?.renderDashboardSettingsSection(sectionButton.dataset.dashboardSettingSection);
+                    return;
+                }
+                const themeButton = event.target.closest('[data-dashboard-theme-option]');
+                if (themeButton) Theme?.setDashboardTheme(themeButton.dataset.dashboardThemeOption);
+            });
+            document.getElementById('dashboardDialogBody')?.addEventListener('submit', event => Dialog?.handlePasswordSubmit(event));
+            document.getElementById('userPanel')?.addEventListener('click', event => {
+                if (event.target.closest('[data-dashboard-dialog], .account-action')) return;
+                const isOpen = event.currentTarget.classList.toggle('open');
+                event.currentTarget.setAttribute('aria-expanded', String(isOpen));
+            });
+
+            loadAdminOverview();
+        })(window);
+    </script>
+</body>
+</html>

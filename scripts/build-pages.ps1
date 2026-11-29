@@ -11,7 +11,7 @@ New-Item -ItemType Directory -Path (Join-Path $OutDir 'photowedding\logo') -Forc
 
 $topFiles = @(
     'index.html',
-    'legacy-index.html',
+    'admin.html',
     'portfolio.html',
     'albums.html',
     'login.html',
@@ -35,15 +35,5 @@ Copy-Item (Join-Path $Root 'js\*') (Join-Path $OutDir 'js') -Recurse -Force
 Copy-Item (Join-Path $Root 'photowedding\index.js') (Join-Path $OutDir 'photowedding\index.js') -Force
 Copy-Item (Join-Path $Root 'photowedding\logo\*') (Join-Path $OutDir 'photowedding\logo') -Recurse -Force
 
-if (Test-Path (Join-Path $Root 'admin')) {
-    Copy-Item (Join-Path $Root 'admin') (Join-Path $OutDir 'admin') -Recurse -Force
-}
-if (Test-Path (Join-Path $Root 'studio')) {
-    Copy-Item (Join-Path $Root 'studio') (Join-Path $OutDir 'studio') -Recurse -Force
-}
-if (Test-Path (Join-Path $Root 'client')) {
-    Copy-Item (Join-Path $Root 'client') (Join-Path $OutDir 'client') -Recurse -Force
-}
-
-Write-Host "Built static GitHub Pages bundle at: $OutDir"
+Write-Host "Built static bundle at: $OutDir"
 Get-ChildItem -Recurse -File $OutDir | Select-Object FullName, Length
