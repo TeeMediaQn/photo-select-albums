@@ -88,7 +88,7 @@
                             f: result.share.folder_id,
                             n: result.share.album_name || 'Album ảnh',
                             a: result.share.allow_save,
-                            o: result.share.owner_name || 'selectphoto',
+                            o: result.share.owner_name || 'TEEMEDIA',
                             ch: result.share.access_code_hash || ''
                         };
                         unlockSeed = `slug:${slugParam}`;
@@ -133,9 +133,9 @@
 
             CONFIG.DRIVE_FOLDER_ID = String(payload.f);
             CONFIG.ALBUM_NAME = String(payload.n || 'Album ảnh');
-            const rawOwner = String(payload.o || 'selectphoto').trim();
-            CONFIG.OWNER_NAME = /(hd[\s-]*design|photo[\s-]*select|luna[\s-]*frame|teemedia)/i.test(rawOwner)
-                ? 'selectphoto'
+            const rawOwner = String(payload.o || 'TEEMEDIA').trim();
+            CONFIG.OWNER_NAME = /(hd[\s-]*design|photo[\s-]*select|luna[\s-]*frame|selectphoto|teemedia)/i.test(rawOwner)
+                ? 'TEEMEDIA'
                 : rawOwner;
             CONFIG.IS_SHARED_ALBUM = true;
             CONFIG.SHARED_OWNER_USER_ID = 1;
@@ -1968,9 +1968,9 @@ if (!previousPermission && window.__SHARED_ALBUM_ALLOW_SAVE__) {
             if (!section || !strip || !CONFIG.IS_SHARED_ALBUM) return;
 
             if (studioPill) {
-                const ownerLabel = /(hd[\s-]*design|photo[\s-]*select|luna[\s-]*frame|teemedia)/i.test(String(CONFIG.OWNER_NAME || ''))
-                    ? 'selectphoto'
-                    : (CONFIG.OWNER_NAME || 'selectphoto');
+                const ownerLabel = /(hd[\s-]*design|photo[\s-]*select|luna[\s-]*frame|selectphoto|teemedia)/i.test(String(CONFIG.OWNER_NAME || ''))
+                    ? 'TEEMEDIA'
+                    : (CONFIG.OWNER_NAME || 'TEEMEDIA');
                 studioPill.textContent = `✨ ${ownerLabel} · GALLERY`;
             }
 
