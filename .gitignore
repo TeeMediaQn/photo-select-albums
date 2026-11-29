@@ -1,5 +1,4 @@
 data/db.json
 data/config.json
 data/*.sqlite
-data/uploads/
 dist/
