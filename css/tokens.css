@@ -1,22 +1,22 @@
 :root {
-    --font-display: 'Cormorant Garamond', Georgia, serif;
-    --font-sans: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+    --font-display: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+    --font-sans: 'Inter', 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, monospace;
-    --bg: #F6F1EA;
-    --surface: #FFFDF9;
-    --surface-soft: #EDE5D9;
-    --text: #1B1714;
-    --muted: #6F655A;
-    --accent: #B8763C;
-    --accent-light: #DFAD74;
-    --accent-ink: #161310;
-    --rail-bg: #161310;
-    --rail-surface: rgba(255, 250, 242, 0.06);
-    --rail-text: #F4EDE2;
-    --rail-muted: #9D9183;
-    --border: rgba(111, 101, 90, 0.18);
+    --bg: #F3F0E9;
+    --surface: #FBF9F5;
+    --surface-soft: #E9E4DA;
+    --text: #171717;
+    --muted: #777777;
+    --accent: #B9A58A;
+    --accent-light: #CFC0AB;
+    --accent-ink: #171717;
+    --rail-bg: #171717;
+    --rail-surface: rgba(243, 240, 233, 0.07);
+    --rail-text: #F3F0E9;
+    --rail-muted: #9B9388;
+    --border: rgba(23, 23, 23, 0.14);
     --danger: #B42318;
-    --shadow: 0 18px 44px -14px rgba(27, 23, 20, 0.12);
+    --shadow: 0 18px 44px -14px rgba(23, 23, 23, 0.1);
 }
 
 :root[data-dashboard-theme="dark"] {
@@ -33,7 +33,7 @@
     --rail-surface: rgba(255, 250, 242, 0.07);
     --rail-text: #F5EFE6;
     --rail-muted: #8C8174;
-    --border: rgba(223, 173, 116, 0.16);
+    --border: rgba(185, 165, 138, 0.16);
     --danger: #FF8F86;
     --shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
 }
@@ -57,7 +57,7 @@ body {
 :root[data-dashboard-theme="dark"] body {
     color: var(--text);
     background:
-        radial-gradient(ellipse at top left, rgba(223, 173, 116, 0.09), transparent 40%),
+        radial-gradient(ellipse at top left, rgba(185, 165, 138, 0.09), transparent 40%),
         linear-gradient(180deg, #171411 0%, var(--bg) 100%);
 }
 
@@ -98,7 +98,7 @@ a {
     color: #FFFDF9;
     border-color: #9C612E;
     background: linear-gradient(135deg, #211B17 0%, #3A2C21 100%);
-    box-shadow: 0 10px 22px rgba(27, 23, 20, 0.18), inset 0 1px 0 rgba(223, 173, 116, 0.28);
+    box-shadow: 0 10px 22px rgba(27, 23, 20, 0.18), inset 0 1px 0 rgba(185, 165, 138, 0.28);
 }
 
 :root[data-dashboard-theme="dark"] .button {
@@ -116,5 +116,5 @@ a {
     color: #161310;
     border-color: #DFAD74;
     background: linear-gradient(135deg, #DFAD74, #F0CB9B);
-    box-shadow: 0 8px 20px rgba(223, 173, 116, 0.22);
+    box-shadow: 0 8px 20px rgba(185, 165, 138, 0.22);
 }

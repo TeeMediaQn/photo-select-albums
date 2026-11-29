@@ -1,0 +1,54 @@
+/**
+ * TEEMEDIA – Design System 2.0
+ * Minimal Luxury · Editorial Photography · Cinematic Visual Storytelling
+ *
+ * Brand Palette:
+ * - Charcoal Black: #171717
+ * - Ivory White:    #F3F0E9
+ * - Warm Taupe:     #B9A58A
+ * - Stone Grey:     #777777
+ */
+:root {
+    /* Core Brand Palette */
+    --tm-charcoal: #171717;
+    --tm-ivory: #F3F0E9;
+    --tm-taupe: #B9A58A;
+    --tm-stone: #777777;
+
+    /* Semantic Surface & Ink Tokens */
+    --tm-bg: #F3F0E9;
+    --tm-bg-elevated: #F8F6F1;
+    --tm-bg-dark: #171717;
+    --tm-bg-dark-elevated: #202020;
+    --tm-ink: #171717;
+    --tm-ink-muted: #777777;
+    --tm-ink-on-dark: #F3F0E9;
+    --tm-ink-on-dark-muted: #B9A58A;
+    --tm-border: rgba(23, 23, 23, 0.14);
+    --tm-border-strong: rgba(23, 23, 23, 0.34);
+    --tm-border-dark: rgba(243, 240, 233, 0.16);
+    --tm-accent: #B9A58A;
+
+    /* Typography */
+    --tm-font-display: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+    --tm-font-sans: 'Inter', 'Manrope', system-ui, -apple-system, sans-serif;
+
+    /* Editorial Type Scale */
+    --tm-text-hero: clamp(2.8rem, 6.2vw, 5.6rem);
+    --tm-text-h1: clamp(2.1rem, 4.2vw, 3.6rem);
+    --tm-text-h2: clamp(1.65rem, 3vw, 2.5rem);
+    --tm-text-h3: clamp(1.25rem, 2vw, 1.65rem);
+    --tm-text-body: 0.98rem;
+    --tm-text-meta: 0.72rem;
+
+    /* Spacing & Rhythm */
+    --tm-container-max: 1420px;
+    --tm-gutter: clamp(1.25rem, 4vw, 3.5rem);
+    --tm-section-gap: clamp(4.5rem, 9vw, 8.5rem);
+    --tm-radius-none: 0px;
+    --tm-radius-subtle: 2px;
+
+    /* Motion */
+    --tm-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --tm-duration: 0.55s;
+}

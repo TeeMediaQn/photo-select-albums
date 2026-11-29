@@ -4678,7 +4678,7 @@ body.customer-view #portfolioLightbox {
 }
 
 /* =====================================================
-   SELECTPHOTO PORTFOLIO HOMEPAGE
+   TEEMEDIA PORTFOLIO HOMEPAGE
    ===================================================== */
 .portfolio-home {
     display: flex;
@@ -6269,7 +6269,7 @@ body.studio-home-view .container {
 }
 
 /* =====================================================
-   SELECTPHOTO — BESPOKE EDITORIAL BRAND SYSTEM
+   TEEMEDIA — BESPOKE EDITORIAL BRAND SYSTEM
    ===================================================== */
 :root {
     --atelier-display: 'Cormorant Garamond', Georgia, serif;
@@ -6345,7 +6345,7 @@ body.studio-home-view .header-btn.is-primary {
 
 .studio-setup-sidebar {
     background: linear-gradient(180deg, #181411 0%, var(--atelier-obsidian) 100%);
-    border-right: 1px solid rgba(223, 173, 116, 0.14);
+    border-right: 1px solid rgba(185, 165, 138, 0.14);
     color: #F4EDE2;
 }
 
@@ -6364,30 +6364,30 @@ body.studio-home-view .header-btn.is-primary {
 
 .studio-sidebar-link:hover {
     background: rgba(255, 250, 242, 0.06);
-    border-color: rgba(223, 173, 116, 0.18);
+    border-color: rgba(185, 165, 138, 0.18);
     color: #F4EDE2;
     transform: translateX(3px);
 }
 
 .studio-sidebar-link.is-active {
-    background: linear-gradient(135deg, #C88A4B 0%, #E3B67E 100%);
-    border-color: #E3B67E;
+    background: linear-gradient(135deg, #B9A58A 0%, #D4C5AF 100%);
+    border-color: #D4C5AF;
     color: #161310;
     font-weight: 700;
-    box-shadow: 0 10px 24px rgba(200, 138, 75, 0.25);
+    box-shadow: 0 10px 24px rgba(185, 165, 138, 0.25);
 }
 
 .studio-sidebar-divider {
-    background: rgba(223, 173, 116, 0.16);
+    background: rgba(185, 165, 138, 0.16);
 }
 
 .studio-sidebar-account {
     background: rgba(255, 250, 242, 0.04);
-    border-color: rgba(223, 173, 116, 0.18);
+    border-color: rgba(185, 165, 138, 0.18);
 }
 
 .studio-sidebar-mark {
-    background: linear-gradient(135deg, #C88A4B, #E7BD82);
+    background: linear-gradient(135deg, #B9A58A, #D4C5AF);
     color: #161310;
     font-family: var(--atelier-display);
     font-size: 0.9rem;
@@ -6530,12 +6530,12 @@ body.studio-home-view .header-btn.is-primary {
 
 .setup-sticky-dock {
     background: linear-gradient(135deg, #191512 0%, #26201A 100%);
-    border: 1px solid rgba(223, 173, 116, 0.24);
+    border: 1px solid rgba(185, 165, 138, 0.24);
 }
 
 .setup-sticky-actions .setup-btn.is-primary {
-    background: linear-gradient(135deg, #C88A4B, #E3B67E);
-    border-color: #E3B67E;
+    background: linear-gradient(135deg, #B9A58A, #D4C5AF);
+    border-color: #D4C5AF;
     color: #161310;
 }
 
@@ -6543,7 +6543,7 @@ body.studio-home-view .header-btn.is-primary {
 body.portfolio-public-page {
     background:
         radial-gradient(circle at 8% 0%, rgba(184, 118, 60, 0.10), transparent 34%),
-        radial-gradient(circle at 92% 40%, rgba(223, 173, 116, 0.08), transparent 36%),
+        radial-gradient(circle at 92% 40%, rgba(185, 165, 138, 0.08), transparent 36%),
         linear-gradient(180deg, #FCF9F3 0%, #F4EDE2 100%);
     color: var(--atelier-espresso);
     font-family: var(--atelier-sans);
@@ -6551,7 +6551,7 @@ body.portfolio-public-page {
 
 body.portfolio-public-page header {
     background: rgba(22, 19, 16, 0.94);
-    border-bottom: 1px solid rgba(223, 173, 116, 0.2);
+    border-bottom: 1px solid rgba(185, 165, 138, 0.2);
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
     color: #F6F0E6;
 }
@@ -6571,14 +6571,14 @@ body.portfolio-public-page .header-logo {
 
 body.portfolio-public-page .header-btn {
     border-radius: 999px;
-    border-color: rgba(223, 173, 116, 0.24);
+    border-color: rgba(185, 165, 138, 0.24);
     background: rgba(255, 250, 242, 0.06);
     color: #F4EDE2;
 }
 
 body.portfolio-public-page .header-btn:hover {
     border-color: var(--atelier-champagne);
-    background: linear-gradient(135deg, #C88A4B, #E3B67E);
+    background: linear-gradient(135deg, #B9A58A, #D4C5AF);
     color: #161310;
 }
 
@@ -6615,7 +6615,7 @@ body.portfolio-public-page .main-welcome h2 span {
 
 body.portfolio-public-page .main-welcome .hero-cta {
     background: linear-gradient(135deg, #1E1915 0%, #3A2B1F 100%);
-    border: 1px solid rgba(223, 173, 116, 0.4);
+    border: 1px solid rgba(185, 165, 138, 0.4);
     color: #FFFDF9;
 }
 
@@ -6644,9 +6644,9 @@ body.portfolio-public-page .photo-ad-proof {
 
 body.portfolio-public-page .hero-visual {
     background:
-        radial-gradient(ellipse at 50% 45%, rgba(200, 138, 75, 0.24), transparent 58%),
+        radial-gradient(ellipse at 50% 45%, rgba(185, 165, 138, 0.24), transparent 58%),
         linear-gradient(145deg, #211B16, #110E0B 78%);
-    border-color: rgba(223, 173, 116, 0.26);
+    border-color: rgba(185, 165, 138, 0.26);
 }
 
 body.portfolio-public-page .portfolio-section {
@@ -6715,9 +6715,9 @@ body.portfolio-public-page .portfolio-photo-caption {
 
 body.portfolio-public-page .portfolio-contact-card {
     background:
-        radial-gradient(circle at 90% 10%, rgba(200, 138, 75, 0.24), transparent 45%),
+        radial-gradient(circle at 90% 10%, rgba(185, 165, 138, 0.24), transparent 45%),
         linear-gradient(135deg, #181411 0%, #261E17 100%);
-    border: 1px solid rgba(223, 173, 116, 0.26);
+    border: 1px solid rgba(185, 165, 138, 0.26);
 }
 
 body.portfolio-public-page .portfolio-contact-card h3 {
@@ -6737,18 +6737,18 @@ body.customer-view .customer-album-title.has-hero-media h1#customerAlbumTitle {
 
 body.customer-view .guest-hero-thumb-btn.is-active {
     border-color: #DFAD74;
-    box-shadow: 0 8px 22px rgba(223, 173, 116, 0.42);
+    box-shadow: 0 8px 22px rgba(185, 165, 138, 0.42);
 }
 
 body.customer-view .guest-confirm-btn {
-    background: linear-gradient(135deg, #DFAD74 0%, #C88A4B 100%);
+    background: linear-gradient(135deg, #DFAD74 0%, #B9A58A 100%);
     color: #161310;
 }
 
 @media (max-width: 960px) {
     .studio-setup-sidebar {
         background: var(--atelier-obsidian);
-        border-bottom: 1px solid rgba(223, 173, 116, 0.16);
+        border-bottom: 1px solid rgba(185, 165, 138, 0.16);
     }
 }
 
@@ -6773,7 +6773,7 @@ body.customer-view .guest-confirm-btn {
 }
 
 .setup-album-card.is-active .setup-album-order-pill {
-    background: rgba(223, 173, 116, 0.22);
+    background: rgba(185, 165, 138, 0.22);
     color: var(--atelier-champagne);
 }
 
@@ -6851,7 +6851,7 @@ body.customer-view .guest-confirm-btn {
 
 .setup-album-card.is-active .setup-mini-btn {
     background: rgba(255, 250, 242, 0.12);
-    border-color: rgba(223, 173, 116, 0.35);
+    border-color: rgba(185, 165, 138, 0.35);
     color: #F4EDE2;
 }
 
@@ -6908,7 +6908,7 @@ body.customer-view .guest-confirm-btn {
 
 .setup-editor-grid {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 150px;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) 130px;
     gap: 12px;
 }
 
@@ -6925,7 +6925,8 @@ body.customer-view .guest-confirm-btn {
     grid-column: 1 / -1;
 }
 
-.setup-editor-grid input {
+.setup-editor-grid input,
+.setup-editor-grid select {
     min-height: 40px;
     padding: 8px 12px;
     border-radius: 10px;
@@ -6934,6 +6935,17 @@ body.customer-view .guest-confirm-btn {
     color: var(--atelier-espresso);
     font: inherit;
     font-size: 0.86rem;
+}
+
+.setup-album-cat-pill {
+    margin-right: auto;
+    padding: 0.16rem 0.55rem;
+    border: 1px solid rgba(185, 165, 138, 0.45);
+    border-radius: 999px;
+    background: rgba(185, 165, 138, 0.14);
+    color: var(--atelier-espresso);
+    font-size: 0.68rem;
+    font-weight: 700;
 }
 
 .setup-editor-actions {

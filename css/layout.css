@@ -428,7 +428,7 @@ html, body {
     min-height: 520px;
     flex-direction: column;
     padding: 1.45rem 1rem;
-    border-right: 1px solid rgba(223, 173, 116, 0.12);
+    border-right: 1px solid rgba(185, 165, 138, 0.12);
     background: linear-gradient(180deg, #181411 0%, var(--rail-bg) 100%);
     color: var(--rail-text);
 }
@@ -469,21 +469,21 @@ html, body {
 
 .sidebar-link:hover {
     color: var(--rail-text);
-    border-color: rgba(223, 173, 116, 0.18);
+    border-color: rgba(185, 165, 138, 0.18);
     background: var(--rail-surface);
     transform: translateX(3px);
 }
 
 .sidebar-link[aria-current="page"] {
-    color: #161310;
-    border-color: #E3B67E;
-    background: linear-gradient(135deg, #C88A4B 0%, #E3B67E 100%);
+    color: #171717;
+    border-color: #B9A58A;
+    background: linear-gradient(135deg, #B9A58A 0%, #D4C5AF 100%);
     font-weight: 700;
-    box-shadow: 0 10px 24px rgba(200, 138, 75, 0.25);
+    box-shadow: 0 10px 24px rgba(185, 165, 138, 0.22);
 }
 
 .sidebar-link[aria-current="page"] .sidebar-icon {
-    color: #161310;
+    color: #171717;
 }
 
 .sidebar-icon {
@@ -506,7 +506,7 @@ html, body {
 .sidebar-divider {
     height: 1px;
     margin: .95rem .65rem;
-    background: rgba(223, 173, 116, 0.16);
+    background: rgba(185, 165, 138, 0.16);
 }
 
 .sidebar-account {
@@ -515,7 +515,7 @@ html, body {
     gap: .7rem;
     margin-top: auto;
     padding: .8rem;
-    border: 1px solid rgba(223, 173, 116, 0.18);
+    border: 1px solid rgba(185, 165, 138, 0.18);
     border-radius: 14px;
     background: rgba(255, 250, 242, 0.04);
 }
@@ -527,8 +527,8 @@ html, body {
     flex: 0 0 36px;
     place-items: center;
     border-radius: 10px;
-    color: #161310;
-    background: linear-gradient(135deg, #C88A4B, #E7BD82);
+    color: #171717;
+    background: linear-gradient(135deg, #B9A58A, #D4C5AF);
     font-family: var(--font-display);
     font-size: .88rem;
     font-weight: 700;
