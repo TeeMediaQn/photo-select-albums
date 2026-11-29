@@ -1102,11 +1102,6 @@
 
         function logoutUser(event) {
             event.stopPropagation();
-            if (window.PhotoSelectAPI?.isMockMode?.()) {
-                localStorage.setItem('photoSelectStaticUserId', '0');
-                window.location.href = window.location.protocol === 'file:' ? 'login.html' : 'login';
-                return;
-            }
             window.location.href = './?logout=1';
         }
 
