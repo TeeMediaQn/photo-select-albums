@@ -1544,6 +1544,13 @@ function Handle-ApiRequest($Context, $Db, $SessionCtx) {
         'load_public_portfolio' {
             $adminRow = $Db['users'] | Where-Object { $_['role'] -eq 'admin' } | Select-Object -First 1
             $portfolio = if ($Db['portfolio']) { $Db['portfolio'] } else { @{ updated_at = $null; albums = @(); photos = @() } }
+            $pubPath = Join-Path (Join-Path $Root 'photowedding') 'public-portfolio.json'
+            if (@($portfolio['albums']).Count -eq 0 -and (Test-Path $pubPath -PathType Leaf)) {
+                try {
+                    $pub = $Json.DeserializeObject([System.IO.File]::ReadAllText($pubPath, $Utf8))
+                    if ($pub -and @($pub['albums']).Count -gt 0) { $portfolio = $pub }
+                } catch {}
+            }
             Send-Json $Context 200 @{
                 success = $true; curated = $true; updated_at = $portfolio['updated_at']
                 studio = @{
