@@ -2,7 +2,7 @@
   "version": "2.0.0",
   "tasks": [
     {
-      "label": "Start selectphoto Full-Stack Server",
+      "label": "Start TEEMEDIA Full-Stack Server",
       "type": "shell",
       "command": "powershell -NoProfile -ExecutionPolicy Bypass -File \"${workspaceFolder}\\backend\\server.ps1\"",
       "isBackground": true,
