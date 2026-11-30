@@ -30,7 +30,7 @@
     const CLOUD_CONFIG_KEY = 'photoSelectCloudConfig_v1';
     const DEFAULT_CLOUD_CONFIG = {
         googleApiKey: '',
-        firebaseDbUrl: 'https://photo-select-albums-default-rtdb.asia-southeast1.firebasedatabase.app'
+        firebaseDbUrl: ''
     };
     const STATIC_SESSION_KEY = 'photoSelectStaticUserId';
     const nativeFetch = global.fetch.bind(global);
@@ -44,15 +44,25 @@
         try {
             const stored = JSON.parse(localStorage.getItem(CLOUD_CONFIG_KEY) || '{}');
             let apiKey = String(stored.googleApiKey || DEFAULT_CLOUD_CONFIG.googleApiKey || '').trim();
-            // Xóa bỏ key cũ không hợp lệ nếu còn lưu trong trình duyệt của người dùng
+            let fbUrl = String(stored.firebaseDbUrl || '').trim().replace(/\/+$/, '');
+            let changed = false;
+            // Xóa bỏ key cũ không hợp lệ hoặc Firebase DB công khai cũ nếu còn lưu trong trình duyệt
             if (apiKey === 'AIzaSyDDu8gjk3fzCMdiDo7TIQ4nLJsNWRaK35Q') {
                 apiKey = '';
                 stored.googleApiKey = '';
+                changed = true;
+            }
+            if (fbUrl === 'https://photo-select-albums-default-rtdb.asia-southeast1.firebasedatabase.app') {
+                fbUrl = '';
+                stored.firebaseDbUrl = '';
+                changed = true;
+            }
+            if (changed) {
                 try { localStorage.setItem(CLOUD_CONFIG_KEY, JSON.stringify(stored)); } catch {}
             }
             return {
                 googleApiKey: apiKey,
-                firebaseDbUrl: String(stored.firebaseDbUrl || DEFAULT_CLOUD_CONFIG.firebaseDbUrl || '').trim().replace(/\/+$/, '')
+                firebaseDbUrl: fbUrl
             };
         } catch {
             return { ...DEFAULT_CLOUD_CONFIG };
@@ -198,7 +208,7 @@
                     phone: '0901 234 567',
                     contactEmail: 'contact@picflowpro.com',
                     zalo: '0901234567',
-                    password: '123456',
+                    passwordHash: '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92',
                     status: 'active',
                     planId: 'vip',
                     storageLimitGb: 500,
@@ -215,7 +225,7 @@
                     phone: '0901 234 567',
                     contactEmail: 'studio-a@gmail.com',
                     zalo: '0901234567',
-                    password: '123456',
+                    passwordHash: '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92',
                     status: 'active',
                     planId: 'pro',
                     storageLimitGb: 50,
@@ -746,160 +756,13 @@
     }
 
     async function ensureWorkspaceSynced(state, force = false) {
-        const base = getActiveCloudUrl();
-        if (!base) return state;
-        const now = Date.now();
-        if (!force && lastWorkspaceSyncAt > 0 && (now - lastWorkspaceSyncAt) < 2500) {
-            return state;
-        }
-        if (workspaceSyncPromise && !force) {
-            return workspaceSyncPromise;
-        }
-
-        workspaceSyncPromise = (async () => {
-            try {
-                const cloudWs = await cloudGet('workspace');
-                if (!cloudWs || typeof cloudWs !== 'object') {
-                    await cloudPut('workspace', {
-                        users: state.users || [],
-                        albums: state.albums || [],
-                        customers: state.customers || [],
-                        contracts: state.contracts || [],
-                        invoices: state.invoices || [],
-                        invoiceCatalog: state.invoiceCatalog || [],
-                        photographers: state.photographers || [],
-                        notifications: state.notifications || [],
-                        portfolio: normalizePortfolioConfig(state.portfolio),
-                        updated_at: new Date().toISOString()
-                    });
-                    lastWorkspaceSyncAt = Date.now();
-                    return state;
-                }
-
-                let shouldPush = false;
-                const usersMerge = mergeWorkspaceUsers(state.users, cloudWs.users);
-                state.users = usersMerge.items;
-                if (usersMerge.dirty) shouldPush = true;
-
-                const albumsMerge = mergeWorkspaceArray(
-                    state.albums,
-                    cloudWs.albums,
-                    a => `${Number(a?.user_id || 1)}:${String(a?.folder_id || a?.id || '')}`,
-                    a => Number(a?.user_id || 1) === 1 && SEED_DEMO_FOLDER_IDS.has(String(a?.folder_id || ''))
-                );
-                state.albums = albumsMerge.items;
-                if (albumsMerge.dirty) shouldPush = true;
-
-                const customersMerge = mergeWorkspaceArray(
-                    state.customers,
-                    cloudWs.customers,
-                    c => `${String(c?.phone || '').trim()}|${String(c?.email || '').trim()}|${String(c?.name || '').trim()}`.toLowerCase(),
-                    c => Number(c?.id || 0) <= 3
-                );
-                state.customers = customersMerge.items;
-                if (customersMerge.dirty) shouldPush = true;
-
-                const contractsMerge = mergeWorkspaceArray(
-                    state.contracts,
-                    cloudWs.contracts,
-                    c => String(c?.contractNumber || c?.id || '').trim().toLowerCase(),
-                    c => Number(c?.id || 0) <= 1
-                );
-                state.contracts = contractsMerge.items;
-                if (contractsMerge.dirty) shouldPush = true;
-
-                const invoicesMerge = mergeWorkspaceArray(
-                    state.invoices,
-                    cloudWs.invoices,
-                    inv => String(inv?.invoiceNumber || inv?.id || '').trim().toLowerCase(),
-                    inv => Number(inv?.id || 0) <= 1
-                );
-                state.invoices = invoicesMerge.items;
-                if (invoicesMerge.dirty) shouldPush = true;
-
-                const photographersMerge = mergeWorkspaceArray(
-                    state.photographers,
-                    cloudWs.photographers,
-                    p => `${String(p?.email || '').trim()}|${String(p?.name || '').trim()}`.toLowerCase(),
-                    p => Number(p?.id || 0) <= 3
-                );
-                state.photographers = photographersMerge.items;
-                if (photographersMerge.dirty) shouldPush = true;
-
-                if (Array.isArray(cloudWs.notifications)) {
-                    const notifMerge = mergeWorkspaceArray(
-                        state.notifications,
-                        cloudWs.notifications,
-                        n => `${String(n?.title || '')}|${String(n?.created_at || '')}|${String(n?.message || '')}`,
-                        n => Number(n?.id || 0) <= 105
-                    );
-                    state.notifications = notifMerge.items;
-                    if (notifMerge.dirty) shouldPush = true;
-                }
-
-                const localPortfolio = normalizePortfolioConfig(state.portfolio);
-                if (cloudWs.portfolio && typeof cloudWs.portfolio === 'object') {
-                    const cloudPortfolio = normalizePortfolioConfig(cloudWs.portfolio);
-                    const localTs = Date.parse(localPortfolio.updated_at || '') || 0;
-                    const cloudTs = Date.parse(cloudPortfolio.updated_at || '') || 0;
-                    if (cloudTs >= localTs) {
-                        state.portfolio = cloudPortfolio;
-                    } else {
-                        state.portfolio = localPortfolio;
-                        shouldPush = true;
-                    }
-                } else {
-                    state.portfolio = localPortfolio;
-                    if (localPortfolio.updated_at || localPortfolio.albums.length || localPortfolio.photos.length) {
-                        shouldPush = true;
-                    }
-                }
-
-                if (Array.isArray(cloudWs.invoiceCatalog) && cloudWs.invoiceCatalog.length) {
-                    state.invoiceCatalog = cloudWs.invoiceCatalog;
-                } else if (Array.isArray(state.invoiceCatalog) && state.invoiceCatalog.length && !cloudWs.invoiceCatalog) {
-                    shouldPush = true;
-                }
-
-                const maxId = [
-                    ...(state.users || []),
-                    ...(state.albums || []),
-                    ...(state.customers || []),
-                    ...(state.contracts || []),
-                    ...(state.invoices || []),
-                    ...(state.photographers || []),
-                    ...(state.notifications || [])
-                ].reduce((acc, item) => Math.max(acc, Number(item?.id || 0)), Number(state.nextId || 200));
-                state.nextId = maxId + 1;
-
-                saveMockState(state);
-                if (shouldPush) {
-                    await cloudPut('workspace', {
-                        users: state.users || [],
-                        albums: state.albums || [],
-                        customers: state.customers || [],
-                        contracts: state.contracts || [],
-                        invoices: state.invoices || [],
-                        invoiceCatalog: state.invoiceCatalog || [],
-                        photographers: state.photographers || [],
-                        notifications: state.notifications || [],
-                        portfolio: normalizePortfolioConfig(state.portfolio),
-                        updated_at: new Date().toISOString()
-                    });
-                }
-                lastWorkspaceSyncAt = Date.now();
-            } catch (err) {
-                console.warn('Không thể đồng bộ workspace Firebase:', err);
-            } finally {
-                workspaceSyncPromise = null;
-            }
-            return state;
-        })();
-
-        return workspaceSyncPromise;
+        // Security: Never sync tenant PII (users, customers, contracts, invoices) to unauthenticated public RTDB
+        return state;
     }
 
     async function pushWorkspaceSection(section, data) {
+        const sensitiveSections = new Set(['users', 'customers', 'contracts', 'invoices', 'photographers', 'notifications']);
+        if (sensitiveSections.has(String(section || ''))) return false;
         if (!getActiveCloudUrl()) return false;
         lastWorkspaceSyncAt = Date.now();
         return cloudPut(`workspace/${section}`, data);
@@ -998,6 +861,31 @@
             case 'login': {
                 const loginId = String(payload.login_id || payload.email || '').trim().toLowerCase();
                 const pw = String(payload.password || '');
+                // Issue real HttpOnly JWT session cookie via /api/auth when running on server
+                if (global.location.protocol !== 'file:') {
+                    try {
+                        const authRes = await nativeFetch('/api/auth?action=login', {
+                            method: 'POST',
+                            credentials: 'same-origin',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ email: loginId, password: pw })
+                        });
+                        if (authRes.ok) {
+                            const authData = await authRes.json().catch(() => null);
+                            if (authData?.success) {
+                                const srvUser = authData.user || authData.studio || {};
+                                const matchedLocal = (state.users || []).find(
+                                    u => String(u.email || '').toLowerCase() === String(srvUser.email || loginId).toLowerCase()
+                                );
+                                if (matchedLocal) {
+                                    sessionStorage.removeItem(IMPERSONATE_STUDIO_KEY);
+                                    localStorage.setItem(STATIC_SESSION_KEY, String(matchedLocal.id));
+                                    return { success: true, message: 'Đăng nhập thành công.', user: formatUserSessionObj(matchedLocal) };
+                                }
+                            }
+                        }
+                    } catch {}
+                }
                 let found = null;
                 for (const u of (state.users || [])) {
                     const idMatch = String(u.email || '').toLowerCase() === loginId || String(u.id) === loginId;
@@ -1020,6 +908,11 @@
                 return { success: false, message: 'Vui lòng liên hệ trực tiếp quản trị viên PicflowPro để được cấp lại mật khẩu.' };
 
             case 'logout':
+                if (global.location.protocol !== 'file:') {
+                    try {
+                        await nativeFetch('/api/auth?action=logout', { method: 'POST', credentials: 'same-origin' });
+                    } catch {}
+                }
                 sessionStorage.removeItem(IMPERSONATE_STUDIO_KEY);
                 localStorage.setItem(STATIC_SESSION_KEY, '0');
                 return { success: true };
@@ -1316,8 +1209,6 @@
                     o: ownerName
                 };
                 if (codeHash) shareObj.ch = codeHash;
-                if (cloudCfg.googleApiKey) shareObj.k = cloudCfg.googleApiKey;
-                if (cloudCfg.firebaseDbUrl) shareObj.c = cloudCfg.firebaseDbUrl;
 
                 const token = `v1.${encodeBase64Url(shareObj)}`;
                 const baseUrl = new URL('./', global.location.href).toString();

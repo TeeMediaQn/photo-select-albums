@@ -1,46 +1,52 @@
-// Cloudflare Pages Function: /api/studio/upload
-// Direct photo upload to Cloudflare R2 + D1 Metadata sync
+// Cloudflare Pages Function: /api/studio/upload (Protected + Tenant-Isolated + Random UUID Keys)
+import { jsonResponse } from '../_security.js';
+
 export async function onRequest(context) {
     const { request, env } = context;
+    const auth = context.data?.auth;
 
-    const json = (data, status = 200) => new Response(JSON.stringify(data), {
-        status,
-        headers: { 'Content-Type': 'application/json' }
-    });
-
+    if (!auth) return jsonResponse({ success: false, error: 'Yêu cầu đăng nhập.' }, 401);
     if (request.method !== 'POST') {
-        return json({ error: 'Method Not Allowed' }, 405);
+        return jsonResponse({ error: 'Method Not Allowed' }, 405);
     }
 
     try {
         const formData = await request.formData();
-        const studioId = formData.get('studio_id') || 1;
+        const studioId = auth.role === 'superadmin'
+            ? Number(formData.get('studio_id') || 1)
+            : Number(auth.studioId);
         const albumId = formData.get('album_id');
-        const category = formData.get('category') || 'Tất cả';
+        const category = String(formData.get('category') || 'Tất cả').slice(0, 60);
         const file = formData.get('file');
 
-        if (!albumId || !file) {
-            return json({ success: false, error: 'Thiếu album_id hoặc file ảnh' }, 400);
+        if (!albumId || !file || typeof file === 'string') {
+            return jsonResponse({ success: false, error: 'Thiếu album_id hoặc file ảnh' }, 400);
         }
 
-        const fileName = file.name || `photo-${Date.now()}.jpg`;
-        const fileSize = file.size || 0;
-        const key = `studio_${studioId}/album_${albumId}/${Date.now()}_${fileName.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+        if (env.DB) {
+            const album = await env.DB.prepare('SELECT id FROM albums WHERE id = ? AND studio_id = ?')
+                .bind(albumId, studioId)
+                .first();
+            if (!album) {
+                return jsonResponse({ success: false, error: 'Album không tồn tại hoặc không thuộc quyền Studio của bạn.' }, 403);
+            }
+        }
+
+        const fileName = String(file.name || `photo-${Date.now()}.jpg`).slice(0, 120);
+        const fileSize = Number(file.size || 0);
+        const randomId = crypto.randomUUID();
+        const key = `studio_${studioId}/album_${albumId}/${randomId}_${fileName.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
 
         let fileUrl = '';
-
-        // If Cloudflare R2 bucket is bound
         if (env.PHOTOS_BUCKET) {
             await env.PHOTOS_BUCKET.put(key, file.stream(), {
                 httpMetadata: { contentType: file.type || 'image/jpeg' },
                 customMetadata: { studioId: String(studioId), albumId: String(albumId), originalName: fileName }
             });
-            // Public R2 domain or worker route
-            const r2Domain = env.R2_PUBLIC_DOMAIN || `https://photos.picflow.pages.dev`;
+            const r2Domain = env.R2_PUBLIC_DOMAIN || 'https://photos.picflow.pages.dev';
             fileUrl = `${r2Domain}/${key}`;
         } else {
-            // Emulated/fallback URL (data url or placeholder)
-            fileUrl = `https://images.unsplash.com/photo-1519741497674-611481863552?w=1600&auto=format&fit=crop&q=80&sig=${Date.now()}`;
+            return jsonResponse({ success: false, error: 'Storage bucket chưa được cấu hình.' }, 503);
         }
 
         if (env.DB) {
@@ -49,12 +55,11 @@ export async function onRequest(context) {
                 VALUES (?, ?, ?, ?, ?, ?, ?)
             `).bind(studioId, albumId, fileName, fileUrl, fileUrl, fileSize, category).run();
 
-            // Update studio storage used
             await env.DB.prepare(`
                 UPDATE studios SET storage_used_bytes = storage_used_bytes + ? WHERE id = ?
             `).bind(fileSize, studioId).run();
 
-            return json({
+            return jsonResponse({
                 success: true,
                 photo: {
                     id: res.meta.last_row_id,
@@ -66,17 +71,8 @@ export async function onRequest(context) {
             });
         }
 
-        return json({
-            success: true,
-            photo: {
-                id: Date.now(),
-                filename: fileName,
-                file_url: fileUrl,
-                file_size_bytes: fileSize,
-                category
-            }
-        });
-    } catch (err) {
-        return json({ success: false, error: err.message }, 500);
+        return jsonResponse({ success: false, error: 'Database chưa được kết nối.' }, 503);
+    } catch {
+        return jsonResponse({ success: false, error: 'Lỗi tải ảnh lên.' }, 500);
     }
 }

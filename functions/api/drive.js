@@ -50,6 +50,21 @@ function parseEmbeddedFolderHtml(html) {
     return files;
 }
 
+import { extractSessionToken, getJwtSecret, verifyJwt } from './_security.js';
+
+function isTrustedDriveCaller(request) {
+    const fetchSite = (request.headers.get('Sec-Fetch-Site') || '').toLowerCase();
+    if (fetchSite === 'same-origin') return true;
+    const ref = request.headers.get('Referer') || request.headers.get('Origin') || '';
+    if (!ref) return false;
+    try {
+        const host = new URL(ref).hostname.toLowerCase();
+        return host === 'picflowpro.pages.dev' || host.endsWith('.picflowpro.pages.dev') || host === 'localhost' || host === '127.0.0.1';
+    } catch {
+        return false;
+    }
+}
+
 export async function onRequest(context) {
     const { request, env } = context;
     const url = new URL(request.url);
@@ -61,10 +76,22 @@ export async function onRequest(context) {
         status,
         headers: {
             'Content-Type': 'application/json; charset=utf-8',
-            'Access-Control-Allow-Origin': '*',
-            'Cache-Control': 'public, max-age=60'
+            'Cache-Control': 'private, max-age=60'
         }
     });
+
+    let hasSession = false;
+    try {
+        const token = extractSessionToken(request);
+        if (token) {
+            const claims = await verifyJwt(token, getJwtSecret(env));
+            if (claims) hasSession = true;
+        }
+    } catch {}
+
+    if (!hasSession && !isTrustedDriveCaller(request)) {
+        return json({ error: { message: 'Yêu cầu xác thực hoặc truy cập từ trang PicflowPro.' } }, 401);
+    }
 
     if (!folderId || !/^[a-zA-Z0-9_-]{5,}$/.test(folderId)) {
         return json({ error: { message: 'Folder ID không hợp lệ.' } }, 400);

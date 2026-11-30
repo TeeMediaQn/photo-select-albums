@@ -15,5 +15,4 @@ database_id = "be58feef-763a-474c-a282-fb4a411b6832"
 
 [vars]
 ENVIRONMENT = "production"
-JWT_SECRET = "picflow-super-secret-key-2026"
 SUPERADMIN_EMAIL = "admin@picflow.dev"
