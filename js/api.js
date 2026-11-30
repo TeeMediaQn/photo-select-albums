@@ -531,6 +531,7 @@
     function formatUserSessionObj(user, extra = {}) {
         let name = String(user?.name || 'PicflowPro').trim();
         if (/teemedia/i.test(name)) name = 'PicflowPro';
+        const logo = String(user?.logo || user?.avatar || '').trim();
         return {
             id: user.id,
             name: name,
@@ -542,7 +543,8 @@
             storageLimitGb: user.storageLimitGb || 50,
             storageUsedMb: user.storageUsedMb || 0,
             status: user.status || 'active',
-            avatar: user.avatar || '',
+            logo: logo,
+            avatar: logo,
             ...extra
         };
     }
@@ -1022,13 +1024,35 @@
                 localStorage.setItem(STATIC_SESSION_KEY, '0');
                 return { success: true };
 
-            case 'update_phone': {
+            case 'update_phone':
+            case 'update_studio_profile': {
                 if (!user) return { success: false, message: 'Chưa đăng nhập.' };
-                const target = state.users.find(u => u.id === user.id);
-                if (target) target.phone = String(payload.phone || '').trim();
+                const target = state.users.find(u => Number(u.id) === Number(user.id));
+                if (!target) return { success: false, message: 'Không tìm thấy tài khoản.' };
+                if (payload.name !== undefined) {
+                    const cleanName = String(payload.name || '').trim().slice(0, 80);
+                    if (!cleanName) return { success: false, message: 'Tên Studio không được để trống.' };
+                    target.name = cleanName;
+                }
+                if (payload.phone !== undefined) {
+                    target.phone = String(payload.phone || '').trim().slice(0, 30);
+                }
+                if (payload.logo !== undefined) {
+                    const cleanLogo = String(payload.logo || '').trim();
+                    target.logo = cleanLogo;
+                    target.avatar = cleanLogo;
+                }
                 saveMockState(state);
                 await pushWorkspaceSection('users', state.users);
-                return { success: true, user: getStaticSessionUser(state), message: 'Đã cập nhật số điện thoại.' };
+                const updatedSessionUser = getStaticSessionUser(state);
+                syncStudioWorkspaceUI(updatedSessionUser);
+                return {
+                    success: true,
+                    user: updatedSessionUser,
+                    message: action === 'update_studio_profile'
+                        ? 'Đã lưu tên và logo Studio thành công.'
+                        : 'Đã cập nhật thông tin Studio.'
+                };
             }
 
             case 'load_albums': {
@@ -1077,10 +1101,15 @@
 
             case 'load_public_portfolio': {
                 const portfolio = normalizePortfolioConfig(state.portfolio);
-                const primaryUser = (state.users || [])[0] || { name: 'PicflowPro', phone: '0901 234 567', contactEmail: 'contact@picflowpro.com' };
-                const studioName = /(hd[\s-]*design|photo[\s-]*select|luna[\s-]*frame|selectphoto|teemedia|picflowpro)/i.test(String(primaryUser.name || ''))
+                const urlSlug = detectStudioSlugFromLocation();
+                const slugMatched = urlSlug
+                    ? (state.users || []).find(u => String(u.slug || toCleanSlug(u.name)).toLowerCase() === urlSlug)
+                    : null;
+                const primaryUser = slugMatched || user || (state.users || [])[0] || { name: 'PicflowPro', phone: '0901 234 567', contactEmail: 'contact@picflowpro.com' };
+                const studioName = /teemedia/i.test(String(primaryUser.name || ''))
                     ? 'PicflowPro'
-                    : (primaryUser.name || 'PicflowPro');
+                    : (String(primaryUser.name || '').trim() || 'PicflowPro');
+                const studioLogo = String(primaryUser.logo || primaryUser.avatar || '').trim();
                 const resolvedPhone = primaryUser.phone || '0901 234 567';
                 const resolvedEmail = primaryUser.contactEmail || primaryUser.email || 'contact@picflowpro.com';
                 const resolvedZalo = String(primaryUser.zalo || resolvedPhone || '0901234567').replace(/\D+/g, '') || '0901234567';
@@ -1125,6 +1154,7 @@
                     subtitle: portfolio.subtitle || '',
                     studio: {
                         name: studioName,
+                        logo: studioLogo,
                         phone: resolvedPhone,
                         email: resolvedEmail,
                         zalo: resolvedZalo
@@ -2345,10 +2375,46 @@
             }
         });
 
-        function syncStudioWorkspaceUI() {
+        const DEFAULT_BRAND_LOGO = 'photowedding/logo/picflowpro-monogram.svg';
+
+        function compressLogoFile(file, maxSize = 256) {
+            return new Promise((resolve, reject) => {
+                if (!file || !file.type.startsWith('image/')) {
+                    reject(new Error('Vui lòng chọn tệp hình ảnh (PNG, JPG, SVG, WebP).'));
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onerror = () => reject(new Error('Không thể đọc tệp logo.'));
+                reader.onload = () => {
+                    const dataUrl = String(reader.result || '');
+                    if (file.type === 'image/svg+xml' || dataUrl.length <= 45000) {
+                        resolve(dataUrl);
+                        return;
+                    }
+                    const img = new Image();
+                    img.onerror = () => resolve(dataUrl);
+                    img.onload = () => {
+                        const scale = Math.min(1, maxSize / Math.max(img.width || maxSize, img.height || maxSize));
+                        const w = Math.max(1, Math.round((img.width || maxSize) * scale));
+                        const h = Math.max(1, Math.round((img.height || maxSize) * scale));
+                        const canvas = document.createElement('canvas');
+                        canvas.width = w;
+                        canvas.height = h;
+                        const ctx = canvas.getContext('2d');
+                        if (!ctx) { resolve(dataUrl); return; }
+                        ctx.drawImage(img, 0, 0, w, h);
+                        resolve(canvas.toDataURL('image/png'));
+                    };
+                    img.src = dataUrl;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function syncStudioWorkspaceUI(overrideUser = null) {
             const state = loadMockState();
             const authUser = getAuthenticatedUser(state);
-            const user = getStaticSessionUser(state);
+            const user = overrideUser || getStaticSessionUser(state);
             const sidebarNav = document.querySelector('.sidebar-nav');
 
             if (sidebarNav) {
@@ -2376,6 +2442,8 @@
             }
             if (!user) return;
 
+            const studioName = String(user.name || 'PicflowPro').trim() || 'PicflowPro';
+            const studioLogo = String(user.logo || user.avatar || '').trim();
             const plans = Array.isArray(state.plans) ? state.plans : [];
             const plan = plans.find(p => p.id === user.planId);
             const usedGb = (Number(user.storageUsedMb || 0) / 1024).toFixed(2);
@@ -2384,24 +2452,47 @@
             const accCopyStrong = document.querySelector('.sidebar-account-copy strong');
             const accCopySmall = document.querySelector('.sidebar-account-copy small');
             const accMark = document.querySelector('.sidebar-account-mark');
-            if (accCopyStrong) accCopyStrong.textContent = user.name || 'PicflowPro';
+            if (accCopyStrong) accCopyStrong.textContent = studioName;
             if (accCopySmall) accCopySmall.textContent = `${plan?.name || 'Gói Studio'} · ${usedGb}/${limitGb} GB`;
             if (accMark) {
-                const initials = String(user.name || 'PF').split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
-                accMark.textContent = initials || 'PF';
+                if (studioLogo) {
+                    accMark.innerHTML = `<img src="${studioLogo.replace(/"/g, '&quot;')}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block;">`;
+                } else {
+                    const initials = studioName.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+                    accMark.textContent = initials || 'PF';
+                }
+            }
+
+            const brandLogoEl = document.querySelector('header .brand-logo, header .header-logo');
+            if (brandLogoEl) {
+                brandLogoEl.src = studioLogo || DEFAULT_BRAND_LOGO;
+                brandLogoEl.style.objectFit = studioLogo ? 'cover' : 'contain';
             }
 
             const brandEl = document.querySelector('header .brand, header .header-left');
-            if (brandEl && user.name) {
+            if (brandEl) {
                 const textNodes = Array.from(brandEl.childNodes).filter(n => n.nodeType === 3 && n.textContent.trim());
                 if (textNodes.length) {
-                    textNodes[textNodes.length - 1].textContent = `\n            ${user.name}\n        `;
+                    textNodes[textNodes.length - 1].textContent = `\n            ${studioName}\n        `;
                 }
             }
+
+            const initialsSingle = studioName.charAt(0).toUpperCase() || 'P';
+            const userNameEl = document.getElementById('userNameText');
+            const greetNameEl = document.getElementById('greetingName');
+            if (userNameEl) userNameEl.textContent = studioName;
+            if (greetNameEl) greetNameEl.textContent = studioName;
+            ['userAvatar', 'accountAvatar'].forEach(id => {
+                const av = document.getElementById(id);
+                if (!av) return;
+                av.textContent = studioLogo ? '' : initialsSingle;
+                av.style.backgroundImage = studioLogo ? `url('${studioLogo}')` : '';
+                av.style.backgroundSize = studioLogo ? 'cover' : '';
+            });
         }
 
         if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', syncStudioWorkspaceUI);
+            document.addEventListener('DOMContentLoaded', () => syncStudioWorkspaceUI());
         } else {
             syncStudioWorkspaceUI();
         }
@@ -2418,6 +2509,8 @@
         getDriveOriginalDownloadUrl,
         bindDriveImage,
         syncWorkspaceNow: () => ensureWorkspaceSynced(loadMockState(), true),
+        syncStudioWorkspaceUI,
+        compressLogoFile,
         encodeBase64Url,
         decodeBase64Url,
         sha256Hex,

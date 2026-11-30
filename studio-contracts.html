@@ -732,7 +732,10 @@
             </div>
         </div>
     </div>
-    <script src="js/api.js?v=20261129r"></script>
+    <script src="js/api.js?v=20261130a"></script>
+    <script src="js/state.js?v=20261130a"></script>
+    <script src="js/theme.js?v=20261130a"></script>
+    <script src="js/dialog.js?v=20261130a"></script>
     <script>
         (() => {
             const form = document.getElementById('contractForm');
@@ -813,8 +816,8 @@
                         </div><p class="theme-status" id="themeStatus" role="status" aria-live="polite"></p>`
                     },
                     profile: {
-                        title: 'Thông tin cá nhân',
-                        html: `<dl class="profile-list"><div><dt>Họ và tên</dt><dd>${escapeHtml(user.name || 'Người dùng')}</dd></div><div><dt>Email</dt><dd>${escapeHtml(user.email || 'Chưa cập nhật')}</dd></div><div><dt>Số điện thoại</dt><dd>${escapeHtml(user.phone || 'Chưa cập nhật')}</dd></div><div><dt>Trạng thái</dt><dd>${escapeHtml(user.status === 'active' ? 'Đang hoạt động' : (user.status || 'Đang hoạt động'))}</dd></div></dl>${dashboardUserLoadError ? `<p class="settings-message">${escapeHtml(dashboardUserLoadError)}</p>` : ''}`
+                        title: 'Hồ sơ & Thương hiệu Studio',
+                        html: (window.PhotoSelectDialog?.buildProfileFormHtml?.(user) || `<dl class="profile-list"><div><dt>Họ và tên</dt><dd>${escapeHtml(user.name || 'Người dùng')}</dd></div><div><dt>Email</dt><dd>${escapeHtml(user.email || 'Chưa cập nhật')}</dd></div><div><dt>Số điện thoại</dt><dd>${escapeHtml(user.phone || 'Chưa cập nhật')}</dd></div></dl>`) + (dashboardUserLoadError ? `<p class="settings-message">${escapeHtml(dashboardUserLoadError)}</p>` : '')
                     },
                     account: {
                         title: 'Tài khoản',
@@ -852,6 +855,7 @@
                     else button.removeAttribute('aria-current');
                 });
                 if (type === 'settings') syncThemeOptions();
+                if (type === 'profile') window.PhotoSelectDialog?.bindProfileBrandingControls?.();
             }
             async function loadDashboardUser() {
                 if (window.location.protocol === 'file:') {
@@ -1193,6 +1197,14 @@
                 }
             });
             byId('settingsContent').addEventListener('submit', async event => {
+                const profileForm = event.target.closest('#dashboardProfileForm');
+                if (profileForm) {
+                    event.preventDefault();
+                    await window.PhotoSelectDialog?.submitProfileForm?.(profileForm, updatedUser => {
+                        dashboardUser = updatedUser;
+                    });
+                    return;
+                }
                 const passwordForm = event.target.closest('#dashboardPasswordForm');
                 if (!passwordForm) return;
                 event.preventDefault();

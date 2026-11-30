@@ -7279,3 +7279,94 @@ body.portfolio-public-page .portfolio-photo-card--pure img {
         opacity: 0.9;
     }
 }
+
+
+/* =====================================================
+   MOBILE CUSTOMER VIEW COMMENT FIX (Prevent iOS/Android
+   auto-zoom on input focus & keep Send button in-bounds)
+   ===================================================== */
+@media (max-width: 768px) {
+    html,
+    body.customer-view {
+        max-width: 100%;
+        overflow-x: hidden;
+        touch-action: manipulation;
+    }
+
+    body.customer-view input,
+    body.customer-view textarea,
+    body.customer-view select {
+        font-size: 16px !important;
+    }
+
+    .lightbox,
+    body.customer-view .lightbox {
+        width: 100%;
+        max-width: 100%;
+        height: 100%;
+        height: 100dvh;
+        overflow: hidden;
+    }
+
+    .lightbox-content,
+    body.customer-view .lightbox-content {
+        width: 100% !important;
+        max-width: 100% !important;
+        height: 100% !important;
+        height: 100dvh !important;
+        overflow: hidden !important;
+    }
+
+    .lightbox-comment-panel,
+    body.customer-view .lightbox-comment-panel {
+        left: 0.5rem !important;
+        right: 0.5rem !important;
+        bottom: max(0.5rem, env(safe-area-inset-bottom)) !important;
+        transform: none !important;
+        width: auto !important;
+        max-width: none !important;
+        box-sizing: border-box !important;
+        padding: 0.55rem 0.65rem !important;
+    }
+
+    body.customer-view .lightbox-comment-form,
+    .lightbox-comment-form {
+        display: flex !important;
+        align-items: center !important;
+        flex-wrap: nowrap !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        box-sizing: border-box !important;
+        gap: 0.45rem !important;
+    }
+
+    body.customer-view .lightbox-comment-form input,
+    .lightbox-comment-form input,
+    #lightboxCommentInput {
+        flex: 1 1 0 !important;
+        min-width: 0 !important;
+        width: 1% !important;
+        max-width: 100% !important;
+        font-size: 16px !important;
+        line-height: 1.3 !important;
+        height: 42px !important;
+        box-sizing: border-box !important;
+    }
+
+    #adminChatInput {
+        font-size: 16px !important;
+    }
+
+    body.customer-view .lightbox-comment-form button,
+    .lightbox-comment-form button {
+        flex: 0 0 auto !important;
+        flex-shrink: 0 !important;
+        white-space: nowrap !important;
+        width: auto !important;
+        min-width: 60px !important;
+        height: 42px !important;
+        padding: 0 0.9rem !important;
+        box-sizing: border-box !important;
+    }
+}

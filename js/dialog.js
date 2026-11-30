@@ -10,7 +10,7 @@
         let name = String(user?.name || 'PicflowPro').trim();
         if (!name || /teemedia/i.test(name)) name = 'PicflowPro';
         const email = String(user?.email || '').trim();
-        const avatarUrl = String(user?.avatar || localStorage.getItem('photoSelectCurrentUserAvatar') || '').trim();
+        const avatarUrl = String(user?.logo || user?.avatar || localStorage.getItem('photoSelectCurrentUserAvatar') || '').trim();
         const initials = name === 'PicflowPro' ? 'P' : (name.charAt(0).toUpperCase() || 'P');
         const userEl = document.getElementById('userNameText');
         if (userEl) userEl.textContent = name;
@@ -23,10 +23,12 @@
         ['userAvatar', 'accountAvatar'].forEach(id => {
             const avatar = document.getElementById(id);
             if (avatar) {
-                avatar.textContent = initials;
+                avatar.textContent = avatarUrl ? '' : initials;
                 avatar.style.backgroundImage = avatarUrl ? `url('${avatarUrl}')` : '';
+                avatar.style.backgroundSize = avatarUrl ? 'cover' : '';
             }
         });
+        API?.syncStudioWorkspaceUI?.(user);
     }
 
     function escapeHtml(text) {
@@ -35,17 +37,93 @@
         return div.innerHTML;
     }
 
+    function buildProfileFormHtml(user) {
+        const currentLogo = String(user.logo || user.avatar || '').trim();
+        const previewSrc = currentLogo || 'photowedding/logo/picflowpro-monogram.svg';
+        return `<form class="dashboard-password-form" id="dashboardProfileForm">
+            <div style="display:flex;align-items:center;gap:1rem;padding:.85rem;border:1px solid var(--border);border-radius:14px;background:var(--surface-soft);flex-wrap:wrap;">
+                <img id="dashProfileLogoPreview" src="${escapeHtml(previewSrc)}" alt="Logo Studio" style="width:64px;height:64px;border-radius:14px;object-fit:${currentLogo ? 'cover' : 'contain'};background:#141417;border:1px solid var(--border-strong);flex:0 0 64px;">
+                <div style="flex:1 1 180px;display:grid;gap:.45rem;">
+                    <strong style="font-size:.86rem;color:var(--text);">Logo thương hiệu Studio</strong>
+                    <div style="display:flex;gap:.45rem;flex-wrap:wrap;">
+                        <button type="button" class="button" id="dashProfileLogoBtn">Tải Logo lên</button>
+                        <button type="button" class="button" id="dashProfileLogoResetBtn">Dùng mặc định</button>
+                    </div>
+                    <input type="file" id="dashProfileLogoInput" accept="image/*" hidden>
+                    <input type="hidden" name="logo" id="dashProfileLogoValue" value="${escapeHtml(currentLogo)}">
+                    <small style="color:var(--muted);font-size:.72rem;">Khuyên dùng ảnh vuông PNG/SVG. Tự động đồng bộ lên đầu trang và Portfolio.</small>
+                </div>
+            </div>
+            <label>Tên Studio hiển thị *
+                <input name="name" type="text" required maxlength="80" value="${escapeHtml(user.name || '')}" placeholder="VD: Minh Anh Wedding Studio">
+            </label>
+            <label>Số điện thoại liên hệ
+                <input name="phone" type="tel" maxlength="30" value="${escapeHtml(user.phone || '')}" placeholder="0901 234 567">
+            </label>
+            <dl class="dashboard-profile-list" style="margin:.25rem 0;">
+                <div><dt>Email đăng nhập</dt><dd>${escapeHtml(user.email || 'Chưa cập nhật')}</dd></div>
+                <div><dt>Trạng thái</dt><dd>${escapeHtml(user.status === 'active' ? 'Đang hoạt động' : (user.status || 'Đang hoạt động'))}</dd></div>
+            </dl>
+            <button class="button button-primary dashboard-password-submit" type="submit">Lưu thương hiệu &amp; Thông tin</button>
+            <p class="dashboard-password-status" id="dashboardProfileStatus" role="status" aria-live="polite"></p>
+        </form>`;
+    }
+
+    function bindProfileBrandingControls() {
+        const btn = document.getElementById('dashProfileLogoBtn');
+        const resetBtn = document.getElementById('dashProfileLogoResetBtn');
+        const fileInput = document.getElementById('dashProfileLogoInput');
+        const hiddenVal = document.getElementById('dashProfileLogoValue');
+        const preview = document.getElementById('dashProfileLogoPreview');
+        const status = document.getElementById('dashboardProfileStatus');
+        if (!fileInput || !hiddenVal || !preview) return;
+
+        btn?.addEventListener('click', () => fileInput.click());
+        resetBtn?.addEventListener('click', () => {
+            hiddenVal.value = '';
+            preview.src = 'photowedding/logo/picflowpro-monogram.svg';
+            preview.style.objectFit = 'contain';
+            if (status) {
+                status.textContent = 'Đã chọn logo mặc định. Bấm "Lưu thương hiệu & Thông tin" để áp dụng.';
+                status.className = 'dashboard-password-status';
+            }
+        });
+        fileInput.addEventListener('change', async () => {
+            const file = fileInput.files?.[0];
+            if (!file) return;
+            try {
+                const compressed = API.compressLogoFile
+                    ? await API.compressLogoFile(file, 256)
+                    : await new Promise((res, rej) => {
+                        const r = new FileReader();
+                        r.onload = () => res(String(r.result || ''));
+                        r.onerror = () => rej(new Error('Không thể đọc ảnh.'));
+                        r.readAsDataURL(file);
+                    });
+                hiddenVal.value = compressed;
+                preview.src = compressed;
+                preview.style.objectFit = 'cover';
+                if (status) {
+                    status.textContent = 'Đã tải ảnh logo xem trước. Bấm "Lưu thương hiệu & Thông tin" để lưu.';
+                    status.className = 'dashboard-password-status';
+                }
+            } catch (err) {
+                if (status) {
+                    status.textContent = err?.message || 'Không thể xử lý tệp logo.';
+                    status.className = 'dashboard-password-status is-error';
+                }
+            } finally {
+                fileInput.value = '';
+            }
+        });
+    }
+
     function getDashboardDialogContent(type) {
         const user = state.dashboardUser || {};
         return {
             profile: {
-                title: 'Thông tin cá nhân',
-                html: `<dl class="dashboard-profile-list">
-                    <div><dt>Họ và tên</dt><dd>${escapeHtml(user.name || 'Người dùng')}</dd></div>
-                    <div><dt>Email</dt><dd>${escapeHtml(user.email || 'Chưa cập nhật')}</dd></div>
-                    <div><dt>Số điện thoại</dt><dd>${escapeHtml(user.phone || 'Chưa cập nhật')}</dd></div>
-                    <div><dt>Trạng thái</dt><dd>${escapeHtml(user.status === 'active' ? 'Đang hoạt động' : (user.status || 'Đang hoạt động'))}</dd></div>
-                </dl>`
+                title: 'Hồ sơ & Thương hiệu Studio',
+                html: buildProfileFormHtml(user)
             },
             account: {
                 title: 'Tài khoản & Cấp quyền truy cập',
@@ -140,6 +218,7 @@
         });
         if (type === 'settings') Theme.syncDashboardThemeButtons();
         if (type === 'account') loadStaffAccountsIntoPanel();
+        if (type === 'profile') bindProfileBrandingControls();
     }
 
     async function loadStaffAccountsIntoPanel() {
@@ -216,6 +295,7 @@
             title.textContent = content.title;
             body.innerHTML = content.html || `<p class="dashboard-dialog-message">${content.message}</p>`;
             if (type === 'account') loadStaffAccountsIntoPanel();
+            if (type === 'profile') bindProfileBrandingControls();
         }
 
         document.getElementById('dashboardDialog').classList.add('is-open');
@@ -223,7 +303,47 @@
         userPanel.setAttribute('aria-expanded', 'false');
     }
 
+    async function submitProfileForm(profileForm, onSaved) {
+        const fd = new FormData(profileForm);
+        const st = document.getElementById('dashboardProfileStatus');
+        const btn = profileForm.querySelector('[type="submit"]');
+        if (btn) btn.disabled = true;
+        if (st) {
+            st.textContent = 'Đang lưu thương hiệu Studio...';
+            st.className = 'dashboard-password-status';
+        }
+        try {
+            const { ok, result } = await API.callJson({
+                action: 'update_studio_profile',
+                name: String(fd.get('name') || '').trim(),
+                phone: String(fd.get('phone') || '').trim(),
+                logo: String(fd.get('logo') || '').trim()
+            });
+            if (!ok || !result?.success) throw new Error(result?.message || 'Không thể lưu thông tin Studio.');
+            state.dashboardUser = result.user;
+            updateDashboardUser(result.user);
+            if (typeof onSaved === 'function') onSaved(result.user);
+            if (st) {
+                st.textContent = result.message || 'Đã cập nhật tên và logo Studio.';
+                st.className = 'dashboard-password-status is-success';
+            }
+        } catch (err) {
+            if (st) {
+                st.textContent = err.message || 'Lỗi khi lưu thông tin Studio.';
+                st.className = 'dashboard-password-status is-error';
+            }
+        } finally {
+            if (btn) btn.disabled = false;
+        }
+    }
+
     async function handlePasswordSubmit(event) {
+        const profileForm = event.target.closest('#dashboardProfileForm');
+        if (profileForm) {
+            event.preventDefault();
+            await submitProfileForm(profileForm);
+            return;
+        }
         const staffForm = event.target.closest('#dashboardCreateStaffForm');
         if (staffForm) {
             event.preventDefault();
@@ -311,6 +431,9 @@
 
     global.PhotoSelectDialog = {
         updateDashboardUser,
+        buildProfileFormHtml,
+        bindProfileBrandingControls,
+        submitProfileForm,
         renderDashboardSettingsSection,
         openDashboardDialog,
         handlePasswordSubmit

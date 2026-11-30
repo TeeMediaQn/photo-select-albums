@@ -787,7 +787,10 @@
         </div>
     </dialog>
 
-    <script src="js/api.js?v=20261129r"></script>
+    <script src="js/api.js?v=20261130a"></script>
+    <script src="js/state.js?v=20261130a"></script>
+    <script src="js/theme.js?v=20261130a"></script>
+    <script src="js/dialog.js?v=20261130a"></script>
     <script>
         (() => {
             const dashboardThemeStorageKey = 'photoSelectDashboardTheme';
@@ -804,18 +807,25 @@
             let dashboardUserLoadError = '';
 
             function updateDashboardUser(user) {
-                const name = String(user.name || 'Người dùng').trim();
+                if (window.PhotoSelectDialog?.updateDashboardUser) {
+                    window.PhotoSelectDialog.updateDashboardUser(user);
+                    return;
+                }
+                const name = String(user.name || 'PicflowPro').trim();
                 const email = String(user.email || '').trim();
                 document.getElementById('userNameText').textContent = name;
                 document.getElementById('userEmailText').textContent = email || 'Tài khoản PicflowPro';
                 document.getElementById('greetingName').textContent = name;
                 document.getElementById('greetingEmail').textContent = email || 'Tài khoản PicflowPro';
-                const initials = name.charAt(0).toUpperCase() || 'U';
+                const avatarUrl = String(user.logo || user.avatar || '').trim();
+                const initials = name.charAt(0).toUpperCase() || 'P';
                 ['userAvatar', 'accountAvatar'].forEach(id => {
                     const avatar = document.getElementById(id);
-                    avatar.textContent = initials;
-                    avatar.style.backgroundImage = '';
+                    if (!avatar) return;
+                    avatar.textContent = avatarUrl ? '' : initials;
+                    avatar.style.backgroundImage = avatarUrl ? `url('${avatarUrl}')` : '';
                 });
+                window.PhotoSelectAPI?.syncStudioWorkspaceUI?.(user);
             }
 
             async function loadDashboardUser() {
@@ -874,8 +884,8 @@
                 const user = window.dashboardUser || {};
                 return {
                     profile: {
-                        title: 'Thông tin cá nhân',
-                        html: `<dl class="dashboard-profile-list"><div><dt>Họ và tên</dt><dd>${escapeHtml(user.name || 'Người dùng')}</dd></div><div><dt>Email</dt><dd>${escapeHtml(user.email || 'Chưa cập nhật')}</dd></div><div><dt>Số điện thoại</dt><dd>${escapeHtml(user.phone || 'Chưa cập nhật')}</dd></div><div><dt>Trạng thái</dt><dd>${escapeHtml(user.status === 'active' ? 'Đang hoạt động' : (user.status || 'Đang hoạt động'))}</dd></div></dl>${dashboardUserLoadError ? `<p class="dashboard-dialog-message">${escapeHtml(dashboardUserLoadError)}</p>` : ''}`
+                        title: 'Hồ sơ & Thương hiệu Studio',
+                        html: (window.PhotoSelectDialog?.buildProfileFormHtml?.(user) || `<dl class="dashboard-profile-list"><div><dt>Họ và tên</dt><dd>${escapeHtml(user.name || 'Người dùng')}</dd></div><div><dt>Email</dt><dd>${escapeHtml(user.email || 'Chưa cập nhật')}</dd></div><div><dt>Số điện thoại</dt><dd>${escapeHtml(user.phone || 'Chưa cập nhật')}</dd></div></dl>`) + (dashboardUserLoadError ? `<p class="dashboard-dialog-message">${escapeHtml(dashboardUserLoadError)}</p>` : '')
                     },
                     account: { title: 'Tài khoản', message: 'Tài khoản của bạn đang được bảo vệ bằng email và mật khẩu đã đăng ký.' },
                     settings: {
@@ -923,6 +933,7 @@
                     else button.removeAttribute('aria-current');
                 });
                 if (type === 'settings') syncDashboardThemeButtons();
+                if (type === 'profile') window.PhotoSelectDialog?.bindProfileBrandingControls?.();
             }
 
             function openDashboardDialog(type) {
@@ -1227,6 +1238,15 @@
                 if (themeButton) setDashboardTheme(themeButton.dataset.dashboardThemeOption);
             });
             document.getElementById('dashboardDialogBody').addEventListener('submit', async event => {
+                const profileForm = event.target.closest('#dashboardProfileForm');
+                if (profileForm) {
+                    event.preventDefault();
+                    await window.PhotoSelectDialog?.submitProfileForm?.(profileForm, updatedUser => {
+                        window.dashboardUser = updatedUser;
+                        updateDashboardUser(updatedUser);
+                    });
+                    return;
+                }
                 const passwordForm = event.target.closest('#dashboardPasswordForm');
                 if (!passwordForm) return;
                 event.preventDefault();

@@ -469,10 +469,11 @@
             `).join('')
             : '<tr><td colspan="6" style="text-align:center;color:#7a6d5f;padding:1rem;">Chưa có sản phẩm nào.</td></tr>';
 
+        const studioLogo = String(state.dashboardUser?.logo || state.dashboardUser?.avatar || '').trim() || 'photowedding/logo/picflowpro-monogram.svg';
         sheet.innerHTML = `
             <div class="sheet-head">
                 <div class="sheet-brand">
-                    <img src="photowedding/logo/picflowpro-monogram.svg" alt="">
+                    <img src="${escapeHtml(studioLogo)}" alt="" style="object-fit:${state.dashboardUser?.logo ? 'cover' : 'contain'};border-radius:10px;">
                     <div>
                         <h2>${escapeHtml(studioName)}</h2>
                         <div class="sheet-studio-meta">
@@ -546,10 +547,10 @@
         byId('invNumber').value = inv?.invoiceNumber || computeDefaultInvoiceNumber();
         const todayIso = new Date().toISOString().slice(0, 10);
         byId('invIssueDate').value = inv?.issueDate || todayIso;
-        byId('invStudioName').value = inv?.studioName || 'PicflowPro Studio';
+        byId('invStudioName').value = inv?.studioName || state.dashboardUser?.name || 'PicflowPro Studio';
         byId('invStudioAddress').value = inv?.studioAddress || '12 Nguyễn Huệ, Quận 1, TP.HCM';
-        byId('invStudioPhone').value = inv?.studioPhone || '0901234567';
-        if (byId('invStudioEmail')) byId('invStudioEmail').value = inv?.studioEmail || 'contact@picflowpro.com';
+        byId('invStudioPhone').value = inv?.studioPhone || state.dashboardUser?.phone || '0901234567';
+        if (byId('invStudioEmail')) byId('invStudioEmail').value = inv?.studioEmail || state.dashboardUser?.email || 'contact@picflowpro.com';
         byId('invClientName').value = inv?.clientName || '';
         byId('invClientPhone').value = inv?.clientPhone || '';
         byId('invClientAddress').value = inv?.clientAddress || '';
@@ -570,10 +571,10 @@
             id: null,
             invoiceNumber: computeDefaultInvoiceNumber(),
             issueDate: new Date().toISOString().slice(0, 10),
-            studioName: 'PicflowPro Studio',
+            studioName: state.dashboardUser?.name || 'PicflowPro Studio',
             studioAddress: '12 Nguyễn Huệ, Quận 1, TP.HCM',
-            studioPhone: '0901234567',
-            studioEmail: 'contact@picflowpro.com',
+            studioPhone: state.dashboardUser?.phone || '0901234567',
+            studioEmail: state.dashboardUser?.email || 'contact@picflowpro.com',
             items: [{ mode: 'preset', name: firstCat.name, qty: 1, price: firstCat.price, note: firstCat.note || '' }]
         });
         setStatusBanner('Đã tạo mẫu phiếu mới.');

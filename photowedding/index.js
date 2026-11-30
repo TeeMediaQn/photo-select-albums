@@ -359,6 +359,47 @@
             document.getElementById('profileClose').addEventListener('click', closeProfileModal);
             document.getElementById('profileCancelBtn').addEventListener('click', closeProfileModal);
             document.getElementById('profileSaveBtn').addEventListener('click', saveProfilePhone);
+            document.getElementById('setupBrandProfileBtn')?.addEventListener('click', openProfileModal);
+            document.getElementById('profileLogoUploadBtn')?.addEventListener('click', () => {
+                document.getElementById('profileLogoFileInput')?.click();
+            });
+            document.getElementById('profileLogoResetBtn')?.addEventListener('click', () => {
+                const hiddenVal = document.getElementById('profileLogoValue');
+                const preview = document.getElementById('profileLogoPreview');
+                const msg = document.getElementById('profileMessage');
+                if (hiddenVal) hiddenVal.value = '';
+                if (preview) {
+                    preview.src = 'photowedding/logo/picflowpro-monogram.svg';
+                    preview.style.objectFit = 'contain';
+                }
+                if (msg) msg.textContent = 'Đã chọn logo mặc định. Bấm "Lưu thông tin Studio" để áp dụng.';
+            });
+            document.getElementById('profileLogoFileInput')?.addEventListener('change', async (e) => {
+                const file = e.target.files?.[0];
+                const hiddenVal = document.getElementById('profileLogoValue');
+                const preview = document.getElementById('profileLogoPreview');
+                const msg = document.getElementById('profileMessage');
+                if (!file || !hiddenVal || !preview) return;
+                try {
+                    const api = window.PhotoSelectAPI;
+                    const dataUrl = api?.compressLogoFile
+                        ? await api.compressLogoFile(file, 256)
+                        : await new Promise((res, rej) => {
+                            const r = new FileReader();
+                            r.onload = () => res(String(r.result || ''));
+                            r.onerror = () => rej(new Error('Không thể đọc ảnh.'));
+                            r.readAsDataURL(file);
+                        });
+                    hiddenVal.value = dataUrl;
+                    preview.src = dataUrl;
+                    preview.style.objectFit = 'cover';
+                    if (msg) msg.textContent = 'Đã tải ảnh logo xem trước. Bấm "Lưu thông tin Studio" để lưu.';
+                } catch (err) {
+                    if (msg) msg.textContent = err?.message || 'Không thể xử lý tệp logo.';
+                } finally {
+                    e.target.value = '';
+                }
+            });
             document.getElementById('notificationBtn').addEventListener('click', openNotificationModal);
             document.getElementById('notificationClose').addEventListener('click', closeNotificationModal);
             document.getElementById('passwordClose').addEventListener('click', closePasswordModal);
@@ -580,6 +621,27 @@
                 }
             });
             document.getElementById('lightboxCommentForm').addEventListener('submit', submitPhotoComment);
+            const syncMobileLightboxViewport = () => {
+                const lightbox = document.getElementById('lightbox');
+                const panel = document.querySelector('#lightbox .lightbox-comment-panel');
+                const vv = window.visualViewport;
+                if (!lightbox || !panel || !lightbox.classList.contains('active') || !vv) {
+                    if (panel) panel.style.bottom = '';
+                    return;
+                }
+                const keyboardHeight = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+                panel.style.bottom = keyboardHeight > 40 ? `${keyboardHeight + 8}px` : '';
+            };
+            if (window.visualViewport) {
+                window.visualViewport.addEventListener('resize', syncMobileLightboxViewport);
+                window.visualViewport.addEventListener('scroll', syncMobileLightboxViewport);
+            }
+            document.getElementById('lightboxCommentInput')?.addEventListener('focus', () => {
+                setTimeout(syncMobileLightboxViewport, 120);
+            });
+            document.getElementById('lightboxCommentInput')?.addEventListener('blur', () => {
+                setTimeout(syncMobileLightboxViewport, 120);
+            });
             document.getElementById('lightbox').addEventListener('touchstart', (event) => {
                 lightboxTouchStartX = event.changedTouches[0].clientX;
             }, { passive: true });
@@ -678,9 +740,9 @@
 
         function updateUserProfile(user) {
             const isLoggedIn = Boolean(user && user.id);
-            const name = isLoggedIn ? (user.name || 'Người dùng') : 'Khách';
+            const name = isLoggedIn ? (user.name || 'PicflowPro') : 'Khách';
             const email = isLoggedIn ? (user.email || '') : '';
-            const avatarUrl = (user && user.avatar) || localStorage.getItem('photoSelectCurrentUserAvatar') || '';
+            const avatarUrl = (user && (user.logo || user.avatar)) || localStorage.getItem('photoSelectCurrentUserAvatar') || '';
             const loginBtn = document.getElementById('loginBtnHeader');
             const userPanel = document.getElementById('userPanel');
             const notifBtn = document.getElementById('notificationBtn');
@@ -694,6 +756,7 @@
             document.getElementById('greetingEmail').textContent = email;
             renderAvatarElement(document.getElementById('accountAvatar'), avatarUrl, name);
             if (isLoggedIn) {
+                window.PhotoSelectAPI?.syncStudioWorkspaceUI?.(user);
                 syncProfileModalFromUser();
                 loadUserNotifications();
                 updatePhoneAlert();
@@ -807,26 +870,37 @@
                 return;
             }
             element.style.backgroundImage = 'none';
-            element.style.backgroundColor = 'linear-gradient(135deg, #f59e0b, #ef4444)';
-            element.style.background = 'linear-gradient(135deg, #f59e0b, #ef4444)';
+            element.style.backgroundColor = '#1E1E24';
+            element.style.background = 'linear-gradient(135deg, #1E1E24 0%, #3A3229 100%)';
+            element.style.color = '#F3DFC1';
             element.textContent = safeInitials;
             element.removeAttribute('data-has-image');
         }
 
         function syncProfileModalFromUser() {
             const user = window.__APP_USER__ || {};
-            const name = user.name || 'Khách';
+            const name = user.name || 'PicflowPro';
             const email = user.email || 'Chưa đăng nhập';
+            const logo = String(user.logo || user.avatar || '').trim();
             const nameInput = document.getElementById('profileNameInput');
             const emailInput = document.getElementById('profileEmailInput');
             const phoneInput = document.getElementById('profilePhoneInput');
+            const logoInput = document.getElementById('profileLogoValue');
+            const logoPreview = document.getElementById('profileLogoPreview');
             if (nameInput) nameInput.value = name;
             if (emailInput) emailInput.value = email;
             if (phoneInput) phoneInput.value = user.phone || '';
+            if (logoInput) logoInput.value = logo;
+            if (logoPreview) {
+                logoPreview.src = logo || 'photowedding/logo/picflowpro-monogram.svg';
+                logoPreview.style.objectFit = logo ? 'cover' : 'contain';
+            }
         }
 
         function openProfileModal() {
             syncProfileModalFromUser();
+            const msg = document.getElementById('profileMessage');
+            if (msg) msg.textContent = '';
             document.getElementById('userPanel').classList.remove('open');
             document.getElementById('profileModal').classList.add('active');
         }
@@ -842,13 +916,27 @@
 
         async function saveProfilePhone() {
             const message = document.getElementById('profileMessage');
-            const phone = document.getElementById('profilePhoneInput').value.trim();
+            const name = (document.getElementById('profileNameInput')?.value || '').trim();
+            const phone = (document.getElementById('profilePhoneInput')?.value || '').trim();
+            const logo = (document.getElementById('profileLogoValue')?.value || '').trim();
+            if (!name) {
+                if (message) message.textContent = 'Vui lòng nhập Tên Studio.';
+                return;
+            }
             message.textContent = 'Đang lưu...';
             try {
-                const response = await fetch('photowedding/app.php', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ action:'update_phone', phone }) });
+                const response = await fetch('photowedding/app.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'update_studio_profile', name, phone, logo })
+                });
                 const result = await response.json();
-                message.textContent = result.message || (result.success ? 'Đã cập nhật số điện thoại.' : 'Không thể cập nhật.');
-                if (result.success) { window.__APP_USER__ = result.user; updateUserProfile(result.user); showToast('✅ Đã cập nhật số điện thoại'); }
+                message.textContent = result.message || (result.success ? 'Đã cập nhật thông tin Studio.' : 'Không thể cập nhật.');
+                if (result.success) {
+                    window.__APP_USER__ = result.user;
+                    updateUserProfile(result.user);
+                    showToast('Đã lưu tên & logo Studio');
+                }
             } catch (error) { message.textContent = 'Không thể kết nối máy chủ.'; }
         }
 

@@ -279,6 +279,28 @@
         if (albumStat) albumStat.textContent = String(state.albums.length).padStart(2, '0');
         if (photoStat) photoStat.textContent = String(state.photos.length).padStart(2, '0');
 
+        const cleanStudioName = String(state.studio.name || 'PicflowPro').trim() || 'PicflowPro';
+        const cleanStudioLogo = String(state.studio.logo || '').trim();
+        const brandEl = document.querySelector('.tm-brand');
+        const wordmarkEl = document.querySelector('.tm-brand-wordmark');
+        if (wordmarkEl) wordmarkEl.textContent = cleanStudioName;
+        if (brandEl && cleanStudioLogo) {
+            let logoImg = brandEl.querySelector('.tm-brand-custom-logo');
+            if (!logoImg) {
+                logoImg = document.createElement('img');
+                logoImg.className = 'tm-brand-custom-logo';
+                logoImg.alt = cleanStudioName;
+                logoImg.style.cssText = 'width:34px;height:34px;border-radius:8px;object-fit:cover;margin-right:.6rem;vertical-align:middle;';
+                brandEl.style.display = 'inline-flex';
+                brandEl.style.alignItems = 'center';
+                brandEl.insertBefore(logoImg, brandEl.firstChild);
+            }
+            logoImg.src = cleanStudioLogo;
+        }
+        if (cleanStudioName && cleanStudioName !== 'PicflowPro') {
+            document.title = `${cleanStudioName} — Portfolio & Bộ Sưu Tập Ảnh`;
+        }
+
         const cleanPhone = state.studio.phone || '0901 234 567';
         const cleanEmail = state.studio.email || 'contact@picflowpro.com';
         const cleanZalo = String(state.studio.zalo || cleanPhone || '0901234567').replace(/\D+/g, '') || '0901234567';
