@@ -76,9 +76,39 @@ export async function onRequest(context) {
         status,
         headers: {
             'Content-Type': 'application/json; charset=utf-8',
-            'Cache-Control': 'private, max-age=60'
+            'Cache-Control': 'no-store'
         }
     });
+
+    const driveError = (code, message, status = 400) => json({ error: { code, status, message } }, status);
+
+    const classifyEmbeddedResponse = (res, html = '') => {
+        const finalUrl = String(res?.url || '');
+        if (res?.status === 404 || /Error\s+404|404\.\s*That.?s an error/i.test(html)) {
+            return {
+                code: 'DRIVE_NOT_FOUND',
+                status: 404,
+                message: 'Thư mục Google Drive đã bị xóa hoặc không còn tồn tại.'
+            };
+        }
+        if (
+            res?.status === 401 ||
+            res?.status === 403 ||
+            /accounts\.google\.com|ServiceLogin/i.test(finalUrl) ||
+            /You need access|Request access|Sign in to continue|Bạn cần có quyền truy cập/i.test(html)
+        ) {
+            return {
+                code: 'DRIVE_FORBIDDEN',
+                status: 403,
+                message: 'Thư mục Google Drive đang ở chế độ riêng tư hoặc đã bị thu hồi quyền chia sẻ.'
+            };
+        }
+        return {
+            code: 'DRIVE_ERROR',
+            status: res?.status >= 400 ? res.status : 400,
+            message: `Google Drive trả về mã lỗi ${res?.status || 400}. Hãy đảm bảo thư mục vẫn tồn tại và bật quyền "Bất kỳ ai có đường liên kết đều có thể xem".`
+        };
+    };
 
     let hasSession = false;
     try {
@@ -102,10 +132,17 @@ export async function onRequest(context) {
     if (mode === 'meta') {
         if (apiKey) {
             try {
-                const res = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(folderId)}?fields=id,name&supportsAllDrives=true&includeItemsFromAllDrives=true&key=${encodeURIComponent(apiKey)}`);
+                const res = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(folderId)}?fields=id,name,trashed&supportsAllDrives=true&includeItemsFromAllDrives=true&key=${encodeURIComponent(apiKey)}`);
                 if (res.ok) {
                     const data = await res.json();
-                    if (data && data.name) return json(data);
+                    if (data && data.trashed) {
+                        return driveError('DRIVE_NOT_FOUND', 'Thư mục Google Drive đã bị xóa hoặc đang nằm trong thùng rác.', 404);
+                    }
+                    if (data && data.name) return json({ id: data.id || folderId, name: data.name });
+                } else if (res.status === 404) {
+                    return driveError('DRIVE_NOT_FOUND', 'Thư mục Google Drive đã bị xóa hoặc không còn tồn tại.', 404);
+                } else if (res.status === 401 || res.status === 403) {
+                    return driveError('DRIVE_FORBIDDEN', 'Thư mục Google Drive đang ở chế độ riêng tư hoặc không có quyền truy cập.', 403);
                 }
             } catch {}
         }
@@ -116,8 +153,8 @@ export async function onRequest(context) {
                     'Accept-Language': 'vi-VN,vi;q=0.9,en;q=0.8'
                 }
             });
-            if (res.ok) {
-                const html = await res.text();
+            const html = await res.text().catch(() => '');
+            if (res.ok && !/accounts\.google\.com|ServiceLogin/i.test(res.url || '')) {
                 const titleMatch = html.match(/<title>([\s\S]*?)<\/title>/i);
                 if (titleMatch) {
                     const cleanTitle = decodeHtmlEntities(titleMatch[1]).replace(/\s*[-–]\s*Google Drive\s*$/i, '').trim();
@@ -126,8 +163,11 @@ export async function onRequest(context) {
                     }
                 }
             }
-        } catch {}
-        return json({ error: { message: 'Không thể truy cập thư mục Google Drive.' } }, 400);
+            const classified = classifyEmbeddedResponse(res, html);
+            return driveError(classified.code, classified.message, classified.status);
+        } catch (err) {
+            return driveError('DRIVE_ERROR', err?.message || 'Không thể truy cập thư mục Google Drive.', 500);
+        }
     }
 
     if (mode === 'list') {
@@ -138,7 +178,28 @@ export async function onRequest(context) {
                 const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=nextPageToken,files(id,name,mimeType,size,createdTime,modifiedTime,thumbnailLink,hasThumbnail,webContentLink)&pageSize=200&supportsAllDrives=true&includeItemsFromAllDrives=true${pt}&key=${encodeURIComponent(apiKey)}`);
                 if (res.ok) {
                     const data = await res.json();
-                    if (data && Array.isArray(data.files)) return json(data);
+                    if (data && Array.isArray(data.files)) {
+                        if (data.files.length === 0 && !pageToken) {
+                            // Kiểm tra xem thư mục gốc có bị xóa / cho vào thùng rác hay không
+                            try {
+                                const metaRes = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(folderId)}?fields=id,trashed&supportsAllDrives=true&includeItemsFromAllDrives=true&key=${encodeURIComponent(apiKey)}`);
+                                if (metaRes.status === 404) {
+                                    return driveError('DRIVE_NOT_FOUND', 'Thư mục Google Drive đã bị xóa hoặc không còn tồn tại.', 404);
+                                }
+                                if (metaRes.ok) {
+                                    const metaData = await metaRes.json().catch(() => null);
+                                    if (metaData && metaData.trashed) {
+                                        return driveError('DRIVE_NOT_FOUND', 'Thư mục Google Drive đã bị xóa hoặc đang nằm trong thùng rác.', 404);
+                                    }
+                                }
+                            } catch {}
+                        }
+                        return json(data);
+                    }
+                } else if (res.status === 404) {
+                    return driveError('DRIVE_NOT_FOUND', 'Thư mục Google Drive đã bị xóa hoặc không còn tồn tại.', 404);
+                } else if (res.status === 401 || res.status === 403) {
+                    return driveError('DRIVE_FORBIDDEN', 'Thư mục Google Drive đang ở chế độ riêng tư hoặc không có quyền truy cập.', 403);
                 }
             } catch {}
         }
@@ -149,16 +210,17 @@ export async function onRequest(context) {
                     'Accept-Language': 'vi-VN,vi;q=0.9,en;q=0.8'
                 }
             });
-            if (!res.ok) {
-                return json({ error: { message: `Google Drive trả về mã lỗi ${res.status}. Hãy đảm bảo thư mục đã bật quyền "Bất kỳ ai có đường liên kết đều có thể xem".` } }, 400);
+            const html = await res.text().catch(() => '');
+            if (!res.ok || /accounts\.google\.com|ServiceLogin/i.test(res.url || '') || /Error\s+404|404\.\s*That.?s an error|You need access|Request access/i.test(html)) {
+                const classified = classifyEmbeddedResponse(res, html);
+                return driveError(classified.code, classified.message, classified.status);
             }
-            const html = await res.text();
             const files = parseEmbeddedFolderHtml(html);
             return json({ files, nextPageToken: '' });
         } catch (err) {
-            return json({ error: { message: err?.message || 'Không thể tải danh sách ảnh từ Google Drive.' } }, 500);
+            return driveError('DRIVE_ERROR', err?.message || 'Không thể tải danh sách ảnh từ Google Drive.', 500);
         }
     }
 
-    return json({ error: { message: 'Mode không hợp lệ.' } }, 400);
+    return driveError('INVALID_MODE', 'Mode không hợp lệ.', 400);
 }

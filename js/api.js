@@ -1063,62 +1063,17 @@
 
             case 'save_album': {
                 if (!user) return { success: false, message: 'Chưa đăng nhập.' };
+                if (Array.isArray(payload.uploaded_files) && payload.uploaded_files.length > 0) {
+                    return { success: false, message: 'Chức năng upload ảnh trực tiếp đã được tắt. Vui lòng sử dụng link thư mục Google Drive.' };
+                }
                 const uid = Number(user.id || 1);
-                const folderId = String(payload.folder_id || '').trim() || `upload-${Date.now().toString(36)}`;
+                const folderId = String(payload.folder_id || '').trim();
+                if (!folderId) {
+                    return { success: false, message: 'Vui lòng nhập link hoặc ID thư mục Google Drive hợp lệ.' };
+                }
                 const existingAlbum = state.albums.find(item => String(item.folder_id) === folderId && Number(item.user_id || 1) === uid && !item.deleted_at);
                 if (existingAlbum) {
-                    if (Array.isArray(payload.uploaded_files) && payload.uploaded_files.length > 0) {
-                        state.driveFolders = state.driveFolders || {};
-                        const current = state.driveFolders[folderId] || { name: existingAlbum.album_name, files: [] };
-                        const newFiles = payload.uploaded_files.map((f, idx) => ({
-                            id: f.id || `up-${Date.now()}-${idx}`,
-                            name: f.name || `IMG_${1001 + idx}.JPG`,
-                            mimeType: f.mimeType || 'image/jpeg',
-                            size: Number(f.size || 0),
-                            category: f.category || 'Ảnh tải lên',
-                            createdTime: new Date().toISOString(),
-                            thumbnailUrl: f.dataUrl || '',
-                            fullUrl: f.dataUrl || ''
-                        }));
-                        // Nếu đang dùng ảnh mẫu fallback thì thay thế hoàn toàn bằng ảnh thật tải lên
-                        const baseFiles = current.isFallbackDemo ? [] : (current.files || []);
-                        const existingIds = new Set(baseFiles.map(f => String(f.id)));
-                        const filtered = newFiles.filter(f => !existingIds.has(String(f.id)));
-                        current.files = baseFiles.concat(filtered);
-                        current.isFallbackDemo = false;
-                        state.driveFolders[folderId] = current;
-                        const totalBytes = payload.uploaded_files.reduce((s, f) => s + Number(f.size || 2500000), 0);
-                        const studioRecord = (state.users || []).find(u => Number(u.id) === uid);
-                        if (studioRecord) {
-                            studioRecord.storageUsedMb = Math.round((Number(studioRecord.storageUsedMb || 0) + (totalBytes / (1024 * 1024))) * 10) / 10;
-                        }
-                        if (payload.album_name) existingAlbum.album_name = payload.album_name;
-                        saveMockState(state);
-                        await pushWorkspaceSection('albums', state.albums);
-                        return { success: true, data: existingAlbum, updated: true, addedPhotos: filtered.length };
-                    }
                     return { success: false, message: 'Album này đã có trong danh sách.' };
-                }
-                if (Array.isArray(payload.uploaded_files) && payload.uploaded_files.length > 0) {
-                    state.driveFolders = state.driveFolders || {};
-                    state.driveFolders[folderId] = {
-                        name: payload.album_name || `Album Upload (${payload.uploaded_files.length} ảnh)`,
-                        files: payload.uploaded_files.map((f, idx) => ({
-                            id: f.id || `up-${Date.now()}-${idx}`,
-                            name: f.name || `IMG_${1001 + idx}.JPG`,
-                            mimeType: f.mimeType || 'image/jpeg',
-                            size: Number(f.size || 0),
-                            category: f.category || 'Ảnh tải lên',
-                            createdTime: new Date().toISOString(),
-                            thumbnailUrl: f.dataUrl || '',
-                            fullUrl: f.dataUrl || ''
-                        }))
-                    };
-                    const totalBytes = payload.uploaded_files.reduce((s, f) => s + Number(f.size || 2500000), 0);
-                    const studioRecord = (state.users || []).find(u => Number(u.id) === uid);
-                    if (studioRecord) {
-                        studioRecord.storageUsedMb = Math.round((Number(studioRecord.storageUsedMb || 0) + (totalBytes / (1024 * 1024))) * 10) / 10;
-                    }
                 }
                 const newAlbum = {
                     id: ++state.nextId,
@@ -2035,26 +1990,97 @@
         imgEl.src = candidates[0];
     }
 
+    function reconcileDriveFolderState(state, folderId, liveFiles, pageToken = '') {
+        state.driveFolders = state.driveFolders || {};
+        const prevFolder = state.driveFolders[folderId];
+        const hadPrevCache = Boolean(prevFolder && !prevFolder.isFallbackDemo && Array.isArray(prevFolder.files));
+        let addedCount = 0;
+        let removedCount = 0;
+
+        if (!pageToken) {
+            const prevFiles = hadPrevCache ? prevFolder.files : [];
+            const prevIds = new Set(prevFiles.map(f => String(f.id)));
+            const nextIds = new Set(liveFiles.map(f => String(f.id)));
+            if (hadPrevCache) {
+                addedCount = liveFiles.filter(f => !prevIds.has(String(f.id))).length;
+                const removedIds = prevFiles.filter(f => !nextIds.has(String(f.id))).map(f => String(f.id));
+                removedCount = removedIds.length;
+                if (removedIds.length > 0) {
+                    const removedSet = new Set(removedIds);
+                    const selKey = `photoSelectionsByAlbum:${folderId}`;
+                    if (Array.isArray(state.savedState?.[selKey])) {
+                        state.savedState[selKey] = state.savedState[selKey].filter(id => !removedSet.has(String(id)));
+                    }
+                    if (Array.isArray(state.photo_selections)) {
+                        state.photo_selections = state.photo_selections.filter(
+                            rec => !(String(rec.folder_id) === String(folderId) && removedSet.has(String(rec.photo_id)))
+                        );
+                    }
+                }
+            }
+            const albumObj = (state.albums || []).find(a => String(a.folder_id) === String(folderId));
+            state.driveFolders[folderId] = {
+                name: prevFolder?.name || albumObj?.album_name || `Album Google Drive (${folderId.slice(0, 8)})`,
+                files: liveFiles.map(f => ({
+                    id: f.id,
+                    name: f.name,
+                    mimeType: f.mimeType,
+                    size: f.size,
+                    createdTime: f.createdTime,
+                    modifiedTime: f.modifiedTime,
+                    thumbnailLink: f.thumbnailLink,
+                    hasThumbnail: f.hasThumbnail,
+                    webContentLink: f.webContentLink
+                })),
+                isFallbackDemo: false,
+                lastSyncedAt: new Date().toISOString()
+            };
+            saveMockState(state);
+        }
+
+        return {
+            addedCount,
+            removedCount,
+            total: liveFiles.length,
+            hasPreviousCache: hadPrevCache
+        };
+    }
+
     async function driveMeta(folderId) {
         if (await ensureBackendMode()) {
             const state = loadMockState();
             const existing = state.driveFolders[folderId];
-            if (existing && !existing.isFallbackDemo) return { ok: true, result: { id: folderId, name: existing.name } };
+            if (/^demo-/i.test(String(folderId)) && existing && !existing.isFallbackDemo) {
+                return { ok: true, result: { id: folderId, name: existing.name } };
+            }
+            let lastError = null;
             if (global.location.protocol !== 'file:') {
                 try {
                     const proxyRes = await nativeFetch(`/api/drive?mode=meta&folder_id=${encodeURIComponent(folderId)}`);
-                    if (proxyRes.ok) {
-                        const proxyData = await proxyRes.json().catch(() => null);
-                        if (proxyData && proxyData.name) return { ok: true, result: proxyData };
+                    const proxyData = await proxyRes.json().catch(() => null);
+                    if (proxyRes.ok && proxyData && proxyData.name) {
+                        return { ok: true, result: proxyData };
                     }
+                    if (proxyData?.error) lastError = proxyData;
                 } catch {}
             }
             const apiKey = getActiveDriveApiKey();
             if (apiKey) {
-                const res = await nativeFetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(folderId)}?fields=id,name&supportsAllDrives=true&includeItemsFromAllDrives=true&key=${encodeURIComponent(apiKey)}`);
-                if (res.ok) return { ok: true, result: await res.json() };
+                const res = await nativeFetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(folderId)}?fields=id,name,trashed&supportsAllDrives=true&includeItemsFromAllDrives=true&key=${encodeURIComponent(apiKey)}`);
+                const data = await res.json().catch(() => ({}));
+                if (res.ok && data?.trashed) {
+                    return { ok: false, result: { error: { code: 'DRIVE_NOT_FOUND', status: 404, message: 'Thư mục Google Drive đã bị xóa hoặc đang nằm trong thùng rác.' } } };
+                }
+                if (res.ok) return { ok: true, result: data };
+                if (res.status === 404) {
+                    return { ok: false, result: { error: { code: 'DRIVE_NOT_FOUND', status: 404, message: 'Thư mục Google Drive đã bị xóa hoặc không còn tồn tại.' } } };
+                }
+                if (res.status === 401 || res.status === 403) {
+                    return { ok: false, result: { error: { code: 'DRIVE_FORBIDDEN', status: 403, message: 'Thư mục Google Drive đang ở chế độ riêng tư hoặc không có quyền truy cập.' } } };
+                }
             }
-            return { ok: true, result: { id: folderId, name: `Album Google Drive (${folderId.slice(0, 8)})` } };
+            if (lastError) return { ok: false, result: lastError };
+            return { ok: true, result: { id: folderId, name: existing?.name || `Album Google Drive (${folderId.slice(0, 8)})` } };
         }
         const response = await nativeFetch(`${CONFIG.endpoint}?drive_proxy=meta&folder_id=${encodeURIComponent(folderId)}`);
         return { ok: response.ok, result: await response.json() };
@@ -2064,7 +2090,7 @@
         if (await ensureBackendMode()) {
             const state = loadMockState();
             const folder = state.driveFolders[folderId];
-            if (folder && !folder.isFallbackDemo && Array.isArray(folder.files) && folder.files.length > 0) {
+            if (/^demo-/i.test(String(folderId)) && folder && !folder.isFallbackDemo && Array.isArray(folder.files)) {
                 return {
                     ok: true,
                     result: {
@@ -2075,27 +2101,27 @@
                 };
             }
 
+            let lastError = null;
             // 1. Ưu tiên đọc trực tiếp thư mục Google Drive công khai qua Cloudflare Pages Function (/api/drive)
             if (global.location.protocol !== 'file:' && !/^demo-|^upload-/i.test(String(folderId))) {
                 try {
                     const ptQuery = pageToken ? `&page_token=${encodeURIComponent(pageToken)}` : '';
                     const proxyRes = await nativeFetch(`/api/drive?mode=list&folder_id=${encodeURIComponent(folderId)}${ptQuery}`);
-                    if (proxyRes.ok) {
-                        const proxyData = await proxyRes.json().catch(() => null);
-                        if (proxyData && Array.isArray(proxyData.files) && proxyData.files.length > 0) {
-                            if (folder && folder.isFallbackDemo) {
-                                delete state.driveFolders[folderId];
-                                saveMockState(state);
+                    const proxyData = await proxyRes.json().catch(() => null);
+                    if (proxyRes.ok && proxyData && Array.isArray(proxyData.files)) {
+                        const syncInfo = reconcileDriveFolderState(state, folderId, proxyData.files, pageToken);
+                        return {
+                            ok: true,
+                            result: {
+                                ...proxyData,
+                                files: proxyData.files.map(enrichDriveFileUrls),
+                                isFallbackDemo: false,
+                                syncInfo
                             }
-                            return {
-                                ok: true,
-                                result: {
-                                    ...proxyData,
-                                    files: proxyData.files.map(enrichDriveFileUrls),
-                                    isFallbackDemo: false
-                                }
-                            };
-                        }
+                        };
+                    }
+                    if (proxyData?.error) {
+                        lastError = proxyData;
                     }
                 } catch {}
             }
@@ -2108,52 +2134,50 @@
                 const url = `https://www.googleapis.com/drive/v3/files?q=${q}&fields=nextPageToken,files(id,name,mimeType,size,createdTime,modifiedTime,thumbnailLink,hasThumbnail,webContentLink)&pageSize=200&supportsAllDrives=true&includeItemsFromAllDrives=true${pt}&key=${encodeURIComponent(apiKey)}`;
                 const res = await nativeFetch(url);
                 const data = await res.json().catch(() => ({}));
-                if (res.ok && Array.isArray(data.files) && data.files.length > 0) {
-                    if (folder && folder.isFallbackDemo) {
-                        delete state.driveFolders[folderId];
-                        saveMockState(state);
+                if (res.ok && Array.isArray(data.files)) {
+                    if (data.files.length === 0 && !pageToken) {
+                        try {
+                            const metaRes = await nativeFetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(folderId)}?fields=id,trashed&supportsAllDrives=true&includeItemsFromAllDrives=true&key=${encodeURIComponent(apiKey)}`);
+                            const metaData = await metaRes.json().catch(() => null);
+                            if (metaRes.status === 404 || metaData?.trashed) {
+                                return { ok: false, result: { error: { code: 'DRIVE_NOT_FOUND', status: 404, message: 'Thư mục Google Drive đã bị xóa hoặc đang nằm trong thùng rác.' } } };
+                            }
+                        } catch {}
                     }
+                    const syncInfo = reconcileDriveFolderState(state, folderId, data.files, pageToken);
                     return {
                         ok: true,
                         result: {
                             ...data,
                             files: data.files.map(enrichDriveFileUrls),
-                            isFallbackDemo: false
+                            isFallbackDemo: false,
+                            syncInfo
                         }
                     };
                 }
+                if (res.status === 404) {
+                    return { ok: false, result: { error: { code: 'DRIVE_NOT_FOUND', status: 404, message: 'Thư mục Google Drive đã bị xóa hoặc không còn tồn tại.' } } };
+                }
+                if (res.status === 401 || res.status === 403) {
+                    return { ok: false, result: { error: { code: 'DRIVE_FORBIDDEN', status: 403, message: 'Thư mục Google Drive đang ở chế độ riêng tư hoặc không có quyền truy cập.' } } };
+                }
+                if (data?.error?.message) {
+                    lastError = { error: { code: 'DRIVE_ERROR', status: res.status, message: data.error.message } };
+                }
             }
 
-            // 3. Fallback: Tự động khởi tạo 12 ảnh demo để không bị màn hình lỗi nếu thư mục Drive đang để chế độ riêng tư
-            const albumObj = (state.albums || []).find(a => String(a.folder_id) === String(folderId));
-            const albumTitle = albumObj?.album_name || `Album ${folderId.slice(0, 8)}`;
-            const fallbackFiles = [
-                { id: `demo-${folderId}-01`, name: 'DSC_0101.JPG', mimeType: 'image/jpeg', category: 'Lễ gia tiên', createdTime: new Date().toISOString(), palette: ['#7f4f24', '#936639', '#ede0d4'] },
-                { id: `demo-${folderId}-02`, name: 'DSC_0102.JPG', mimeType: 'image/jpeg', category: 'Lễ gia tiên', createdTime: new Date().toISOString(), palette: ['#582f0e', '#936639', '#e6ccb2'] },
-                { id: `demo-${folderId}-03`, name: 'DSC_0103.JPG', mimeType: 'image/jpeg', category: 'Rước dâu', createdTime: new Date().toISOString(), palette: ['#2f4858', '#33658a', '#f6ae2d'] },
-                { id: `demo-${folderId}-04`, name: 'DSC_0104.JPG', mimeType: 'image/jpeg', category: 'Rước dâu', createdTime: new Date().toISOString(), palette: ['#3d5a80', '#98c1d9', '#ee6c4d'] },
-                { id: `demo-${folderId}-05`, name: 'DSC_0105.JPG', mimeType: 'image/jpeg', category: 'Sảnh tiệc cưới', createdTime: new Date().toISOString(), palette: ['#2b2d42', '#8d99ae', '#edf2f4'] },
-                { id: `demo-${folderId}-06`, name: 'DSC_0106.JPG', mimeType: 'image/jpeg', category: 'Sảnh tiệc cưới', createdTime: new Date().toISOString(), palette: ['#1d3557', '#457b9d', '#f1faee'] },
-                { id: `demo-${folderId}-07`, name: 'RAW_0107.JPG', mimeType: 'image/jpeg', category: 'Ảnh cổng - Concept', createdTime: new Date().toISOString(), palette: ['#264653', '#2a9d8f', '#e9c46a'] },
-                { id: `demo-${folderId}-08`, name: 'RAW_0108.JPG', mimeType: 'image/jpeg', category: 'Ảnh cổng - Concept', createdTime: new Date().toISOString(), palette: ['#6d597a', '#b56576', '#eaac8b'] },
-                { id: `demo-${folderId}-09`, name: 'IMG_0109.JPG', mimeType: 'image/jpeg', category: 'Ngoại cảnh Đà Lạt', createdTime: new Date().toISOString(), palette: ['#355070', '#6d597a', '#e56b6f'] },
-                { id: `demo-${folderId}-10`, name: 'IMG_0110.JPG', mimeType: 'image/jpeg', category: 'Ngoại cảnh Đà Lạt', createdTime: new Date().toISOString(), palette: ['#22223b', '#4a4e69', '#c9ada7'] },
-                { id: `demo-${folderId}-11`, name: 'IMG_0111.JPG', mimeType: 'image/jpeg', category: 'Studio Portrait', createdTime: new Date().toISOString(), palette: ['#343a40', '#6c757d', '#dee2e6'] },
-                { id: `demo-${folderId}-12`, name: 'IMG_0112.JPG', mimeType: 'image/jpeg', category: 'Studio Portrait', createdTime: new Date().toISOString(), palette: ['#212529', '#495057', '#adb5bd'] }
-            ];
-            state.driveFolders = state.driveFolders || {};
-            state.driveFolders[folderId] = {
-                name: albumTitle,
-                files: fallbackFiles,
-                isFallbackDemo: true
-            };
-            saveMockState(state);
+            if (lastError) {
+                return { ok: false, result: lastError };
+            }
+
             return {
-                ok: true,
+                ok: false,
                 result: {
-                    files: fallbackFiles.map(enrichDemoFile),
-                    nextPageToken: '',
-                    isFallbackDemo: true
+                    error: {
+                        code: 'DRIVE_ERROR',
+                        status: 400,
+                        message: 'Không thể đồng bộ dữ liệu từ Google Drive. Vui lòng kiểm tra lại đường link thư mục hoặc quyền chia sẻ công khai.'
+                    }
                 }
             };
         }
@@ -2207,11 +2231,13 @@
             const mode = urlObj.searchParams.get('drive_proxy');
             if (mode === 'meta') {
                 const { ok, result } = await driveMeta(urlObj.searchParams.get('folder_id') || '');
-                return new Response(JSON.stringify(result), { status: ok ? 200 : 400, headers: { 'Content-Type': 'application/json' } });
+                const errStatus = Number(result?.error?.status || 400);
+                return new Response(JSON.stringify(result), { status: ok ? 200 : errStatus, headers: { 'Content-Type': 'application/json' } });
             }
             if (mode === 'list') {
                 const { ok, result } = await driveList(urlObj.searchParams.get('folder_id') || '', urlObj.searchParams.get('page_token') || '');
-                return new Response(JSON.stringify(result), { status: ok ? 200 : 400, headers: { 'Content-Type': 'application/json' } });
+                const errStatus = Number(result?.error?.status || 400);
+                return new Response(JSON.stringify(result), { status: ok ? 200 : errStatus, headers: { 'Content-Type': 'application/json' } });
             }
             if (mode === 'download') {
                 const blob = await driveDownloadBlob(urlObj.searchParams.get('file_id') || '', init?.signal);

@@ -2149,12 +2149,14 @@ if (!previousPermission && window.__SHARED_ALBUM_ALLOW_SAVE__) {
 
             try {
                 const response = await fetch(`photowedding/app.php?drive_proxy=meta&folder_id=${encodeURIComponent(folderId)}`);
-                if (!response.ok) {
-                    const text = await response.text();
-                    throw new Error(`Google Drive API error (${response.status}): ${text.slice(0, 200)}`);
+                const result = await response.json().catch(() => null);
+                if (!response.ok || result?.error) {
+                    const err = new Error(result?.error?.message || `Google Drive API error (${response.status})`);
+                    err.code = result?.error?.code || (response.status === 404 ? 'DRIVE_NOT_FOUND' : (response.status === 403 || response.status === 401 ? 'DRIVE_FORBIDDEN' : 'DRIVE_ERROR'));
+                    err.status = Number(result?.error?.status || response.status || 400);
+                    throw err;
                 }
-                const result = await response.json();
-                const name = typeof result.name === 'string' && result.name.trim() !== ''
+                const name = typeof result?.name === 'string' && result.name.trim() !== ''
                     ? normalizeAlbumName(result.name)
                     : fallback;
                 albumNames[folderId] = name;
@@ -2162,6 +2164,7 @@ if (!previousPermission && window.__SHARED_ALBUM_ALLOW_SAVE__) {
                 return name;
             } catch (error) {
                 console.warn('Không thể lấy tên thư mục Google Drive.', error);
+                if (error?.code) throw error;
                 throw new Error('Google Drive không thể truy cập. Kiểm tra GOOGLE_API_KEY, quyền chia sẻ folder và định dạng folder ID.');
             }
         }
@@ -2467,44 +2470,53 @@ async function selectSavedAlbum(id) {
                 const albumName = await getDriveFolderName(folderId);
                 if (loadVersion !== albumLoadVersion) return;
                 setActiveAlbumName(albumName);
-                const cached = JSON.parse(sessionStorage.getItem(cacheKey) || 'null');
-                if (cached && cached.savedAt > Date.now() - PHOTO_CACHE_TTL) {
-                    state.photos = (cached.photos || []).map((photo, idx) => ({
-                        ...photo,
-                        id: String(photo.id),
-                        orderNumber: Number(photo.orderNumber || (idx + 1)),
-                        category: photo.category || albumName,
-                        folderPath: Array.isArray(photo.folderPath) ? photo.folderPath : []
-                    }));
-                } else {
-                    const deviceWidth = window.innerWidth;
-                    const thumbnailSize = deviceWidth <= 600 ? 180 : (deviceWidth <= 1024 ? 320 : 640);
-                    const files = await loadDriveImagesRecursively(folderId, new Set(), albumName);
-                    if (loadVersion !== albumLoadVersion) return;
 
-                    state.photos = files.map((f, idx) => ({
-                        id: f.id,
-                        orderNumber: idx + 1,
-                        name: f.name,
-                        category: f.category || albumName,
-                        folderPath: f.folderPath || [],
-                        modifiedTime: f.modifiedTime,
-                        size: Number(f.size || 0),
-                        webContentLink: f.webContentLink || '',
-                        thumbnailLink: f.thumbnailLink || '',
-                        thumbnailUrl: f.thumbnailUrl || '',
-                        fullUrl: f.fullUrl || '',
-                        thumbnail: f.thumbnailUrl || `https://lh3.googleusercontent.com/d/${encodeURIComponent(f.id)}=w${thumbnailSize}`,
-                        url: f.fullUrl || `https://lh3.googleusercontent.com/d/${encodeURIComponent(f.id)}=w2048`
-                    }));
-                    try {
-                        sessionStorage.setItem(cacheKey, JSON.stringify({ savedAt: Date.now(), photos: state.photos }));
-                    } catch (cacheError) {
-                        console.warn('Không thể lưu cache danh sách ảnh.', cacheError);
-                    }
+                const deviceWidth = window.innerWidth;
+                const thumbnailSize = deviceWidth <= 600 ? 180 : (deviceWidth <= 1024 ? 320 : 640);
+                const files = await loadDriveImagesRecursively(folderId, new Set(), albumName);
+                if (loadVersion !== albumLoadVersion) return;
+
+                state.photos = files.map((f, idx) => ({
+                    id: f.id,
+                    orderNumber: idx + 1,
+                    name: f.name,
+                    category: f.category || albumName,
+                    folderPath: f.folderPath || [],
+                    modifiedTime: f.modifiedTime,
+                    size: Number(f.size || 0),
+                    webContentLink: f.webContentLink || '',
+                    thumbnailLink: f.thumbnailLink || '',
+                    thumbnailUrl: f.thumbnailUrl || '',
+                    fullUrl: f.fullUrl || '',
+                    thumbnail: f.thumbnailUrl || `https://lh3.googleusercontent.com/d/${encodeURIComponent(f.id)}=w${thumbnailSize}`,
+                    url: f.fullUrl || `https://lh3.googleusercontent.com/d/${encodeURIComponent(f.id)}=w2048`
+                }));
+                try {
+                    sessionStorage.setItem(cacheKey, JSON.stringify({ savedAt: Date.now(), photos: state.photos }));
+                } catch (cacheError) {
+                    console.warn('Không thể lưu cache danh sách ảnh.', cacheError);
                 }
 
                 if (loadVersion !== albumLoadVersion) return;
+                if (state.photos.length === 0) {
+                    document.getElementById('toolbar').style.display = 'none';
+                    document.getElementById('statistics').style.display = 'none';
+                    document.getElementById('photoGrid').style.display = 'none';
+                    const emptyEl = document.getElementById('emptyState');
+                    if (emptyEl) {
+                        emptyEl.style.display = 'block';
+                        emptyEl.innerHTML = `
+                            <div style="max-width:520px;margin:2.5rem auto;padding:2rem 1.5rem;text-align:center;border-radius:18px;background:var(--surface-soft,rgba(0,0,0,0.03));border:1.5px dashed var(--border,#ccc);">
+                                <div style="font-size:2.4rem;margin-bottom:.6rem;">📂</div>
+                                <h3 style="margin:0 0 .5rem;font-size:1.15rem;">Album hiện chưa có ảnh</h3>
+                                <p style="margin:0;font-size:.9rem;line-height:1.6;opacity:.8;">Thư mục Google Drive của album này hiện đang trống hoặc toàn bộ ảnh đã bị xóa. Vui lòng liên hệ Studio để cập nhật ảnh mới.</p>
+                            </div>
+                        `;
+                    }
+                    showToast('📂 Album hiện chưa có ảnh nào trên Google Drive.');
+                    return;
+                }
+
                 populateCategorySelect();
                 applyFilters();
                 updateStats();
@@ -2512,7 +2524,7 @@ async function selectSavedAlbum(id) {
                 document.getElementById('toolbar').style.display = 'flex';
                 document.getElementById('statistics').style.display = 'grid';
                 updateLightboxDownloadAvailability();
-                showToast(`✅ Đã tải ${state.photos.length} ảnh`);
+                showToast(`✅ Đã đồng bộ ${state.photos.length} ảnh từ Google Drive`);
                 
                 // Đồng bộ và đếm chính xác bình luận cho đúng album hiện tại
                 loadAllAlbumComments(loadVersion);
@@ -2524,7 +2536,36 @@ async function selectSavedAlbum(id) {
                 });
             } catch (err) {
                 console.error(err);
-                showDriveConfigError('Không thể kết nối Google Drive. Kiểm tra GOOGLE_API_KEY, chia sẻ thư mục và folder ID.', err);
+                try { sessionStorage.removeItem(cacheKey); } catch {}
+                if (loadVersion !== albumLoadVersion) return;
+                state.photos = [];
+                document.getElementById('toolbar').style.display = 'none';
+                document.getElementById('statistics').style.display = 'none';
+                document.getElementById('photoGrid').style.display = 'none';
+                const isNotFound = err?.code === 'DRIVE_NOT_FOUND' || err?.status === 404;
+                const isForbidden = err?.code === 'DRIVE_FORBIDDEN' || err?.status === 403;
+                const icon = isNotFound ? '🗑️📁' : (isForbidden ? '🔒📁' : '⚠️📁');
+                const heading = isNotFound
+                    ? 'Album đã bị xóa trên Google Drive'
+                    : (isForbidden ? 'Không có quyền xem album này' : 'Không thể tải album từ Google Drive');
+                const detail = isNotFound
+                    ? 'Thư mục Google Drive chứa album ảnh này đã bị xóa hoặc không còn tồn tại. Hệ thống không thể hiển thị ảnh — vui lòng liên hệ Studio để được cấp lại đường link mới.'
+                    : (isForbidden
+                        ? 'Thư mục Google Drive của album hiện đang ở chế độ riêng tư hoặc đã tắt quyền chia sẻ. Vui lòng liên hệ Studio mở lại quyền xem.'
+                        : (err?.message || 'Không thể kết nối tới Google Drive. Vui lòng thử tải lại trang hoặc liên hệ Studio.'));
+                const emptyEl = document.getElementById('emptyState');
+                if (emptyEl) {
+                    emptyEl.style.display = 'block';
+                    emptyEl.innerHTML = `
+                        <div style="max-width:560px;margin:2.5rem auto;padding:2.2rem 1.6rem;text-align:center;border-radius:18px;background:var(--surface-soft,rgba(0,0,0,0.03));border:1.5px dashed ${isNotFound ? '#ef4444' : 'var(--border,#ccc)'};">
+                            <div style="font-size:2.5rem;margin-bottom:.7rem;">${icon}</div>
+                            <h3 style="margin:0 0 .6rem;font-size:1.2rem;color:${isNotFound ? '#dc2626' : 'inherit'};">${heading}</h3>
+                            <p style="margin:0 0 1.25rem;font-size:.92rem;line-height:1.65;opacity:.85;">${detail}</p>
+                            <button type="button" onclick="window.location.reload()" style="padding:.65rem 1.35rem;border-radius:10px;border:none;background:var(--primary,#111827);color:#fff;font-weight:600;cursor:pointer;">🔄 Kiểm tra lại</button>
+                        </div>
+                    `;
+                }
+                showDriveConfigError(heading, err);
             } finally {
                 if (loadVersion === albumLoadVersion) {
                     document.getElementById('loadingText').style.display = 'none';
@@ -2593,14 +2634,15 @@ async function selectSavedAlbum(id) {
             do {
                 const token = pageToken ? `&page_token=${encodeURIComponent(pageToken)}` : '';
                 const response = await fetch(`photowedding/app.php?drive_proxy=list&folder_id=${encodeURIComponent(folderId)}${token}`);
-                if (!response.ok) {
-                    const text = await response.text();
-                    throw new Error(`Drive list error (${response.status}): ${text.slice(0, 200)}`);
+                const result = await response.json().catch(() => null);
+                if (!response.ok || result?.error) {
+                    const err = new Error(result?.error?.message || `Không thể tải dữ liệu Google Drive (${response.status}).`);
+                    err.code = result?.error?.code || (response.status === 404 ? 'DRIVE_NOT_FOUND' : (response.status === 403 || response.status === 401 ? 'DRIVE_FORBIDDEN' : 'DRIVE_ERROR'));
+                    err.status = Number(result?.error?.status || response.status || 400);
+                    throw err;
                 }
-                const result = await response.json();
-                if (result.error) throw new Error(result.error.message);
-                entries.push(...(result.files || []));
-                pageToken = result.nextPageToken || '';
+                entries.push(...(result?.files || []));
+                pageToken = result?.nextPageToken || '';
             } while (pageToken);
 
             const images = entries

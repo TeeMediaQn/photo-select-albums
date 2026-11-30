@@ -17,15 +17,11 @@
             <div>
                 <div class="album-icon" aria-hidden="true">＋</div>
                 <h2 class="album-name">Thêm album mới</h2>
-                <span class="album-date">Dán link thư mục Google Drive hoặc upload ảnh từ máy tính.</span>
+                <span class="album-date">Dán link thư mục Google Drive để đồng bộ ảnh tự động.</span>
                 <form class="add-album-form" id="addAlbumForm">
                     <input class="add-album-input" id="addAlbumInput" type="url" placeholder="https://drive.google.com/drive/folders/..." autocomplete="off" required>
                     <p class="add-album-message" id="addAlbumMessage" role="status"></p>
-                    <div style="display:flex;gap:.45rem;flex-wrap:wrap;">
-                        <button class="button button-primary add-album-submit" type="submit" style="flex:1;">Tải album Drive</button>
-                        <button class="button" id="uploadLocalPhotosBtn" type="button" style="flex:1;">📤 Upload ảnh</button>
-                    </div>
-                    <input type="file" id="uploadLocalPhotosInput" accept="image/*" multiple hidden>
+                    <button class="button button-primary add-album-submit" type="submit" style="width:100%;">Tải & Đồng bộ album Drive</button>
                 </form>
             </div>
         </article>`;
@@ -64,10 +60,6 @@
 
         albumsGrid.innerHTML = addAlbumCard + (albumCards || '<div class="empty">Chưa có album nào được lưu gần đây.</div>');
         document.getElementById('addAlbumForm').addEventListener('submit', addAlbumFromLink);
-        document.getElementById('uploadLocalPhotosBtn')?.addEventListener('click', () => {
-            document.getElementById('uploadLocalPhotosInput')?.click();
-        });
-        document.getElementById('uploadLocalPhotosInput')?.addEventListener('change', uploadAlbumFromFiles);
 
         albums.forEach((album, index) => {
             const title = albumsGrid.querySelector(`.album-card[data-album-index="${index}"] .album-name`);
@@ -158,54 +150,6 @@
             message.textContent = error.message || 'Không thể thêm album.';
         } finally {
             button.disabled = false;
-        }
-    }
-
-    async function uploadAlbumFromFiles(event) {
-        const files = Array.from(event.target.files || []);
-        if (!files.length) return;
-        const message = document.getElementById('addAlbumMessage');
-        const defaultName = `Album Upload (${new Date().toLocaleDateString('vi-VN')})`;
-        const albumName = (global.prompt('Nhập tên Album mới cho các ảnh vừa chọn:', defaultName) || '').trim();
-        if (!albumName) {
-            event.target.value = '';
-            return;
-        }
-        message.className = 'add-album-message';
-        message.textContent = `Đang tải lên ${files.length} ảnh...`;
-        try {
-            const uploadedFiles = await Promise.all(files.map((file, idx) => new Promise((resolve) => {
-                const reader = new FileReader();
-                reader.onload = () => resolve({
-                    id: `up-${Date.now()}-${idx}`,
-                    name: file.name || `IMG_${1001 + idx}.JPG`,
-                    size: file.size || 0,
-                    mimeType: file.type || 'image/jpeg',
-                    category: 'Ảnh tải lên',
-                    dataUrl: String(reader.result || '')
-                });
-                reader.onerror = () => resolve(null);
-                reader.readAsDataURL(file);
-            })));
-            const validFiles = uploadedFiles.filter(Boolean);
-            const folderId = `upload-${Date.now().toString(36)}`;
-            const { ok, result } = await API.callJson({
-                action: 'save_album',
-                album_name: albumName,
-                folder_id: folderId,
-                allow_save: true,
-                uploaded_files: validFiles
-            });
-            if (!ok || !result?.success) {
-                throw new Error(result?.message || 'Không thể tạo album từ ảnh tải lên.');
-            }
-            message.textContent = `Đã tạo album "${albumName}" với ${validFiles.length} ảnh!`;
-            await loadAlbums();
-        } catch (err) {
-            message.className = 'add-album-message error';
-            message.textContent = err.message || 'Lỗi khi tải ảnh lên.';
-        } finally {
-            event.target.value = '';
         }
     }
 

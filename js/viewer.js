@@ -19,14 +19,24 @@
         return file.fullUrl || `https://lh3.googleusercontent.com/d/${encodeURIComponent(String(file.id))}=w1600`;
     }
 
-    async function loadAlbumImages(folderId, visitedFolders = new Set(), category = 'Album') {
+    async function loadAlbumImages(folderId, visitedFolders = new Set(), category = 'Album', syncAccumulator = null) {
         if (visitedFolders.has(folderId)) return [];
         visitedFolders.add(folderId);
         const entries = [];
         let pageToken = '';
         do {
             const { ok, result } = await API.driveList(folderId, pageToken);
-            if (!ok || result.error) throw new Error(result.error?.message || 'Không thể tải ảnh album.');
+            if (!ok || result.error) {
+                const err = new Error(result?.error?.message || 'Không thể tải ảnh album từ Google Drive.');
+                err.code = result?.error?.code || 'DRIVE_ERROR';
+                err.status = result?.error?.status || 400;
+                throw err;
+            }
+            if (syncAccumulator && result.syncInfo && !pageToken) {
+                syncAccumulator.addedCount += Number(result.syncInfo.addedCount || 0);
+                syncAccumulator.removedCount += Number(result.syncInfo.removedCount || 0);
+                syncAccumulator.hasPreviousCache = syncAccumulator.hasPreviousCache || Boolean(result.syncInfo.hasPreviousCache);
+            }
             entries.push(...(Array.isArray(result.files) ? result.files : []));
             pageToken = result.nextPageToken || '';
         } while (pageToken);
@@ -36,7 +46,7 @@
             .map(file => ({ ...file, category: file.category || category }));
         const folders = entries.filter(file => file.mimeType === 'application/vnd.google-apps.folder');
         const nestedImages = await Promise.all(
-            folders.map(folder => loadAlbumImages(folder.id, visitedFolders, folder.name || category))
+            folders.map(folder => loadAlbumImages(folder.id, visitedFolders, folder.name || category, syncAccumulator))
         );
         return images.concat(...nestedImages);
     }
@@ -283,7 +293,8 @@
         albumViewer.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
         try {
-            const files = await loadAlbumImages(album.folder_id);
+            const syncSummary = { addedCount: 0, removedCount: 0, hasPreviousCache: false };
+            const files = await loadAlbumImages(album.folder_id, new Set(), 'Album', syncSummary);
             state.viewerFiles = files;
             await loadViewerAlbumComments();
             const categories = [...new Set(files.map(file => file.category).filter(Boolean))];
@@ -295,15 +306,30 @@
                 if (!availableFileIds.has(fileId)) state.selectedViewerFiles.delete(fileId);
             });
 
+            const syncParts = [];
+            if (syncSummary.addedCount > 0) syncParts.push(`+${syncSummary.addedCount} ảnh mới`);
+            if (syncSummary.removedCount > 0) syncParts.push(`-${syncSummary.removedCount} ảnh đã xóa trên Drive`);
+            const syncNote = syncParts.length ? ` · 🔄 Đồng bộ: ${syncParts.join(', ')}` : '';
+
             if (!files.length) {
-                albumViewerGrid.innerHTML = '<div class="viewer-empty">Album chưa có ảnh để hiển thị.</div>';
-                albumViewerStatus.textContent = 'Không có ảnh';
+                albumViewerStatus.textContent = `0 ảnh${syncNote}`;
+                albumViewerGrid.innerHTML = `
+                    <div class="viewer-empty" style="max-width: 620px; margin: 2rem auto; text-align: center; padding: 2rem 1.6rem; background: var(--surface-soft, rgba(0,0,0,0.03)); border: 1.5px dashed var(--border, #ccc); border-radius: 18px;">
+                        <div style="font-size: 2.2rem; margin-bottom: .6rem;">📂</div>
+                        <h3 style="margin: 0 0 .5rem; font-size: 1.12rem; font-weight: 700; color: var(--text);">Thư mục Google Drive chưa có ảnh</h3>
+                        <p style="margin: 0 0 1.2rem; font-size: .88rem; line-height: 1.6; color: var(--muted);">Thư mục này hiện đang trống hoặc toàn bộ ảnh đã bị xóa khỏi Google Drive. Hãy thêm ảnh mới vào Drive rồi bấm <strong>Đồng bộ Drive</strong>.</p>
+                        <button type="button" class="button button-primary" id="viewerRetrySyncEmptyBtn" style="padding: .6rem 1.2rem;">🔄 Đồng bộ Drive ngay</button>
+                    </div>
+                `;
+                document.getElementById('viewerRetrySyncEmptyBtn')?.addEventListener('click', () => {
+                    global.PhotoSelectViewer.openAlbumInline(album);
+                });
+                renderGuestSelectionsPanel(state.viewerSelectionRecords || [], state.viewerSelectionSummary || {});
                 return;
             }
-            albumViewerStatus.textContent = `${files.length} ảnh · ❤️ ${state.selectedViewerFiles.size} ảnh khách đã chọn`;
+            albumViewerStatus.textContent = `${files.length} ảnh · ❤️ ${state.selectedViewerFiles.size} ảnh khách đã chọn${syncNote}`;
             renderGuestSelectionsPanel(state.viewerSelectionRecords || [], state.viewerSelectionSummary || {});
 
-            // Thông báo thân thiện khi album đang hiển thị ảnh mẫu
             const isDemo = files.some(f => String(f.id || '').startsWith('demo-') || String(f.id || '').startsWith('img-dl-') || String(f.id || '').startsWith('img-tc-') || String(f.id || '').startsWith('img-st-'));
             let demoNoticeEl = document.getElementById('viewerDemoNotice');
             if (isDemo) {
@@ -313,120 +339,49 @@
                     demoNoticeEl.style.cssText = 'margin: .75rem 0 1rem; padding: .75rem 1.15rem; background: var(--surface-soft, rgba(0,0,0,0.03)); border: 1.5px dashed var(--border, #ccc); border-radius: 14px; display: flex; align-items: center; justify-content: space-between; font-size: .88rem; gap: .75rem; flex-wrap: wrap;';
                     albumViewerGrid.parentElement.insertBefore(demoNoticeEl, albumViewerGrid);
                 }
-                demoNoticeEl.innerHTML = `
-                    <span>💡 <strong>Album đang dùng bộ ảnh mẫu</strong> để bạn trải nghiệm chọn ảnh, lọc ảnh và xuất file .txt. Bạn có thể tải ảnh thật từ máy tính bất kỳ lúc nào!</span>
-                    <button type="button" class="button button-primary" id="viewerNoticeUploadBtn" style="padding: .45rem .95rem; font-size: .82rem; font-weight: 700;">📤 Tải ảnh thật từ máy tính</button>
-                `;
-                document.getElementById('viewerNoticeUploadBtn')?.addEventListener('click', () => {
-                    document.getElementById('viewerInlineFileInput')?.click();
-                });
+                demoNoticeEl.innerHTML = `<span>💡 <strong>Album mẫu (Demo)</strong> — Dữ liệu mẫu để trải nghiệm xem, chọn ảnh và xuất file .txt. Để đồng bộ ảnh thật, hãy thêm album bằng link thư mục Google Drive.</span>`;
             } else if (demoNoticeEl) {
                 demoNoticeEl.remove();
             }
 
             renderViewerPhotos();
-
-            // Khởi tạo input upload ảnh ẩn sẵn sàng cho mọi thao tác tải ảnh vào album này
-            let fileInput = document.getElementById('viewerInlineFileInput');
-            if (!fileInput) {
-                fileInput = document.createElement('input');
-                fileInput.type = 'file';
-                fileInput.id = 'viewerInlineFileInput';
-                fileInput.accept = 'image/*';
-                fileInput.multiple = true;
-                fileInput.hidden = true;
-                document.body.appendChild(fileInput);
-            }
-            fileInput.onchange = async (e) => {
-                const selectedFiles = Array.from(e.target.files || []);
-                if (!selectedFiles.length) return;
-                albumViewerStatus.textContent = `Đang tải lên ${selectedFiles.length} ảnh...`;
-                try {
-                    const uploaded = await Promise.all(selectedFiles.map((file, idx) => new Promise(res => {
-                        const r = new FileReader();
-                        r.onload = () => res({
-                            id: `up-${Date.now()}-${idx}`,
-                            name: file.name,
-                            size: file.size,
-                            mimeType: file.type || 'image/jpeg',
-                            dataUrl: String(r.result || '')
-                        });
-                        r.onerror = () => res(null);
-                        r.readAsDataURL(file);
-                    })));
-                    const valid = uploaded.filter(Boolean);
-                    await API.callJson({
-                        action: 'save_album',
-                        folder_id: album.folder_id,
-                        album_name: album.album_name,
-                        allow_save: true,
-                        uploaded_files: valid
-                    });
-                    global.PhotoSelectViewer.openAlbumInline(album);
-                } catch (err) {
-                    alert('Lỗi tải ảnh: ' + (err.message || err));
-                }
-            };
-
-            // Hỗ trợ Kéo & Thả ảnh trực tiếp vào khu vực hiển thị ảnh
-            albumViewerGrid.ondragover = (e) => {
-                e.preventDefault();
-                albumViewerGrid.style.outline = '2px dashed var(--primary, #3b82f6)';
-            };
-            albumViewerGrid.ondragleave = () => {
-                albumViewerGrid.style.outline = '';
-            };
-            albumViewerGrid.ondrop = async (e) => {
-                e.preventDefault();
-                albumViewerGrid.style.outline = '';
-                const files = Array.from(e.dataTransfer?.files || []).filter(f => f.type.startsWith('image/'));
-                if (!files.length) return;
-                albumViewerStatus.textContent = `Đang tải lên ${files.length} ảnh thả vào album...`;
-                try {
-                    const uploaded = await Promise.all(files.map((file, idx) => new Promise(res => {
-                        const r = new FileReader();
-                        r.onload = () => res({
-                            id: `up-${Date.now()}-${idx}`,
-                            name: file.name,
-                            size: file.size,
-                            mimeType: file.type || 'image/jpeg',
-                            dataUrl: String(r.result || '')
-                        });
-                        r.onerror = () => res(null);
-                        r.readAsDataURL(file);
-                    })));
-                    const valid = uploaded.filter(Boolean);
-                    await API.callJson({
-                        action: 'save_album',
-                        folder_id: album.folder_id,
-                        album_name: album.album_name,
-                        allow_save: true,
-                        uploaded_files: valid
-                    });
-                    global.PhotoSelectViewer.openAlbumInline(album);
-                } catch (err) {
-                    alert('Lỗi tải ảnh: ' + (err.message || err));
-                }
-            };
         } catch (error) {
-            albumViewerStatus.textContent = 'Không thể tải ảnh';
+            const isNotFound = error?.code === 'DRIVE_NOT_FOUND' || error?.status === 404;
+            const isForbidden = error?.code === 'DRIVE_FORBIDDEN' || error?.status === 403;
+            const icon = isNotFound ? '🗑️📁' : (isForbidden ? '🔒📁' : '📁⚠️');
+            const title = isNotFound
+                ? 'Album đã bị xóa trên Google Drive'
+                : (isForbidden ? 'Không có quyền truy cập thư mục Drive' : 'Không thể tải ảnh từ Google Drive');
+            const description = isNotFound
+                ? 'Thư mục Google Drive liên kết với album này đã bị xóa, đưa vào thùng rác hoặc không còn tồn tại. Hệ thống không cho phép xem để tránh hiển thị dữ liệu sai lệch.'
+                : (isForbidden
+                    ? 'Thư mục Google Drive đang ở chế độ riêng tư hoặc đã tắt quyền "Bất kỳ ai có đường liên kết đều có thể xem".'
+                    : (error.message || 'Lỗi kết nối tới thư mục Google Drive.'));
+            albumViewerStatus.textContent = isNotFound ? 'Album đã bị xóa trên Drive' : 'Không thể đồng bộ Google Drive';
             albumViewerGrid.innerHTML = `
-                <div class="viewer-empty" style="max-width: 640px; margin: 2rem auto; text-align: center; padding: 2.2rem 1.8rem; background: var(--surface-soft, rgba(0,0,0,0.03)); border: 1.5px dashed var(--border, #ccc); border-radius: 18px;">
-                    <div style="font-size: 2.4rem; margin-bottom: .75rem;">📁⚠️</div>
-                    <h3 style="margin: 0 0 .6rem; font-size: 1.18rem; font-weight: 700; color: var(--text);">Không thể tải ảnh từ Google Drive</h3>
-                    <p style="margin: 0 0 1.35rem; font-size: .88rem; line-height: 1.6; color: var(--muted);">${error.message || 'Lỗi kết nối tới thư mục Google Drive.'}</p>
+                <div class="viewer-empty" style="max-width: 640px; margin: 2rem auto; text-align: center; padding: 2.2rem 1.8rem; background: var(--surface-soft, rgba(0,0,0,0.03)); border: 1.5px dashed ${isNotFound ? '#ef4444' : 'var(--border, #ccc)'}; border-radius: 18px;">
+                    <div style="font-size: 2.4rem; margin-bottom: .75rem;">${icon}</div>
+                    <h3 style="margin: 0 0 .6rem; font-size: 1.18rem; font-weight: 700; color: ${isNotFound ? '#dc2626' : 'var(--text)'};">${title}</h3>
+                    <p style="margin: 0 0 1.35rem; font-size: .88rem; line-height: 1.6; color: var(--muted);">${description}</p>
                     <div style="display: flex; gap: .75rem; justify-content: center; flex-wrap: wrap;">
-                        <button type="button" class="button button-primary" id="viewerUploadPhotosInlineBtn" style="padding: .65rem 1.25rem; font-weight: 700;">
-                            📤 Upload ảnh trực tiếp vào Album này
+                        <button type="button" class="button button-primary" id="viewerRetrySyncBtn" style="padding: .65rem 1.25rem; font-weight: 700;">
+                            🔄 Kiểm tra & Đồng bộ lại
                         </button>
+                        ${isNotFound ? `<button type="button" class="button" id="viewerDeleteBrokenAlbumBtn" style="padding: .65rem 1.25rem; color: #dc2626; border-color: rgba(220,38,38,.35);">🗑️ Xóa album này</button>` : ''}
                         <button type="button" class="button" id="viewerOpenSettingsBtn" style="padding: .65rem 1.25rem;">
                             ⚙️ Cài đặt Google Drive API Key
                         </button>
                     </div>
                 </div>
             `;
-            document.getElementById('viewerUploadPhotosInlineBtn')?.addEventListener('click', () => {
-                document.getElementById('viewerInlineFileInput')?.click();
+            document.getElementById('viewerRetrySyncBtn')?.addEventListener('click', () => {
+                global.PhotoSelectViewer.openAlbumInline(album);
+            });
+            document.getElementById('viewerDeleteBrokenAlbumBtn')?.addEventListener('click', async () => {
+                if (!confirm(`Xóa album "${album.album_name || 'này'}" khỏi danh sách vì thư mục Drive đã bị xóa?`)) return;
+                await API.callJson({ action: 'delete_album', album_id: album.id, folder_id: album.folder_id });
+                document.getElementById('closeViewerBtn')?.click();
+                global.PhotoSelectAlbums?.loadAlbums?.();
             });
             document.getElementById('viewerOpenSettingsBtn')?.addEventListener('click', () => {
                 document.getElementById('settingsBtn')?.click() || document.querySelector('.header-btn[title="Cài đặt"]')?.click();
@@ -546,6 +501,12 @@
             document.getElementById('viewerComments').textContent = error.message || 'Không thể gửi bình luận.';
         }
     }
+
+    document.getElementById('viewerSyncDriveBtn')?.addEventListener('click', () => {
+        if (state.currentViewerAlbum) {
+            openAlbumInline(state.currentViewerAlbum);
+        }
+    });
 
     global.PhotoSelectViewer = {
         openAlbumInline,
