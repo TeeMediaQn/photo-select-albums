@@ -7,8 +7,29 @@
    ===================================================================== */
 
 html:has(body.pf-has-shell) {
-    overflow-y: scroll;
     scrollbar-gutter: stable;
+}
+
+body.pf-has-shell {
+    overflow-y: visible !important;
+}
+
+html:has(body.pf-has-shell)::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+html:has(body.pf-has-shell)::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+html:has(body.pf-has-shell)::-webkit-scrollbar-thumb {
+    background: rgba(20, 20, 23, 0.18);
+    border-radius: 999px;
+}
+
+html:has(body.pf-has-shell)::-webkit-scrollbar-thumb:hover {
+    background: rgba(20, 20, 23, 0.35);
 }
 
 body.pf-has-shell > header.pf-topbar,
@@ -46,12 +67,7 @@ body.pf-has-shell > header.pf-topbar {
     box-shadow: none !important;
 }
 
-:root[data-dashboard-theme="dark"] html:has(body.pf-has-shell) {
-    overflow-y: scroll;
-    scrollbar-gutter: stable;
-}
-
-body.pf-has-shell > header.pf-topbar,
+:root[data-dashboard-theme="dark"] body.pf-has-shell > header.pf-topbar,
 body[data-theme="dark"].pf-has-shell > header.pf-topbar {
     border-bottom-color: rgba(255, 255, 255, 0.12) !important;
     background: rgba(14, 14, 18, 0.92) !important;
