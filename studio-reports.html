@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0&display=block" rel="stylesheet">
-    <script src="js/theme-init.js?v=20261201shell2"></script>
+    <script src="js/theme-init.js?v=20261201qa1"></script>
     <link rel="stylesheet" href="css/tokens.css?v=20261130a">
     <link rel="stylesheet" href="css/layout.css?v=20261201fix2">
     <link rel="stylesheet" href="css/modals.css?v=20261130a">
@@ -31,19 +31,24 @@
         .report-chart-tooltip { position: absolute; pointer-events: none; padding: .5rem .7rem; border-radius: 10px; background: #141417; color: #FFFFFF; font-size: .74rem; line-height: 1.45; box-shadow: 0 10px 26px rgba(0,0,0,.28); opacity: 0; transform: translate(-50%, -8px); transition: opacity .15s ease; z-index: 10; white-space: nowrap; }
         .report-chart-tooltip.is-visible { opacity: 1; }
         .report-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .95rem; margin-bottom: 1.4rem; }
+        .report-kpis .summary-card { min-width: 0; overflow: hidden; padding: 1.05rem 1.1rem; }
+        .report-kpis .summary-value { font-size: clamp(1.15rem, 1.5vw, 1.55rem); line-height: 1.25; white-space: nowrap; font-variant-numeric: tabular-nums; }
         .report-bars { display: grid; gap: .75rem; }
         .report-bar-row { display: grid; gap: .3rem; }
         .report-bar-head { display: flex; justify-content: space-between; font-size: .8rem; font-weight: 700; }
         .report-bar-track { height: 10px; border-radius: 99px; background: var(--surface-soft); overflow: hidden; }
         .report-bar-fill { height: 100%; border-radius: inherit; background: var(--accent); transition: width .3s ease; }
         .report-table { width: 100%; border-collapse: collapse; font-size: .82rem; }
-        .report-table th, .report-table td { padding: .65rem .5rem; border-bottom: 1px solid var(--border); text-align: left; }
-        .report-table th { color: var(--muted); font-size: .72rem; text-transform: uppercase; }
-        @media (max-width: 900px) { .reports-grid { grid-template-columns: 1fr; } .report-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        .report-table th, .report-table td { padding: .65rem .6rem; border-bottom: 1px solid var(--border); text-align: left; }
+        .report-table th { color: var(--muted); font-size: .72rem; text-transform: uppercase; white-space: nowrap; }
+        .report-table td:first-child, .report-table td:nth-child(3), .report-table td:nth-child(4) { white-space: nowrap; }
+        .report-table td:nth-child(2) { min-width: 145px; white-space: normal; }
+        @media (max-width: 1240px) { .report-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        @media (max-width: 900px) { .reports-grid { grid-template-columns: 1fr; } }
         @media (max-width: 560px) { .report-kpis { grid-template-columns: 1fr; } }
     </style>
     <link rel="stylesheet" href="css/redesign.css?v=20261201a">
-    <link rel="stylesheet" href="css/shell.css?v=20261201shell2">
+    <link rel="stylesheet" href="css/shell.css?v=20261201qa1">
     <script src="js/shell.js?v=20261201shell2"></script>
 </head>
 <body>

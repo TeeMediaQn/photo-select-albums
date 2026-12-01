@@ -4217,7 +4217,7 @@ body.customer-view .customer-album-title span {
     color: #666b70 !important;
 }
 
-body.customer-view .customer-album-title h1,
+body.customer-view .customer-album-title:not(.has-hero-media) h1,
 body.customer-view .stat-value,
 body.customer-view .lightbox-caption,
 body.customer-view .share-modal-content h3 {
@@ -6733,9 +6733,34 @@ body.portfolio-public-page .portfolio-contact-card .photo-ad-eyebrow {
 }
 
 /* Guest Shared Album (?share=) Harmonization */
-body.customer-view .customer-album-title.has-hero-media h1#customerAlbumTitle {
+body.customer-view .customer-album-title.has-hero-media h1#customerAlbumTitle,
+body.customer-view .guest-hero-showcase h1#customerAlbumTitle {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
     font-family: var(--atelier-display);
     font-size: clamp(2.1rem, 4.2vw, 3.2rem);
+}
+
+body.customer-view .guest-hero-showcase,
+body.customer-view .guest-hero-strip-wrap,
+body.customer-view .guest-selection-dock,
+body.customer-view .toolbar,
+body.customer-view .filter-controls,
+body.customer-view .statistics {
+    max-width: 100%;
+    min-width: 0;
+}
+
+@media (min-width: 769px) {
+    body.customer-view .container {
+        padding-left: clamp(1rem, 3vw, 2.5rem);
+        padding-right: clamp(3.6rem, 4.8vw, 4.4rem);
+    }
+
+    body.customer-view .page-jump-controls {
+        right: 0.75rem;
+        opacity: 0.88;
+    }
 }
 
 body.customer-view .guest-hero-thumb-btn.is-active {
@@ -7281,6 +7306,31 @@ body.portfolio-public-page .portfolio-photo-card--pure img {
         transform: none;
         opacity: 0.9;
     }
+
+    body.customer-view .page-jump-controls {
+        top: auto;
+        right: auto;
+        left: 0.65rem;
+        bottom: 0.75rem;
+        flex-direction: row;
+        gap: 0.35rem;
+        padding: 0.25rem 0.35rem;
+        border-radius: 999px;
+        background: rgba(20, 20, 23, 0.72);
+        backdrop-filter: blur(8px);
+        transform: none;
+        opacity: 0.92;
+    }
+
+    body.customer-view .page-jump-btn {
+        width: 32px;
+        height: 32px;
+        font-size: 0.85rem;
+        background: rgba(255, 255, 255, 0.12);
+        color: #ffffff;
+        border-color: rgba(255, 255, 255, 0.22);
+        box-shadow: none;
+    }
 }
 
 
@@ -7372,4 +7422,117 @@ body.portfolio-public-page .portfolio-photo-card--pure img {
         padding: 0 0.9rem !important;
         box-sizing: border-box !important;
     }
+}
+
+/* =====================================================
+   HOME STUDIO SETUP DARK MODE SUPPORT
+   Matches tokens.css / redesign.css dark palette (#0B0B0D / #141418)
+   ===================================================== */
+:root[data-dashboard-theme="dark"],
+body[data-theme="dark"] {
+    --atelier-ivory: #0B0B0D;
+    --atelier-paper: #141418;
+    --atelier-linen: #1C1C22;
+    --atelier-espresso: #F5F5F7;
+    --atelier-taupe: #A1A1AE;
+    --atelier-copper: #D6B07B;
+    --atelier-champagne: #E8CAA0;
+    --atelier-line: rgba(255, 255, 255, 0.12);
+}
+
+:root[data-dashboard-theme="dark"] body.studio-home-view,
+body[data-theme="dark"].studio-home-view {
+    background:
+        radial-gradient(ellipse 70% 40% at 15% -10%, rgba(214, 176, 123, 0.08), transparent 60%),
+        #0B0B0D !important;
+    color: #F5F5F7 !important;
+}
+
+:root[data-dashboard-theme="dark"] body.studio-home-view .header-left,
+:root[data-dashboard-theme="dark"] body.studio-home-view .pf-brand,
+:root[data-dashboard-theme="dark"] body.studio-home-view .pf-brand span {
+    color: #F5F5F7 !important;
+}
+
+:root[data-dashboard-theme="dark"] body.studio-home-view .setup-page-heading h1,
+:root[data-dashboard-theme="dark"] body.studio-home-view .setup-section-head h2,
+:root[data-dashboard-theme="dark"] body.studio-home-view .setup-curator-head h2,
+:root[data-dashboard-theme="dark"] body.studio-home-view .setup-summary-value,
+:root[data-dashboard-theme="dark"] body.studio-home-view .setup-album-card h3,
+:root[data-dashboard-theme="dark"] body.studio-home-view .setup-tray-meta strong,
+:root[data-dashboard-theme="dark"] body.studio-home-view .setup-editor-head h3,
+:root[data-dashboard-theme="dark"] body.studio-home-view .setup-editor-switch span {
+    color: #F5F5F7 !important;
+}
+
+:root[data-dashboard-theme="dark"] body.studio-home-view .setup-page-heading p,
+:root[data-dashboard-theme="dark"] body.studio-home-view .setup-section-head p,
+:root[data-dashboard-theme="dark"] body.studio-home-view .setup-curator-head p,
+:root[data-dashboard-theme="dark"] body.studio-home-view .setup-summary-label,
+:root[data-dashboard-theme="dark"] body.studio-home-view .setup-album-sub,
+:root[data-dashboard-theme="dark"] body.studio-home-view .setup-tray-meta small,
+:root[data-dashboard-theme="dark"] body.studio-home-view .setup-empty-card,
+:root[data-dashboard-theme="dark"] body.studio-home-view .setup-album-editor label {
+    color: #A1A1AE !important;
+}
+
+:root[data-dashboard-theme="dark"] body.studio-home-view .setup-panel,
+:root[data-dashboard-theme="dark"] body.studio-home-view .setup-tray-panel,
+:root[data-dashboard-theme="dark"] body.studio-home-view .setup-summary-card,
+:root[data-dashboard-theme="dark"] body.studio-home-view .setup-album-editor {
+    background: #141418 !important;
+    border-color: rgba(255, 255, 255, 0.12) !important;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42) !important;
+}
+
+:root[data-dashboard-theme="dark"] body.studio-home-view .setup-album-card,
+:root[data-dashboard-theme="dark"] body.studio-home-view .setup-tray-item,
+:root[data-dashboard-theme="dark"] body.studio-home-view .setup-empty-card {
+    background: #1C1C22 !important;
+    border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+:root[data-dashboard-theme="dark"] body.studio-home-view .setup-album-card.is-active {
+    background: #23201A !important;
+    border-color: #D6B07B !important;
+}
+
+:root[data-dashboard-theme="dark"] body.studio-home-view .setup-btn,
+:root[data-dashboard-theme="dark"] body.studio-home-view .setup-filter-chip,
+:root[data-dashboard-theme="dark"] body.studio-home-view .setup-source-select,
+:root[data-dashboard-theme="dark"] body.studio-home-view .setup-curator-controls input[type="search"],
+:root[data-dashboard-theme="dark"] body.studio-home-view .setup-album-editor input[type="text"],
+:root[data-dashboard-theme="dark"] body.studio-home-view .setup-album-editor input[type="number"],
+:root[data-dashboard-theme="dark"] body.studio-home-view .setup-album-editor select,
+:root[data-dashboard-theme="dark"] body.studio-home-view .setup-tray-cover-btn {
+    background: #1C1C22 !important;
+    border-color: rgba(255, 255, 255, 0.16) !important;
+    color: #F5F5F7 !important;
+}
+
+:root[data-dashboard-theme="dark"] body.studio-home-view .setup-btn.is-primary,
+:root[data-dashboard-theme="dark"] body.studio-home-view .setup-filter-chip.is-active {
+    background: linear-gradient(135deg, #E2BE89 0%, #CFA66E 100%) !important;
+    border-color: #D6B07B !important;
+    color: #141417 !important;
+}
+
+:root[data-dashboard-theme="dark"] body.studio-home-view .setup-status-pill {
+    background: rgba(255, 255, 255, 0.08) !important;
+    color: #D4D4DC !important;
+}
+
+:root[data-dashboard-theme="dark"] body.studio-home-view .setup-album-toggle,
+:root[data-dashboard-theme="dark"] body.studio-home-view .setup-album-count-badge {
+    color: #D4D4DC !important;
+}
+
+:root[data-dashboard-theme="dark"] body.studio-home-view .setup-album-count-badge {
+    background: rgba(255, 255, 255, 0.09) !important;
+}
+
+:root[data-dashboard-theme="dark"] body.studio-home-view .setup-tray-remove-btn {
+    background: #1C1C22 !important;
+    border-top-color: rgba(255, 255, 255, 0.1) !important;
+    color: #FCA5A5 !important;
 }

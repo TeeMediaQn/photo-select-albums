@@ -14,6 +14,9 @@
     function setDashboardTheme(theme) {
         if (theme !== 'sage' && theme !== 'dark') return;
         document.documentElement.dataset.dashboardTheme = theme === 'dark' ? 'dark' : 'light';
+        if (document.body) {
+            document.body.setAttribute('data-theme', theme === 'dark' ? 'dark' : 'sage');
+        }
         syncDashboardThemeButtons();
         try {
             const savedSettings = JSON.parse(localStorage.getItem('photoSelectInterfaceSettings') || '{}');

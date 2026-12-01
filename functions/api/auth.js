@@ -16,6 +16,29 @@ export async function onRequest(context) {
     const url = new URL(request.url);
     const action = (url.searchParams.get('action') || 'me').toLowerCase();
 
+    // If D1 or JWT_SECRET is not provisioned in this environment (e.g. static/KV preview),
+    // return a non-error fallback signal so client workspace auth does not trigger HTTP 500.
+    const hasJwtSecret = Boolean(env && env.JWT_SECRET && String(env.JWT_SECRET).trim());
+    if (!env.DB || !hasJwtSecret) {
+        if (action === 'logout') {
+            return jsonResponse(
+                { success: true, message: 'Đã đăng xuất' },
+                200,
+                { 'Set-Cookie': buildClearSessionCookie() }
+            );
+        }
+        return jsonResponse(
+            {
+                success: false,
+                serverAuthConfigured: false,
+                authenticated: false,
+                user: null,
+                message: 'Sử dụng xác thực workspace hiện tại.'
+            },
+            200
+        );
+    }
+
     let secret;
     try {
         secret = getJwtSecret(env);

@@ -54,8 +54,10 @@ body.pf-has-shell .pf-brand {
 }
 
 :root[data-dashboard-theme="dark"] body.pf-has-shell .pf-brand,
+:root[data-dashboard-theme="dark"] body.pf-has-shell .pf-brand span,
+:root[data-dashboard-theme="dark"] body.pf-has-shell > header.pf-topbar .header-left,
 body[data-theme="dark"].pf-has-shell .pf-brand {
-    color: #F5F2EC;
+    color: #F5F2EC !important;
 }
 
 body.pf-has-shell .pf-brand-logo {

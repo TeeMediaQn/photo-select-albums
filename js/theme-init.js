@@ -9,6 +9,13 @@
                 ? (savedDashboardTheme === 'dark' ? 'dark' : 'sage')
                 : (savedLegacyTheme === 'dark' ? 'dark' : 'sage'));
         document.documentElement.dataset.dashboardTheme = theme === 'dark' ? 'dark' : 'light';
+        const applyBodyThemeAttr = () => {
+            if (document.body) {
+                document.body.setAttribute('data-theme', theme === 'dark' ? 'dark' : 'sage');
+            }
+        };
+        if (document.body) applyBodyThemeAttr();
+        else document.addEventListener('DOMContentLoaded', applyBodyThemeAttr, { once: true });
     } catch (error) {
         console.warn('Không thể đọc giao diện Dashboard đã lưu.', error);
     }

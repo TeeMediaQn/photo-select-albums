@@ -12,7 +12,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-    <script src="js/theme-init.js?v=20261201shell2"></script>
+    <script src="js/theme-init.js?v=20261201qa1"></script>
     <script>
         try {
             const savedSettings = JSON.parse(localStorage.getItem('photoSelectInterfaceSettings') || '{}');
@@ -186,7 +186,7 @@
         .button { min-height: 42px; padding: .6rem 1.05rem; border: 1px solid var(--border); border-radius: 999px; color: var(--text); background: var(--surface); font-weight: 700; cursor: pointer; transition: transform .16s ease, border-color .16s ease; }
         .button-primary { border-color: #9C612E; color: #FFFDF9; background: linear-gradient(135deg, #211B17 0%, #3A2C21 100%); box-shadow: 0 10px 22px rgba(27, 23, 20, .16); }
         .button:hover { filter: brightness(.96); }
-        .workspace { display: grid; grid-template-columns: minmax(280px, .82fr) minmax(0, 1.18fr); align-items: start; gap: 1.15rem; }
+        .workspace { display: grid; grid-template-columns: minmax(410px, .92fr) minmax(0, 1.08fr); align-items: start; gap: 1.15rem; }
         .editor, .preview-shell { min-width: 0; max-width: 100%; border: 1px solid rgba(88, 89, 85, .16); border-radius: 18px; background: rgba(255,255,255,.92); box-shadow: 0 18px 40px rgba(18, 18, 18, .05); }
         .editor { padding: 1.25rem; overflow: hidden; }
         .editor h2 { margin: 0; font-size: 1.02rem; letter-spacing: .06em; text-transform: uppercase; }
@@ -200,8 +200,8 @@
         textarea { min-height: 82px; resize: vertical; }
         input:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(63,80,69,.12); background: #fff; }
         .money-field { position: relative; display: block; }
-        .money-field input { padding-right: 3rem; }
-        .money-field span { position: absolute; top: 50%; right: .7rem; color: var(--muted); font-size: .72rem; transform: translateY(-50%); }
+        .money-field input { padding-right: 3.1rem; font-variant-numeric: tabular-nums; }
+        .money-field span { position: absolute; top: 50%; right: .68rem; color: var(--muted); font-size: .72rem; font-weight: 700; transform: translateY(-50%); pointer-events: none; }
         .attachment-panel { margin-top: 1rem; border: 1px solid var(--border); border-radius: 12px; background: var(--soft); padding: .85rem; }
         .attachment-panel label { margin-bottom: .5rem; }
         .attachment-list { display: grid; gap: .55rem; margin-top: .7rem; }
@@ -337,10 +337,10 @@
         }
         .contract-payment-table th,
         .contract-payment-table td {
-            padding: .56rem .6rem;
+            padding: .46rem .42rem;
             border: 1px solid #222;
             text-align: center;
-            font-size: .76rem;
+            font-size: .72rem;
             vertical-align: middle;
         }
         .contract-payment-table thead th {
@@ -355,7 +355,8 @@
         .contract-payment-table td:nth-child(4),
         .contract-payment-table td:nth-child(5),
         .contract-payment-table td:nth-child(6) {
-            white-space: nowrap;
+            white-space: normal;
+            overflow-wrap: anywhere;
         }
         .contract-payment-table .total-row td {
             font-weight: 800;
@@ -391,6 +392,9 @@
             font-style: italic;
         }
         .notice { margin: .8rem 0 0; color: var(--muted); font-size: .68rem; line-height: 1.5; }
+        @media (max-width: 1240px) {
+            .workspace { grid-template-columns: minmax(0, 1fr); }
+        }
         @media (max-width: 960px) {
             html, body { max-width: 100%; overflow-x: clip; }
             .dashboard-shell { grid-template-columns: minmax(0, 1fr); }
@@ -435,7 +439,7 @@
             .contract h2 { margin-top: 0; }
         }
     </style>
-    <link rel="stylesheet" href="css/shell.css?v=20261201shell2">
+    <link rel="stylesheet" href="css/shell.css?v=20261201qa1">
     <script src="js/shell.js?v=20261201shell2"></script>
 </head>
 <body>
@@ -833,7 +837,7 @@
     </div>
     <script src="js/api.js?v=20261201shell2"></script>
     <script src="js/state.js?v=20261130a"></script>
-    <script src="js/theme.js?v=20261130a"></script>
+    <script src="js/theme.js?v=20261201qa1"></script>
     <script src="js/dialog.js?v=20261201sync3"></script>
     <script src="js/notifications.js?v=20261201sync3"></script>
     <script>
@@ -1416,8 +1420,21 @@
             }
 
             async function saveCurrentContract() {
-                if (!form.reportValidity()) return;
                 const statusEl = byId('contractSaveStatus');
+                if (!form.checkValidity()) {
+                    const firstInvalid = form.querySelector(':invalid');
+                    if (firstInvalid) {
+                        firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        setTimeout(() => {
+                            firstInvalid.focus({ preventScroll: true });
+                            form.reportValidity();
+                        }, 220);
+                    } else {
+                        form.reportValidity();
+                    }
+                    statusEl.textContent = '⚠️ Vui lòng điền đầy đủ thông tin bắt buộc được đánh dấu.';
+                    return;
+                }
                 const contract = Object.fromEntries(Object.keys(fields).map(id => [id, byId(id).value]));
                 if (activeSavedContractId) contract.id = activeSavedContractId;
                 statusEl.textContent = 'Đang lưu hợp đồng...';

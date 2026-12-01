@@ -1271,10 +1271,47 @@ button {
 }
 
 @media (max-width: 680px) {
+    .tm-header {
+        padding: 0.85rem 0;
+    }
+
+    .tm-header-inner {
+        gap: 0.55rem;
+    }
+
+    .tm-brand {
+        min-width: 0;
+        flex: 1 1 auto;
+    }
+
+    .tm-brand-wordmark {
+        font-size: 1.08rem;
+        letter-spacing: 0.14em;
+    }
+
+    .tm-header-right {
+        gap: 0.45rem;
+        flex: 0 0 auto;
+    }
+
+    .tm-lang-btn {
+        min-width: 30px;
+        min-height: 28px;
+        padding: 0.2rem 0.42rem;
+        font-size: 0.6rem;
+        letter-spacing: 0.1em;
+    }
+
     .tm-mobile-toggle {
         display: inline-flex;
         align-items: center;
         justify-content: center;
+        min-width: auto;
+        min-height: 36px;
+        padding: 0.35rem 0.62rem;
+        font-size: 0.64rem;
+        letter-spacing: 0.12em;
+        white-space: nowrap;
     }
 
     .tm-nav {

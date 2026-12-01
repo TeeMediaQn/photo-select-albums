@@ -13,7 +13,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0&display=block" rel="stylesheet">
-    <script src="js/theme-init.js?v=20261201shell2"></script>
+    <script src="js/theme-init.js?v=20261201qa1"></script>
     <link rel="stylesheet" href="css/tokens.css?v=20261130a">
     <link rel="stylesheet" href="css/layout.css?v=20261201fix2">
     <link rel="stylesheet" href="css/modals.css?v=20261130a">
@@ -242,23 +242,26 @@
             width: 100%;
             border: 1px solid var(--border);
             border-radius: 14px;
-            overflow: hidden;
+            overflow-x: auto;
+            overflow-y: hidden;
+            -webkit-overflow-scrolling: touch;
             background: var(--bg);
             margin-bottom: 0.85rem;
         }
         .inv-items-table {
             width: 100%;
+            min-width: 780px;
             border-collapse: collapse;
             table-layout: fixed;
             font-size: 0.84rem;
         }
-        .inv-items-table col.col-stt { width: 48px; }
-        .inv-items-table col.col-product { width: 32%; }
-        .inv-items-table col.col-qty { width: 88px; }
-        .inv-items-table col.col-price { width: 132px; }
-        .inv-items-table col.col-total { width: 132px; }
-        .inv-items-table col.col-note { width: auto; }
-        .inv-items-table col.col-action { width: 88px; }
+        .inv-items-table col.col-stt { width: 46px; }
+        .inv-items-table col.col-product { width: 27%; }
+        .inv-items-table col.col-qty { width: 78px; }
+        .inv-items-table col.col-price { width: 122px; }
+        .inv-items-table col.col-total { width: 118px; }
+        .inv-items-table col.col-note { width: 155px; }
+        .inv-items-table col.col-action { width: 76px; }
 
         .inv-items-table th {
             text-align: left;
@@ -285,6 +288,7 @@
             border-bottom: 1px solid var(--border);
             vertical-align: top;
             background: var(--surface);
+            overflow: hidden;
         }
         .inv-items-table tbody tr:last-child td {
             border-bottom: 0;
@@ -347,6 +351,9 @@
         .inv-items-table input,
         .inv-items-table select {
             width: 100%;
+            min-width: 0;
+            max-width: 100%;
+            box-sizing: border-box;
             min-height: 40px;
             padding: 0.45rem 0.6rem;
             border: 1px solid var(--border);
@@ -769,7 +776,7 @@
         }
     </style>
     <link rel="stylesheet" href="css/redesign.css?v=20261201a">
-    <link rel="stylesheet" href="css/shell.css?v=20261201shell2">
+    <link rel="stylesheet" href="css/shell.css?v=20261201qa1">
     <script src="js/shell.js?v=20261201shell2"></script>
 </head>
 <body>
