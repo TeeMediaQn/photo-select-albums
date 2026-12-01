@@ -262,9 +262,9 @@
                 { sender_type: 'admin', message: 'Xin chào! Chào mừng bạn đến với nền tảng PicflowPro.' }
             ],
             photographers: [
-                { id: 1, user_id: 1, name: 'Nguyễn Minh Anh', role: 'Chụp ảnh cưới chính', phone: '0903 111 222', email: 'minhanh@picflowpro.com', zalo: '0903111222', facebook: 'minhanh.photo', shootLocation: 'Đà Lạt / TP.HCM', shootDates: [soonDate, laterDate], status: 'active' },
-                { id: 2, user_id: 1, name: 'Trần Quốc Thịnh', role: 'Phóng sự cưới', phone: '0908 333 444', email: 'quocthinh@picflowpro.com', zalo: '0908333444', facebook: 'quocthinh.studio', shootLocation: 'Quận 1, TP.HCM', shootDates: [laterDate], status: 'active' },
-                { id: 3, user_id: 1, name: 'Lê Hà Linh', role: 'Chân dung & Studio', phone: '0912 555 666', email: 'halinh@picflowpro.com', zalo: '0912555666', facebook: 'halinh.portrait', shootLocation: 'Studio Quận 3', shootDates: [], status: 'leave' }
+                { id: 1, user_id: 1, name: 'Nguyễn Minh Anh', role: 'Chụp ảnh cưới chính', phone: '0903 111 222', email: 'minhanh@picflowpro.com', zalo: '0903111222', facebook: 'minhanh.photo', customerName: 'Minh & Ngọc Lan', shootLocation: 'Đà Lạt / TP.HCM', shootDates: [soonDate, laterDate], note: 'Mang thêm lens 85mm f/1.4 và flash rời cho tiệc tối.', status: 'active' },
+                { id: 2, user_id: 1, name: 'Trần Quốc Thịnh', role: 'Phóng sự cưới', phone: '0908 333 444', email: 'quocthinh@picflowpro.com', zalo: '0908333444', facebook: 'quocthinh.studio', customerName: 'Gia đình Anh Huy', shootLocation: 'Quận 1, TP.HCM', shootDates: [laterDate], note: 'Có mặt trước 6h30 sáng để setup góc đón dâu.', status: 'active' },
+                { id: 3, user_id: 1, name: 'Lê Hà Linh', role: 'Chân dung & Studio', phone: '0912 555 666', email: 'halinh@picflowpro.com', zalo: '0912555666', facebook: 'halinh.portrait', customerName: '', shootLocation: 'Studio Quận 3', shootDates: [], note: 'Tạm nghỉ phép đến hết tuần này.', status: 'leave' }
             ],
             contracts: [
                 {

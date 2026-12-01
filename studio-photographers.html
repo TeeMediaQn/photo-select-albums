@@ -553,13 +553,13 @@
         .staff-toolbar { display: flex; align-items: center; justify-content: space-between; gap: .8rem; margin: 0 0 1rem; }
         .staff-toolbar h2 { margin: 0; font-size: 1.05rem; }
         .staff-filters { display: flex; align-items: center; gap: .6rem; }
-        .staff-search, .staff-filter, .staff-form input, .staff-form select { min-height: 42px; padding: .65rem .8rem; border: 1px solid var(--border); border-radius: 10px; color: var(--text); background: var(--surface); font: inherit; font-size: .86rem; outline: none; }
-        .staff-search { width: min(300px, 42vw); }
-        .staff-search:focus, .staff-filter:focus, .staff-form input:focus, .staff-form select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 14%, transparent); }
+        .staff-search, .staff-filter, .staff-form input, .staff-form select, .staff-form textarea { min-height: 42px; padding: .65rem .8rem; border: 1px solid var(--border); border-radius: 10px; color: var(--text); background: var(--surface); font: inherit; font-size: .86rem; outline: none; }
+        .staff-search { width: min(320px, 42vw); }
+        .staff-search:focus, .staff-filter:focus, .staff-form input:focus, .staff-form select:focus, .staff-form textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 14%, transparent); }
         .staff-table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 15px; background: var(--surface); box-shadow: 0 10px 24px rgba(63, 80, 69, .05); }
         .staff-table { width: 100%; border-collapse: collapse; text-align: center; }
-        .staff-table th { padding: .85rem 1rem; color: var(--muted); background: var(--surface-soft); font-size: .73rem; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; white-space: nowrap; }
-        .staff-table td { padding: .85rem 1rem; border-top: 1px solid var(--border); color: var(--text); font-size: .85rem; white-space: nowrap; }
+        .staff-table th { padding: .8rem .85rem; color: var(--muted); background: var(--surface-soft); font-size: .72rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+        .staff-table td { padding: .8rem .85rem; border-top: 1px solid var(--border); color: var(--text); font-size: .84rem; white-space: nowrap; }
         .staff-table th:first-child, .staff-table td:first-child { text-align: left; }
         .staff-table tbody tr:hover { background: color-mix(in srgb, var(--surface-soft) 55%, transparent); }
         .staff-person { display: flex; align-items: center; gap: .7rem; }
@@ -568,7 +568,11 @@
         .staff-person strong { font-size: .85rem; }
         .staff-person small { margin-top: .15rem; color: var(--muted); font-size: .74rem; }
         .staff-contact-details { display: grid; gap: .12rem; }
-        .staff-shoot-date-cell { min-width: 150px; white-space: normal !important; }
+        .staff-text-cell { min-width: 120px; max-width: 200px; white-space: normal !important; text-align: left; line-height: 1.45; overflow-wrap: anywhere; }
+        .staff-note-cell { min-width: 165px; max-width: 250px; white-space: pre-line !important; text-align: left; line-height: 1.45; overflow-wrap: anywhere; }
+        .staff-note-text { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; font-size: .82rem; color: var(--text); }
+        .staff-cell-empty { color: var(--muted); }
+        .staff-shoot-date-cell { min-width: 135px; white-space: normal !important; }
         .staff-shoot-dates { display: flex; flex-wrap: wrap; justify-content: center; gap: .3rem; }
         .staff-shoot-date { padding: .25rem .45rem; border: 1px solid var(--border); border-radius: 7px; background: var(--surface-soft); font-size: .74rem; white-space: nowrap; }
         .staff-no-shoot-dates { color: var(--muted); }
@@ -592,7 +596,7 @@
         .staff-note { margin: .75rem 0 0; color: var(--muted); font-size: .7rem; line-height: 1.5; }
         .staff-message { min-height: 1.25rem; margin: .6rem 0 0; color: var(--muted); font-size: .75rem; }
         .staff-message.error { color: var(--danger); }
-        .staff-dialog { width: min(500px, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); padding: 0; overflow: auto; border: 1px solid var(--border); border-radius: 18px; color: var(--text); background: var(--surface); box-shadow: var(--shadow); }
+        .staff-dialog { width: min(580px, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); padding: 0; overflow: auto; border: 1px solid var(--border); border-radius: 18px; color: var(--text); background: var(--surface); box-shadow: var(--shadow); }
         .staff-dialog::backdrop { background: rgba(15, 23, 42, .5); backdrop-filter: blur(5px); }
         .staff-dialog-inner { padding: 1.35rem; }
         .staff-dialog-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: 1.1rem; }
@@ -602,7 +606,9 @@
         .staff-form { display: grid; gap: .85rem; }
         .staff-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
         .staff-form label { display: grid; gap: .35rem; color: var(--muted); font-size: .72rem; font-weight: 800; }
-        .staff-form input, .staff-form select { width: 100%; }
+        .staff-form input, .staff-form select, .staff-form textarea { width: 100%; }
+        .staff-form textarea { min-height: 86px; resize: vertical; line-height: 1.5; }
+        .staff-form-field--full { grid-column: 1 / -1; }
         .staff-shoot-dates-field { display: grid; gap: .45rem; }
         .staff-shoot-dates-heading { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
         .staff-shoot-dates-heading > span { color: var(--muted); font-size: .72rem; font-weight: 800; }
@@ -748,7 +754,7 @@
             <div class="staff-toolbar">
                 <h2 id="staffListHeading">Danh sách thợ chụp</h2>
                 <div class="staff-filters">
-                    <input class="staff-search" id="staffSearch" type="search" placeholder="Tìm theo tên, email, số điện thoại..." aria-label="Tìm thợ chụp">
+                    <input class="staff-search" id="staffSearch" type="search" placeholder="Tìm tên thợ, khách hàng, địa điểm, ghi chú..." aria-label="Tìm thợ chụp">
                     <select class="staff-filter" id="staffStatusFilter" aria-label="Lọc theo trạng thái">
                         <option value="all">Tất cả trạng thái</option>
                         <option value="active">Đang hoạt động</option>
@@ -759,7 +765,7 @@
             </div>
             <div class="staff-table-wrap">
                 <table class="staff-table">
-                    <thead><tr><th>Thợ chụp</th><th>Chuyên môn</th><th>Điện thoại</th><th>Địa điểm chụp</th><th>Ngày chụp</th><th>Trạng thái</th><th><span class="sr-only">Thao tác</span></th></tr></thead>
+                    <thead><tr><th>Thợ chụp</th><th>Chuyên môn</th><th>Điện thoại</th><th>Tên khách hàng</th><th>Địa điểm chụp</th><th>Ngày chụp</th><th>Ghi chú (Note)</th><th>Trạng thái</th><th><span class="sr-only">Thao tác</span></th></tr></thead>
                     <tbody id="staffTableBody"></tbody>
                 </table>
             </div>
@@ -783,7 +789,8 @@
                     <label>Email<input id="staffEmail" name="email" type="email" maxlength="120" autocomplete="email"></label>
                     <label>Zalo<input id="staffZalo" name="zalo" maxlength="120" placeholder="Số điện thoại hoặc liên kết Zalo"></label>
                     <label>Facebook<input id="staffFacebook" name="facebook" maxlength="200" placeholder="Tên tài khoản hoặc liên kết Facebook"></label>
-                    <label>Địa điểm chụp<input id="staffShootLocation" name="shootLocation" maxlength="255" placeholder="VD: Studio, Hà Nội, Cầu Giấy..."></label>
+                    <label>Tên khách hàng<input id="staffCustomerName" name="customerName" maxlength="140" placeholder="VD: Minh &amp; Lan, Lớp 12A1..."></label>
+                    <label>Địa điểm chụp<input id="staffShootLocation" name="shootLocation" maxlength="255" placeholder="VD: THPT Số 1 Phù Cát, Studio, Đà Lạt..."></label>
                     <div class="staff-shoot-dates-field">
                         <div class="staff-shoot-dates-heading">
                             <span>Ngày chụp</span>
@@ -792,6 +799,7 @@
                         <div class="staff-shoot-date-inputs" id="staffShootDateInputs"></div>
                     </div>
                     <label>Trạng thái<select id="staffStatus" name="status"><option value="active">Đang hoạt động</option><option value="leave">Tạm nghỉ</option><option value="inactive">Ngừng hợp tác</option></select></label>
+                    <label class="staff-form-field--full">Ghi chú (Note)<textarea id="staffNote" name="note" rows="3" maxlength="1000" placeholder="Ghi chú thêm: gói chụp, giờ hẹn, thiết bị mang theo, cọc/thanh toán..."></textarea></label>
                 </div>
                 <div class="staff-form-actions">
                     <button class="button" id="cancelStaffDialog" type="button">Hủy</button>
@@ -801,7 +809,7 @@
         </div>
     </dialog>
 
-    <script src="js/api.js?v=20261201shell2"></script>
+    <script src="js/api.js?v=20261201notes"></script>
     <script src="js/state.js?v=20261130a"></script>
     <script src="js/theme.js?v=20261130a"></script>
     <script src="js/dialog.js?v=20261201sync3"></script>
@@ -1122,7 +1130,7 @@
                     render();
                 } catch (error) {
                     staff = [];
-                    body.innerHTML = `<tr><td class="staff-empty" colspan="6">${escapeHtml(error.message || 'Không thể tải danh sách thợ chụp.')}</td></tr>`;
+                    body.innerHTML = `<tr><td class="staff-empty" colspan="9">${escapeHtml(error.message || 'Không thể tải danh sách thợ chụp.')}</td></tr>`;
                     document.getElementById('staffTotal').textContent = '0';
                     document.getElementById('staffActive').textContent = '0';
                     document.getElementById('staffOnLeave').textContent = '0';
@@ -1181,14 +1189,14 @@
                 const filter = document.getElementById('staffStatusFilter').value;
                 const visibleStaff = staff.filter(person => {
                     const matchesStatus = filter === 'all' || person.status === filter;
-                    const searchable = [person.name, person.role, person.phone, person.email, person.zalo, person.facebook].join(' ').toLocaleLowerCase('vi');
+                    const searchable = [person.name, person.role, person.phone, person.email, person.zalo, person.facebook, person.customerName, person.shootLocation, person.note].join(' ').toLocaleLowerCase('vi');
                     return matchesStatus && searchable.includes(query);
                 });
                 document.getElementById('staffTotal').textContent = staff.length;
                 document.getElementById('staffActive').textContent = staff.filter(person => person.status === 'active').length;
                 document.getElementById('staffOnLeave').textContent = staff.filter(person => person.status === 'leave').length;
                 if (!visibleStaff.length) {
-                    body.innerHTML = `<tr><td class="staff-empty" colspan="7">${staff.length ? 'Không tìm thấy thợ chụp phù hợp.' : 'Chưa có thợ chụp nào. Hãy thêm thành viên đầu tiên.'}</td></tr>`;
+                    body.innerHTML = `<tr><td class="staff-empty" colspan="9">${staff.length ? 'Không tìm thấy thợ chụp phù hợp.' : 'Chưa có thợ chụp nào. Hãy thêm thành viên đầu tiên.'}</td></tr>`;
                     return;
                 }
                 body.innerHTML = visibleStaff.map(person => {
@@ -1202,9 +1210,11 @@
                         <td><div class="staff-person"><span class="staff-avatar" aria-hidden="true">${escapeHtml(initials(person.name))}</span><span><strong>${escapeHtml(person.name)}</strong><span class="staff-contact-details"><small>${escapeHtml(person.email || 'Chưa cập nhật email')}</small>${person.zalo ? `<small>Zalo: <a class="staff-contact-link" href="${escapeHtml(zaloLink)}" target="_blank" rel="noopener noreferrer">${escapeHtml(person.zalo)}</a></small>` : ''}${person.facebook ? `<small>Facebook: <a class="staff-contact-link" href="${escapeHtml(facebookLink)}" target="_blank" rel="noopener noreferrer">${escapeHtml(person.facebook)}</a></small>` : ''}</span></span></div></td>
                         <td>${escapeHtml(person.role)}</td>
                         <td>${escapeHtml(person.phone || '—')}</td>
-                            <td>${escapeHtml(person.shootLocation || '—')}</td>
-                            <td class="staff-shoot-date-cell">${person.shootDates && person.shootDates.length ? `<div class="staff-shoot-dates">${normalizeShootDates(person.shootDates).map(date => `<span class="staff-shoot-date">${escapeHtml(displayDate(date))}</span>`).join('')}</div>` : '<span class="staff-no-shoot-dates">Chưa lên lịch</span>'}</td>
-                            <td><span class="staff-status ${statusClass}">${escapeHtml(statusNames[person.status] || statusNames.inactive)}${statusNote}</span></td>
+                        <td class="staff-text-cell">${person.customerName ? escapeHtml(person.customerName) : '<span class="staff-cell-empty">—</span>'}</td>
+                        <td class="staff-text-cell">${person.shootLocation ? escapeHtml(person.shootLocation) : '<span class="staff-cell-empty">—</span>'}</td>
+                        <td class="staff-shoot-date-cell">${person.shootDates && person.shootDates.length ? `<div class="staff-shoot-dates">${normalizeShootDates(person.shootDates).map(date => `<span class="staff-shoot-date">${escapeHtml(displayDate(date))}</span>`).join('')}</div>` : '<span class="staff-no-shoot-dates">Chưa lên lịch</span>'}</td>
+                        <td class="staff-note-cell"${person.note ? ` title="${escapeHtml(person.note)}"` : ''}>${person.note ? `<span class="staff-note-text">${escapeHtml(person.note)}</span>` : '<span class="staff-cell-empty">—</span>'}</td>
+                        <td><span class="staff-status ${statusClass}">${escapeHtml(statusNames[person.status] || statusNames.inactive)}${statusNote}</span></td>
                             <td><div class="staff-row-actions">${zaloLink ? `<a class="button staff-contact-button staff-contact-button--zalo" href="${escapeHtml(zaloLink)}" target="_blank" rel="noopener noreferrer" aria-label="Nhắn tin Zalo cho ${escapeHtml(person.name)}">Zalo</a>` : '<span class="staff-contact-empty">—</span>'}${facebookLink ? `<a class="button staff-contact-button staff-contact-button--facebook" href="${escapeHtml(facebookLink)}" target="_blank" rel="noopener noreferrer" aria-label="Nhắn tin Facebook cho ${escapeHtml(person.name)}">FB</a>` : '<span class="staff-contact-empty">—</span>'}<button class="button" type="button" data-action="edit" data-id="${escapeHtml(person.id)}">Sửa</button><button class="button" type="button" data-action="delete" data-id="${escapeHtml(person.id)}">Xóa</button></div></td>
                         </tr>`;
                     }).join('');
@@ -1219,12 +1229,14 @@
                 document.getElementById('staffEmail').value = person ? person.email : '';
                 document.getElementById('staffZalo').value = person ? person.zalo || '' : '';
                 document.getElementById('staffFacebook').value = person ? person.facebook || '' : '';
+                document.getElementById('staffCustomerName').value = person ? person.customerName || '' : '';
                 document.getElementById('staffShootLocation').value = person ? person.shootLocation || '' : '';
                 shootDateInputs.replaceChildren();
                 const dates = person && Array.isArray(person.shootDates) ? normalizeShootDates(person.shootDates) : [];
                 if (dates.length) dates.forEach(date => addShootDateInput(date));
                 else addShootDateInput();
                 document.getElementById('staffStatus').value = person ? person.status : 'active';
+                document.getElementById('staffNote').value = person ? person.note || '' : '';
                 document.getElementById('staffDialogTitle').textContent = person ? 'Chỉnh sửa thợ chụp' : 'Thêm thợ chụp';
                 saveStaffButton.disabled = false;
                 dialog.showModal();
@@ -1363,9 +1375,11 @@
                     email: document.getElementById('staffEmail').value.trim(),
                     zalo: document.getElementById('staffZalo').value.trim(),
                     facebook: document.getElementById('staffFacebook').value.trim(),
+                    customerName: document.getElementById('staffCustomerName').value.trim(),
                     shootLocation: document.getElementById('staffShootLocation').value.trim(),
                     shootDates: normalizeShootDates([...shootDateInputs.querySelectorAll('.staff-shoot-date-input')].map(input => input.value)),
-                    status: document.getElementById('staffStatus').value
+                    status: document.getElementById('staffStatus').value,
+                    note: document.getElementById('staffNote').value.trim()
                 };
                 if (id) person.id = Number(id);
                 if (!person.name || !person.role) return;
