@@ -6,6 +6,11 @@
    cannot drift the Top Menu or Left Sidebar across tabs.
    ===================================================================== */
 
+html:has(body.pf-has-shell) {
+    overflow-y: scroll;
+    scrollbar-gutter: stable;
+}
+
 body.pf-has-shell > header.pf-topbar,
 body.pf-has-shell > header.pf-topbar * {
     box-sizing: border-box;
@@ -41,7 +46,12 @@ body.pf-has-shell > header.pf-topbar {
     box-shadow: none !important;
 }
 
-:root[data-dashboard-theme="dark"] body.pf-has-shell > header.pf-topbar,
+:root[data-dashboard-theme="dark"] html:has(body.pf-has-shell) {
+    overflow-y: scroll;
+    scrollbar-gutter: stable;
+}
+
+body.pf-has-shell > header.pf-topbar,
 body[data-theme="dark"].pf-has-shell > header.pf-topbar {
     border-bottom-color: rgba(255, 255, 255, 0.12) !important;
     background: rgba(14, 14, 18, 0.92) !important;
@@ -237,6 +247,7 @@ body.pf-has-shell aside.pf-sidebar {
     flex-direction: column !important;
     align-items: stretch !important;
     justify-content: flex-start !important;
+    gap: 0 !important;
     width: 248px !important;
     min-width: 248px !important;
     height: calc(100vh - 64px) !important;
