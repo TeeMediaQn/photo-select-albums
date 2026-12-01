@@ -7504,14 +7504,33 @@ body[data-theme="dark"].studio-home-view {
 :root[data-dashboard-theme="dark"] body.studio-home-view .setup-album-editor input[type="text"],
 :root[data-dashboard-theme="dark"] body.studio-home-view .setup-album-editor input[type="number"],
 :root[data-dashboard-theme="dark"] body.studio-home-view .setup-album-editor select,
-:root[data-dashboard-theme="dark"] body.studio-home-view .setup-tray-cover-btn {
+:root[data-dashboard-theme="dark"] body.studio-home-view .setup-tray-cover-btn,
+body[data-theme="dark"].studio-home-view .setup-btn,
+body[data-theme="dark"].studio-home-view .setup-filter-chip,
+body[data-theme="dark"].studio-home-view .setup-source-select,
+body[data-theme="dark"].studio-home-view .setup-curator-controls input[type="search"],
+body[data-theme="dark"].studio-home-view .setup-album-editor input[type="text"],
+body[data-theme="dark"].studio-home-view .setup-album-editor input[type="number"],
+body[data-theme="dark"].studio-home-view .setup-album-editor select,
+body[data-theme="dark"].studio-home-view .setup-tray-cover-btn {
     background: #1C1C22 !important;
     border-color: rgba(255, 255, 255, 0.16) !important;
     color: #F5F5F7 !important;
+    color-scheme: dark;
+}
+
+:root[data-dashboard-theme="dark"] body.studio-home-view .setup-source-select option,
+:root[data-dashboard-theme="dark"] body.studio-home-view .setup-album-editor select option,
+body[data-theme="dark"].studio-home-view .setup-source-select option,
+body[data-theme="dark"].studio-home-view .setup-album-editor select option {
+    background: #1C1C22;
+    color: #F5F5F7;
 }
 
 :root[data-dashboard-theme="dark"] body.studio-home-view .setup-btn.is-primary,
-:root[data-dashboard-theme="dark"] body.studio-home-view .setup-filter-chip.is-active {
+:root[data-dashboard-theme="dark"] body.studio-home-view .setup-filter-chip.is-active,
+body[data-theme="dark"].studio-home-view .setup-btn.is-primary,
+body[data-theme="dark"].studio-home-view .setup-filter-chip.is-active {
     background: linear-gradient(135deg, #E2BE89 0%, #CFA66E 100%) !important;
     border-color: #D6B07B !important;
     color: #141417 !important;

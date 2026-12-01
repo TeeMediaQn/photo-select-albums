@@ -1389,8 +1389,10 @@
 
         function applyTheme(theme) {
             const isSage = theme === 'sage';
+            document.documentElement.dataset.dashboardTheme = isSage ? 'light' : 'dark';
             document.body.setAttribute('data-theme', isSage ? 'sage' : 'dark');
             localStorage.setItem(THEME_STORAGE_KEY, isSage ? 'sage' : 'dark');
+            localStorage.setItem('photoSelectDashboardTheme', isSage ? 'light' : 'dark');
             syncSettingsThemeButtons();
         }
 
