@@ -45,6 +45,13 @@ export async function onRequest(context) {
         return env.ASSETS.fetch(request);
     }
 
+    // If someone opens /:studio?share=... or /:studio?a=..., forward cleanly to customer gallery at root /
+    if (url.searchParams.has('share') || url.searchParams.has('a') || url.searchParams.has('s')) {
+        const shareUrl = new URL('/', url.origin);
+        shareUrl.search = url.search;
+        return Response.redirect(shareUrl.toString(), 302);
+    }
+
     // Serve the original TEEMEDIA Studio workspace (albums.html) directly at /:studio with HTTP 200
     return serveHtmlAsset(env, url.origin, ['/albums.html', '/albums']);
 }

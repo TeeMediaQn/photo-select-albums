@@ -1166,8 +1166,10 @@
                 if (codeHash) shareObj.ch = codeHash;
 
                 const token = `v1.${encodeBase64Url(shareObj)}`;
-                const baseUrl = new URL('./', global.location.href).toString();
-                const shortUrl = pushedCloud || !getActiveCloudUrl()
+                const baseUrl = global.location.protocol === 'file:'
+                    ? new URL('./index.html', global.location.href).toString()
+                    : new URL('/', global.location.origin).toString();
+                const shortUrl = pushedCloud
                     ? `${baseUrl}?a=${encodeURIComponent(slug)}`
                     : `${baseUrl}?share=${encodeURIComponent(token)}`;
                 return {

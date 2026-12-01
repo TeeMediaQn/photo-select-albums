@@ -177,7 +177,8 @@
     await restoreUserSession();
 
     const requestedFolderId = urlParams.get('folder') || '';
-    const isGuestOrFolderMode = CONFIG.IS_SHARED_ALBUM || Boolean(requestedFolderId);
+    const hasShareParam = urlParams.has('share') || urlParams.has('a') || urlParams.has('s');
+    const isGuestOrFolderMode = CONFIG.IS_SHARED_ALBUM || Boolean(requestedFolderId) || hasShareParam;
     const isLoggedIn = Boolean((window.__APP_USER__ || {}).id);
 
     if (!isGuestOrFolderMode && !isLoggedIn) {
@@ -187,6 +188,31 @@
 
     if (requestedFolderId && !isLoggedIn && !CONFIG.IS_SHARED_ALBUM) {
         window.location.replace(`${loginPath}?to=${encodeURIComponent(`./${window.location.search}`)}`);
+        return;
+    }
+
+    if (hasShareParam && !CONFIG.DRIVE_FOLDER_ID) {
+        document.body.classList.remove('studio-auth-pending');
+        document.body.classList.add('customer-view', 'guest-shared-view');
+        const loadingEl = document.getElementById('loadingText');
+        const toolbarEl = document.getElementById('toolbar');
+        const statsEl = document.getElementById('statistics');
+        const gridEl = document.getElementById('photoGrid');
+        const emptyEl = document.getElementById('emptyState');
+        if (loadingEl) loadingEl.style.display = 'none';
+        if (toolbarEl) toolbarEl.style.display = 'none';
+        if (statsEl) statsEl.style.display = 'none';
+        if (gridEl) gridEl.style.display = 'none';
+        if (emptyEl) {
+            emptyEl.style.display = 'block';
+            emptyEl.innerHTML = `
+                <div style="max-width:560px;margin:2.5rem auto;padding:2.2rem 1.6rem;text-align:center;border-radius:18px;background:var(--surface-soft,rgba(0,0,0,0.03));border:1.5px dashed var(--border,#ccc);">
+                    <div style="font-size:2.4rem;margin-bottom:.7rem;">🔗⚠️</div>
+                    <h3 style="margin:0 0 .6rem;font-size:1.2rem;">Liên kết album không hợp lệ hoặc đã hết hạn</h3>
+                    <p style="margin:0;font-size:.92rem;line-height:1.65;opacity:.85;">Đường dẫn chia sẻ này không còn dữ liệu hoặc chưa được đồng bộ. Vui lòng nhờ Studio tạo và gửi lại link chia sẻ mới.</p>
+                </div>
+            `;
+        }
         return;
     }
 
