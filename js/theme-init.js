@@ -13,7 +13,7 @@
         console.warn('Không thể đọc giao diện Dashboard đã lưu.', error);
     }
 
-    // Early Zero-Flicker Brand Hydration (prevents PicflowPro flash when switching Studio tabs)
+    // Early Zero-Flicker Brand Hydration (single-pass on DOMContentLoaded, NO MutationObserver)
     try {
         if (window.location.protocol === 'file:') return;
         const path = String(window.location.pathname || '/').toLowerCase();
@@ -31,11 +31,15 @@
         if (!authUser) return;
 
         let workspaceUser = authUser;
+        let isViewingOther = false;
         if (!isAdminPage && (Number(authUser.id) === 1 || String(authUser.email || '').toLowerCase() === 'studio@gmail.com')) {
             const impId = Number(sessionStorage.getItem('photoSelectAdminViewStudioId') || 0);
-            if (impId > 0) {
+            if (impId > 0 && impId !== Number(authUser.id)) {
                 const impStudio = users.find(u => Number(u.id) === impId);
-                if (impStudio) workspaceUser = impStudio;
+                if (impStudio) {
+                    workspaceUser = impStudio;
+                    isViewingOther = true;
+                }
             }
         }
 
@@ -47,78 +51,72 @@
 
         const hideStyle = document.createElement('style');
         hideStyle.id = 'picflowBootHideStyle';
-        hideStyle.textContent = 'header .brand, header .header-left, #userPanel, .sidebar-account { opacity: 0 !important; transition: none !important; }';
+        hideStyle.textContent = 'header .brand, header .header-left, #userPanel, .sidebar-account { opacity: 0 !important; }';
         document.head.appendChild(hideStyle);
 
-        let hydrated = false;
-        const applyEarlyDom = () => {
-            const brandEl = document.querySelector('header .brand, header .header-left');
-            if (brandEl) {
-                const spanEl = brandEl.querySelector('span');
-                if (spanEl) {
-                    spanEl.textContent = studioName;
-                } else {
-                    const textNodes = Array.from(brandEl.childNodes).filter(n => n.nodeType === 3 && n.textContent.trim());
-                    if (textNodes.length) textNodes[textNodes.length - 1].textContent = `\n            ${studioName}\n        `;
-                }
-            }
-            const logoEl = document.querySelector('header .brand-logo, header .header-logo');
-            if (logoEl && studioLogo) {
-                logoEl.src = studioLogo;
-                logoEl.style.objectFit = 'cover';
-            }
-
-            const uName = document.getElementById('userNameText');
-            const uEmail = document.getElementById('userEmailText');
-            const uAvatar = document.getElementById('userAvatar');
-            const gName = document.getElementById('greetingName');
-            const gEmail = document.getElementById('greetingEmail');
-            const gAvatar = document.getElementById('accountAvatar');
-            if (uName) uName.textContent = accountName;
-            if (uEmail && accountEmail) uEmail.textContent = accountEmail;
-            if (gName) gName.textContent = accountName;
-            if (gEmail && accountEmail) gEmail.textContent = accountEmail;
-            const initial = accountName.charAt(0).toUpperCase() || 'P';
-            [uAvatar, gAvatar].forEach(av => {
-                if (!av) return;
-                av.textContent = accountLogo ? '' : initial;
-                av.style.backgroundImage = accountLogo ? `url('${accountLogo}')` : '';
-                av.style.backgroundSize = accountLogo ? 'cover' : '';
-            });
-
-            const sbStrong = document.querySelector('.sidebar-account-copy strong');
-            const sbMark = document.querySelector('.sidebar-account-mark');
-            if (sbStrong) sbStrong.textContent = studioName;
-            if (sbMark) {
-                if (studioLogo) {
-                    sbMark.innerHTML = `<img src="${studioLogo.replace(/"/g, '&quot;')}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block;">`;
-                } else {
-                    sbMark.textContent = studioName.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase() || 'PF';
-                }
-            }
-
-            if (brandEl) hydrated = true;
+        const reveal = () => {
+            document.getElementById('picflowBootHideStyle')?.remove();
         };
 
-        const observer = new MutationObserver(() => {
-            applyEarlyDom();
-        });
-        observer.observe(document.documentElement, { childList: true, subtree: true });
+        const applyEarlyDom = () => {
+            try {
+                const brandEl = document.querySelector('header .brand, header .header-left');
+                if (brandEl) {
+                    const spanEl = brandEl.querySelector('span');
+                    if (spanEl) {
+                        spanEl.textContent = studioName;
+                    } else {
+                        const textNodes = Array.from(brandEl.childNodes).filter(n => n.nodeType === 3 && n.textContent.trim());
+                        if (textNodes.length) textNodes[textNodes.length - 1].textContent = `\n            ${studioName}\n        `;
+                    }
+                }
+                const logoEl = document.querySelector('header .brand-logo, header .header-logo');
+                if (logoEl && studioLogo) {
+                    logoEl.src = studioLogo;
+                    logoEl.style.objectFit = 'cover';
+                }
 
-        const finishBoot = () => {
-            applyEarlyDom();
-            observer.disconnect();
-            document.getElementById('picflowBootHideStyle')?.remove();
+                const uName = document.getElementById('userNameText');
+                const uEmail = document.getElementById('userEmailText');
+                const uAvatar = document.getElementById('userAvatar');
+                const gName = document.getElementById('greetingName');
+                const gEmail = document.getElementById('greetingEmail');
+                const gAvatar = document.getElementById('accountAvatar');
+                const displayAccName = isViewingOther ? `${accountName} (Admin)` : accountName;
+                if (uName) uName.textContent = displayAccName;
+                if (uEmail && accountEmail) uEmail.textContent = accountEmail;
+                if (gName) gName.textContent = displayAccName;
+                if (gEmail && accountEmail) gEmail.textContent = accountEmail;
+                const initial = accountName.charAt(0).toUpperCase() || 'P';
+                [uAvatar, gAvatar].forEach(av => {
+                    if (!av) return;
+                    av.textContent = accountLogo ? '' : initial;
+                    av.style.backgroundImage = accountLogo ? `url('${accountLogo}')` : '';
+                    av.style.backgroundSize = accountLogo ? 'cover' : '';
+                });
+
+                const sbStrong = document.querySelector('.sidebar-account-copy strong');
+                const sbMark = document.querySelector('.sidebar-account-mark');
+                if (sbStrong) sbStrong.textContent = studioName;
+                if (sbMark) {
+                    if (studioLogo) {
+                        sbMark.innerHTML = `<img src="${studioLogo.replace(/"/g, '&quot;')}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block;">`;
+                    } else {
+                        sbMark.textContent = studioName.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase() || 'PF';
+                    }
+                }
+            } finally {
+                reveal();
+            }
         };
 
         if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', finishBoot);
+            document.addEventListener('DOMContentLoaded', applyEarlyDom, { once: true });
         } else {
-            finishBoot();
+            applyEarlyDom();
         }
-        window.setTimeout(() => {
-            if (hydrated) applyEarlyDom();
-            document.getElementById('picflowBootHideStyle')?.remove();
-        }, 120);
-    } catch {}
+        window.setTimeout(reveal, 250);
+    } catch {
+        document.getElementById('picflowBootHideStyle')?.remove();
+    }
 })();
