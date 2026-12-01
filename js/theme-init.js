@@ -106,6 +106,7 @@
                     }
                 }
             } finally {
+                window.PicflowShell?.applyUnifiedShellClasses?.();
                 reveal();
             }
         };

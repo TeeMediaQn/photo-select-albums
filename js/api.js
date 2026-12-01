@@ -2489,6 +2489,7 @@
             } else if (existingBanner) {
                 existingBanner.remove();
             }
+            global.PicflowShell?.applyUnifiedShellClasses?.();
         }
 
         // Handle browser Back/Forward cache when returning to /admin so impersonation clears

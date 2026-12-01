@@ -1,0 +1,377 @@
+/* =====================================================================
+   PicflowPro Unified Workspace Shell (Top Menu + Left Sidebar)
+   Single source of truth across all 8 Studio & Admin pages.
+   ===================================================================== */
+
+body.pf-has-shell > header.pf-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 64px;
+    padding: 0.65rem clamp(1rem, 3.2vw, 2.5rem);
+    border-bottom: 1px solid rgba(26, 25, 21, 0.12);
+    background: rgba(251, 249, 245, 0.94);
+    backdrop-filter: blur(20px) saturate(160%);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    box-shadow: none;
+}
+
+:root[data-dashboard-theme="dark"] body.pf-has-shell > header.pf-topbar,
+body[data-theme="dark"].pf-has-shell > header.pf-topbar {
+    border-bottom-color: rgba(255, 255, 255, 0.12);
+    background: rgba(14, 14, 18, 0.92);
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.28);
+}
+
+body.pf-has-shell > header.pf-topbar .header-container {
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+body.pf-has-shell .pf-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    min-height: 44px;
+    color: var(--text, #1A1915);
+    font-family: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+    font-size: 1.58rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.1;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+:root[data-dashboard-theme="dark"] body.pf-has-shell .pf-brand,
+body[data-theme="dark"].pf-has-shell .pf-brand {
+    color: #F5F2EC;
+}
+
+body.pf-has-shell .pf-brand-logo {
+    display: block;
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+    object-fit: contain;
+    border-radius: 9px;
+    background: #141417;
+    box-shadow: 0 4px 12px rgba(20, 20, 23, 0.16);
+}
+
+body.pf-has-shell .pf-topbar-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.55rem;
+    min-width: 0;
+}
+
+body.pf-has-shell .pf-notif-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    border: 1px solid rgba(26, 25, 21, 0.14);
+    border-radius: 50%;
+    background: var(--surface, #FFFFFF);
+    color: var(--text, #1A1915);
+    cursor: pointer;
+    box-shadow: none;
+    animation: none;
+    transition: border-color 0.18s ease, background 0.18s ease;
+}
+
+body.pf-has-shell .pf-notif-btn:hover {
+    border-color: #86602F;
+    transform: none;
+}
+
+body.pf-has-shell .pf-notif-btn.has-alert {
+    color: #dc2626;
+    border-color: #ef4444;
+    animation: none;
+}
+
+:root[data-dashboard-theme="dark"] body.pf-has-shell .pf-notif-btn,
+body[data-theme="dark"].pf-has-shell .pf-notif-btn {
+    border-color: rgba(255, 255, 255, 0.16);
+    background: #1B1E21;
+    color: #F3F1EB;
+}
+
+body.pf-has-shell .pf-notif-btn .btn-icon {
+    font-family: "Material Symbols Rounded";
+    font-size: 1.15rem;
+    line-height: 1;
+}
+
+body.pf-has-shell .pf-user-panel {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    min-height: 44px;
+    padding: 0.3rem 0.85rem 0.3rem 0.42rem;
+    border: 1px solid rgba(26, 25, 21, 0.14);
+    border-radius: 999px;
+    background: var(--surface, #FFFFFF);
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+    cursor: pointer;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+body.pf-has-shell .pf-user-panel:hover {
+    border-color: #86602F;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.1);
+    transform: none;
+}
+
+:root[data-dashboard-theme="dark"] body.pf-has-shell .pf-user-panel,
+body[data-theme="dark"].pf-has-shell .pf-user-panel {
+    border-color: rgba(255, 255, 255, 0.16);
+    background: #1B1E21;
+}
+
+body.pf-has-shell .pf-user-panel .user-avatar,
+body.pf-has-shell .pf-user-panel .account-avatar {
+    background: linear-gradient(135deg, #f59e0b, #ef4444);
+    color: #FFFFFF;
+    border: none;
+    font-family: 'Be Vietnam Pro', 'Inter', system-ui, sans-serif;
+    font-weight: 800;
+}
+
+body.pf-has-shell .pf-user-panel .user-meta strong {
+    color: var(--text, #1A1915);
+    font-family: 'Be Vietnam Pro', 'Inter', system-ui, sans-serif;
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+body.pf-has-shell .pf-user-panel .user-meta small {
+    color: var(--muted, #5F594F);
+    font-family: 'Be Vietnam Pro', 'Inter', system-ui, sans-serif;
+    font-size: 0.68rem;
+}
+
+:root[data-dashboard-theme="dark"] body.pf-has-shell .pf-user-panel .user-meta strong,
+body[data-theme="dark"].pf-has-shell .pf-user-panel .user-meta strong {
+    color: #F3F1EB;
+}
+
+:root[data-dashboard-theme="dark"] body.pf-has-shell .pf-user-panel .user-meta small,
+body[data-theme="dark"].pf-has-shell .pf-user-panel .user-meta small {
+    color: #B8B7B1;
+}
+
+/* Shell Grid & Left Sidebar */
+body.pf-has-shell .pf-shell-grid {
+    display: grid;
+    grid-template-columns: 248px minmax(0, 1fr);
+    width: 100%;
+    min-height: calc(100vh - 64px);
+    margin: 0;
+}
+
+body.pf-has-shell aside.pf-sidebar {
+    position: sticky;
+    top: 64px;
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - 64px);
+    min-height: 520px;
+    overflow-y: auto;
+    padding: 1.45rem 1rem;
+    border-right: 1px solid rgba(185, 165, 138, 0.14);
+    background: #1B1A17;
+    color: #F5F2EC;
+}
+
+body.pf-has-shell .pf-sidebar-caption {
+    margin: 0 0 0.85rem 0.75rem;
+    color: #A9A396;
+    font-family: 'Be Vietnam Pro', 'Inter', system-ui, sans-serif;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-transform: none;
+}
+
+body.pf-has-shell .pf-sidebar-nav {
+    display: grid;
+    gap: 0.34rem;
+}
+
+body.pf-has-shell .pf-sidebar .pf-nav-item {
+    display: flex;
+    width: 100%;
+    min-height: 44px;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.58rem 0.85rem;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    color: #CFC9BD;
+    background: transparent;
+    font-family: 'Be Vietnam Pro', 'Inter', system-ui, sans-serif;
+    font-size: 0.92rem;
+    font-weight: 500;
+    line-height: 1.25;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+    box-shadow: none;
+    transform: none;
+    transition: color 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+}
+
+body.pf-has-shell .pf-sidebar .pf-nav-item:hover {
+    color: #FFFFFF;
+    border-color: rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.06);
+    transform: none;
+}
+
+body.pf-has-shell .pf-sidebar .pf-nav-item[aria-current="page"],
+body.pf-has-shell .pf-sidebar .pf-nav-item.is-active {
+    color: #FFFFFF;
+    border-color: transparent;
+    background: rgba(255, 255, 255, 0.09);
+    font-weight: 600;
+    box-shadow: none;
+}
+
+body.pf-has-shell .pf-sidebar .pf-nav-icon {
+    flex: 0 0 auto;
+    color: #CFC9BD;
+    font-family: "Material Symbols Rounded";
+    font-size: 1.25rem;
+    font-weight: normal;
+    font-style: normal;
+    line-height: 1;
+    letter-spacing: normal;
+    text-transform: none;
+    white-space: nowrap;
+    direction: ltr;
+    -webkit-font-smoothing: antialiased;
+    font-feature-settings: "liga";
+}
+
+body.pf-has-shell .pf-sidebar .pf-nav-item[aria-current="page"] .pf-nav-icon,
+body.pf-has-shell .pf-sidebar .pf-nav-item.is-active .pf-nav-icon {
+    color: #D7B063;
+}
+
+body.pf-has-shell .pf-sidebar-divider {
+    height: 1px;
+    margin: 0.85rem 0.65rem;
+    background: rgba(185, 165, 138, 0.16);
+}
+
+body.pf-has-shell .pf-sidebar-card {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    margin-top: auto;
+    padding: 0.8rem;
+    border: 1px solid rgba(185, 165, 138, 0.18);
+    border-radius: 14px;
+    background: rgba(255, 250, 242, 0.04);
+}
+
+body.pf-has-shell .pf-sidebar-mark {
+    display: grid;
+    width: 36px;
+    height: 36px;
+    flex: 0 0 36px;
+    place-items: center;
+    overflow: hidden;
+    border-radius: 10px;
+    color: #171717;
+    background: linear-gradient(135deg, #D7B063, #E3C27A);
+    font-family: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+    font-size: 0.92rem;
+    font-weight: 700;
+}
+
+body.pf-has-shell .pf-sidebar-card-copy {
+    display: grid;
+    min-width: 0;
+    gap: 0.15rem;
+}
+
+body.pf-has-shell .pf-sidebar-card-copy strong {
+    overflow: hidden;
+    color: #F5F2EC;
+    font-family: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+    font-size: 0.96rem;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+body.pf-has-shell .pf-sidebar-card-copy small {
+    color: #A9A396;
+    font-family: 'Be Vietnam Pro', 'Inter', system-ui, sans-serif;
+    font-size: 0.72rem;
+}
+
+@media (max-width: 960px) {
+    body.pf-has-shell .pf-shell-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    body.pf-has-shell aside.pf-sidebar {
+        position: static;
+        height: auto;
+        min-height: 0;
+        padding: 0.75rem 1rem;
+        border-right: 0;
+        border-bottom: 1px solid rgba(185, 165, 138, 0.16);
+    }
+
+    body.pf-has-shell .pf-sidebar-caption,
+    body.pf-has-shell .pf-sidebar-divider,
+    body.pf-has-shell .pf-sidebar-card {
+        display: none;
+    }
+
+    body.pf-has-shell .pf-sidebar-nav {
+        display: flex;
+        flex-direction: row;
+        flex-wrap: nowrap;
+        gap: 0.45rem;
+        overflow-x: auto;
+        padding-bottom: 0.15rem;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    body.pf-has-shell .pf-sidebar-nav::-webkit-scrollbar {
+        display: none;
+    }
+
+    body.pf-has-shell .pf-sidebar .pf-nav-item {
+        flex: 0 0 auto;
+        width: auto;
+        min-width: max-content;
+        padding: 0.5rem 0.8rem;
+        white-space: nowrap;
+    }
+}
