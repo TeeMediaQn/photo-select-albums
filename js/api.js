@@ -585,15 +585,29 @@
                     String(u.slug || toCleanSlug(u.name)).toLowerCase() === urlSlug
                 );
                 if (matched) {
-                    sessionStorage.setItem(IMPERSONATE_STUDIO_KEY, String(matched.id));
-                    return formatUserSessionObj(matched, { isSuperAdminViewing: true, realAdminId: authUser.id });
+                    const isOtherStudio = Number(matched.id) !== Number(authUser.id);
+                    if (isOtherStudio) sessionStorage.setItem(IMPERSONATE_STUDIO_KEY, String(matched.id));
+                    else sessionStorage.removeItem(IMPERSONATE_STUDIO_KEY);
+                    return formatUserSessionObj(matched, {
+                        isSuperAdminViewing: isOtherStudio,
+                        realAdminId: authUser.id,
+                        realAdminName: authUser.name || 'Super Admin',
+                        realAdminEmail: authUser.email,
+                        realAdminLogo: authUser.logo || authUser.avatar || ''
+                    });
                 }
             }
             const impId = Number(sessionStorage.getItem(IMPERSONATE_STUDIO_KEY) || 0);
-            if (impId > 0) {
+            if (impId > 0 && impId !== Number(authUser.id)) {
                 const impStudio = (state.users || []).find(u => Number(u.id) === impId);
                 if (impStudio) {
-                    return formatUserSessionObj(impStudio, { isSuperAdminViewing: true, realAdminId: authUser.id });
+                    return formatUserSessionObj(impStudio, {
+                        isSuperAdminViewing: true,
+                        realAdminId: authUser.id,
+                        realAdminName: authUser.name || 'Super Admin',
+                        realAdminEmail: authUser.email,
+                        realAdminLogo: authUser.logo || authUser.avatar || ''
+                    });
                 }
             }
             return authUser;
@@ -1720,8 +1734,17 @@
                 );
                 if (!target) return { success: false, message: 'Không tìm thấy Studio.' };
                 if (target.status === 'disabled') return { success: false, message: `Tài khoản ${target.name} đang bị khóa.` };
-                sessionStorage.setItem(IMPERSONATE_STUDIO_KEY, String(target.id));
+                if (Number(target.id) === Number(getAuthenticatedUser(state)?.id)) {
+                    sessionStorage.removeItem(IMPERSONATE_STUDIO_KEY);
+                } else {
+                    sessionStorage.setItem(IMPERSONATE_STUDIO_KEY, String(target.id));
+                }
                 return { success: true, studio: target };
+            }
+
+            case 'admin_exit_studio': {
+                sessionStorage.removeItem(IMPERSONATE_STUDIO_KEY);
+                return { success: true };
             }
 
             case 'list_staff_accounts': {
@@ -2351,18 +2374,37 @@
                         adminLink.setAttribute('aria-current', 'page');
                     }
                     adminLink.innerHTML = '<span class="sidebar-icon" aria-hidden="true">admin_panel_settings</span><span>Quản trị Studio (Admin)</span>';
+                    adminLink.addEventListener('click', () => {
+                        sessionStorage.removeItem(IMPERSONATE_STUDIO_KEY);
+                    });
                     const divider = sidebarNav.querySelector('.sidebar-divider');
                     if (divider && divider.nextSibling) {
                         sidebarNav.insertBefore(adminLink, divider.nextSibling);
                     } else {
                         sidebarNav.appendChild(adminLink);
                     }
+                } else if (existingAdminLink && existingAdminLink.dataset.exitBound !== '1') {
+                    existingAdminLink.dataset.exitBound = '1';
+                    existingAdminLink.addEventListener('click', () => {
+                        sessionStorage.removeItem(IMPERSONATE_STUDIO_KEY);
+                    });
                 }
             }
             if (!user) return;
 
             const studioName = String(user.name || 'PicflowPro').trim() || 'PicflowPro';
             const studioLogo = String(user.logo || user.avatar || '').trim();
+            const isViewingOtherStudio = Boolean(user.isSuperAdminViewing);
+            const accountName = isViewingOtherStudio
+                ? (String(user.realAdminName || authUser?.name || 'Super Admin').trim())
+                : studioName;
+            const accountEmail = isViewingOtherStudio
+                ? (String(user.realAdminEmail || authUser?.email || '').trim())
+                : String(user.email || '').trim();
+            const accountLogo = isViewingOtherStudio
+                ? String(user.realAdminLogo || authUser?.logo || authUser?.avatar || '').trim()
+                : studioLogo;
+
             const plans = Array.isArray(state.plans) ? state.plans : [];
             const plan = plans.find(p => p.id === user.planId);
             const usedGb = (Number(user.storageUsedMb || 0) / 1024).toFixed(2);
@@ -2401,19 +2443,56 @@
                 }
             }
 
-            const initialsSingle = studioName.charAt(0).toUpperCase() || 'P';
+            const initialsSingle = accountName.charAt(0).toUpperCase() || 'P';
             const userNameEl = document.getElementById('userNameText');
+            const userEmailEl = document.getElementById('userEmailText');
             const greetNameEl = document.getElementById('greetingName');
-            if (userNameEl) userNameEl.textContent = studioName;
-            if (greetNameEl) greetNameEl.textContent = studioName;
+            const greetEmailEl = document.getElementById('greetingEmail');
+            if (userNameEl) userNameEl.textContent = isViewingOtherStudio ? `${accountName} (Admin)` : accountName;
+            if (userEmailEl && accountEmail) userEmailEl.textContent = accountEmail;
+            if (greetNameEl) greetNameEl.textContent = isViewingOtherStudio ? `${accountName} (Admin)` : accountName;
+            if (greetEmailEl && accountEmail) greetEmailEl.textContent = accountEmail;
             ['userAvatar', 'accountAvatar'].forEach(id => {
                 const av = document.getElementById(id);
                 if (!av) return;
-                av.textContent = studioLogo ? '' : initialsSingle;
-                av.style.backgroundImage = studioLogo ? `url('${studioLogo}')` : '';
-                av.style.backgroundSize = studioLogo ? 'cover' : '';
+                av.textContent = accountLogo ? '' : initialsSingle;
+                av.style.backgroundImage = accountLogo ? `url('${accountLogo}')` : '';
+                av.style.backgroundSize = accountLogo ? 'cover' : '';
             });
+
+            // Show clear non-intrusive exit banner inside <main> when Admin is inspecting another Studio
+            const adminPath = /^\/admin(\.html|\/)?$/i.test(global.location.pathname);
+            const existingBanner = document.getElementById('adminViewingStudioBanner');
+            if (isViewingOtherStudio && !adminPath) {
+                const mainTarget = document.querySelector('.setup-main, .dashboard-shell > main, main');
+                if (mainTarget && !existingBanner) {
+                    const banner = document.createElement('div');
+                    banner.id = 'adminViewingStudioBanner';
+                    banner.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap;margin:0 0 1rem;padding:.65rem 1rem;border:1px solid rgba(185,165,138,.45);border-radius:12px;background:rgba(185,165,138,.12);font-size:.82rem;';
+                    const safeName = studioName.replace(/</g, '&lt;');
+                    const safeAdminEmail = accountEmail.replace(/</g, '&lt;');
+                    banner.innerHTML = `
+                        <span>🛡️ Đang xem không gian của <strong>${safeName}</strong> bằng tài khoản Admin (<strong>${safeAdminEmail}</strong>)</span>
+                        <button type="button" id="adminExitStudioBtn" style="padding:.42rem .85rem;border:1px solid rgba(23,23,23,.2);border-radius:9px;background:#161310;color:#fff;font:inherit;font-size:.78rem;font-weight:700;cursor:pointer;">← Quay lại trang Admin</button>
+                    `;
+                    mainTarget.prepend(banner);
+                    document.getElementById('adminExitStudioBtn')?.addEventListener('click', () => {
+                        sessionStorage.removeItem(IMPERSONATE_STUDIO_KEY);
+                        global.location.href = global.location.protocol === 'file:' ? 'admin.html' : '/admin';
+                    });
+                }
+            } else if (existingBanner) {
+                existingBanner.remove();
+            }
         }
+
+        // Handle browser Back/Forward cache when returning to /admin so impersonation clears
+        global.addEventListener('pageshow', event => {
+            if (/^\/admin(\.html|\/)?$/i.test(global.location.pathname)) {
+                sessionStorage.removeItem(IMPERSONATE_STUDIO_KEY);
+                if (event.persisted) syncStudioWorkspaceUI();
+            }
+        });
 
         if (document.readyState === 'loading') {
             document.addEventListener('DOMContentLoaded', () => syncStudioWorkspaceUI());

@@ -7,17 +7,18 @@
     const Theme = global.PhotoSelectTheme;
 
     function updateDashboardUser(user) {
-        let name = String(user?.name || 'PicflowPro').trim();
+        const isImpersonating = Boolean(user?.isSuperAdminViewing);
+        let name = String((isImpersonating ? user?.realAdminName : user?.name) || 'PicflowPro').trim();
         if (!name || /teemedia/i.test(name)) name = 'PicflowPro';
-        const email = String(user?.email || '').trim();
-        const avatarUrl = String(user?.logo || user?.avatar || localStorage.getItem('photoSelectCurrentUserAvatar') || '').trim();
+        const email = String((isImpersonating ? user?.realAdminEmail : user?.email) || '').trim();
+        const avatarUrl = String((isImpersonating ? user?.realAdminLogo : (user?.logo || user?.avatar)) || (!isImpersonating ? localStorage.getItem('photoSelectCurrentUserAvatar') : '') || '').trim();
         const initials = name === 'PicflowPro' ? 'P' : (name.charAt(0).toUpperCase() || 'P');
         const userEl = document.getElementById('userNameText');
-        if (userEl) userEl.textContent = name;
+        if (userEl) userEl.textContent = isImpersonating ? `${name} (Admin)` : name;
         const emailEl = document.getElementById('userEmailText');
         if (emailEl) emailEl.textContent = email || 'Tài khoản PicflowPro';
         const greetName = document.getElementById('greetingName');
-        if (greetName) greetName.textContent = name;
+        if (greetName) greetName.textContent = isImpersonating ? `${name} (Admin)` : name;
         const greetEmail = document.getElementById('greetingEmail');
         if (greetEmail) greetEmail.textContent = email || 'Tài khoản PicflowPro';
         ['userAvatar', 'accountAvatar'].forEach(id => {
@@ -30,6 +31,26 @@
         });
         API?.syncStudioWorkspaceUI?.(user);
         ensureUnifiedAccountMenuAndDialog();
+        const accountList = document.querySelector('#accountMenu .account-menu-list');
+        if (accountList) {
+            const existingReturnBtn = document.getElementById('accountReturnAdminBtn');
+            if (isImpersonating && !existingReturnBtn) {
+                const retBtn = document.createElement('button');
+                retBtn.id = 'accountReturnAdminBtn';
+                retBtn.type = 'button';
+                retBtn.className = 'account-menu-item';
+                retBtn.setAttribute('role', 'menuitem');
+                retBtn.style.cssText = 'color:#9a6b2f;background:rgba(185,165,138,.16);margin-bottom:.25rem;font-weight:700;';
+                retBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Quay lại trang Admin`;
+                retBtn.addEventListener('click', () => {
+                    sessionStorage.removeItem('photoSelectAdminViewStudioId');
+                    global.location.href = global.location.protocol === 'file:' ? 'admin.html' : '/admin';
+                });
+                accountList.prepend(retBtn);
+            } else if (!isImpersonating && existingReturnBtn) {
+                existingReturnBtn.remove();
+            }
+        }
         global.PhotoSelectNotifications?.loadDashboardNotifications?.();
     }
 

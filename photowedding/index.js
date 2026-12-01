@@ -766,21 +766,42 @@
 
         function updateUserProfile(user) {
             const isLoggedIn = Boolean(user && user.id);
-            const name = isLoggedIn ? (user.name || 'PicflowPro') : 'Khách';
-            const email = isLoggedIn ? (user.email || '') : '';
-            const avatarUrl = (user && (user.logo || user.avatar)) || localStorage.getItem('photoSelectCurrentUserAvatar') || '';
+            const isImpersonating = Boolean(user && user.isSuperAdminViewing);
+            const name = isLoggedIn ? ((isImpersonating ? user.realAdminName : user.name) || 'PicflowPro') : 'Khách';
+            const displayName = isImpersonating ? `${name} (Admin)` : name;
+            const email = isLoggedIn ? ((isImpersonating ? user.realAdminEmail : user.email) || '') : '';
+            const avatarUrl = (isImpersonating ? user.realAdminLogo : (user && (user.logo || user.avatar))) || (!isImpersonating ? localStorage.getItem('photoSelectCurrentUserAvatar') : '') || '';
             const loginBtn = document.getElementById('loginBtnHeader');
             const userPanel = document.getElementById('userPanel');
             const notifBtn = document.getElementById('notificationBtn');
             if (loginBtn) loginBtn.style.display = 'none';
             if (userPanel) userPanel.style.display = isLoggedIn ? 'inline-flex' : 'none';
             if (notifBtn) notifBtn.style.display = isLoggedIn ? 'inline-flex' : 'none';
-            document.getElementById('userNameText').textContent = name;
+            document.getElementById('userNameText').textContent = displayName;
             document.getElementById('userEmailText').textContent = email;
             renderAvatarElement(document.getElementById('userAvatar'), avatarUrl, name);
-            document.getElementById('greetingName').textContent = name;
+            document.getElementById('greetingName').textContent = displayName;
             document.getElementById('greetingEmail').textContent = email;
             renderAvatarElement(document.getElementById('accountAvatar'), avatarUrl, name);
+            const accList = document.querySelector('#accountMenu .account-menu-list');
+            if (accList) {
+                const existingRet = document.getElementById('accountReturnAdminBtn');
+                if (isImpersonating && !existingRet) {
+                    const retBtn = document.createElement('button');
+                    retBtn.id = 'accountReturnAdminBtn';
+                    retBtn.type = 'button';
+                    retBtn.className = 'account-menu-item';
+                    retBtn.style.cssText = 'color:#9a6b2f;background:rgba(185,165,138,.16);margin-bottom:.25rem;font-weight:700;';
+                    retBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Quay lại trang Admin`;
+                    retBtn.addEventListener('click', () => {
+                        sessionStorage.removeItem('photoSelectAdminViewStudioId');
+                        window.location.href = window.location.protocol === 'file:' ? 'admin.html' : '/admin';
+                    });
+                    accList.prepend(retBtn);
+                } else if (!isImpersonating && existingRet) {
+                    existingRet.remove();
+                }
+            }
             if (isLoggedIn) {
                 window.PhotoSelectAPI?.syncStudioWorkspaceUI?.(user);
                 syncProfileModalFromUser();

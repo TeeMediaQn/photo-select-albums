@@ -15,7 +15,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0" rel="stylesheet">
-    <script src="js/theme-init.js"></script>
+    <script src="js/theme-init.js?v=20261201sync3"></script>
     <link rel="stylesheet" href="css/tokens.css?v=20261130a">
     <link rel="stylesheet" href="css/layout.css?v=20261201sync2">
     <link rel="stylesheet" href="css/modals.css?v=20261130a">
@@ -211,10 +211,18 @@
             <img class="brand-logo" src="photowedding/logo/picflowpro-monogram.svg" alt="">
             PicflowPro
         </a>
-        <nav class="header-actions" aria-label="Điều hướng">
-            <a class="button" href="/studio-a"><span class="btn-icon" aria-hidden="true">storefront</span>Mở Studio A</a>
-            <a class="button" href="albums">Album gần đây</a>
-            <button class="button button-primary" id="adminRefreshBtn" type="button">Làm mới</button>
+        <nav class="header-actions" aria-label="Tài khoản và thông báo">
+            <div class="notification-wrapper">
+                <button class="button notification-button" id="dashboardNotificationButton" type="button" title="Thông báo" aria-label="Thông báo" aria-expanded="false">
+                    <span class="btn-icon" aria-hidden="true">notifications</span><span class="notification-badge" id="dashboardNotificationBadge" hidden>0</span>
+                </button>
+                <div class="notification-menu" id="dashboardNotificationMenu" role="dialog" aria-label="Thông báo">
+                    <h3>Thông báo</h3>
+                    <div class="notification-list" id="dashboardNotificationList">
+                        <span class="notification-empty">Chưa có thông báo mới.</span>
+                    </div>
+                </div>
+            </div>
             <div class="user-panel" id="userPanel" aria-expanded="false" aria-haspopup="true">
                 <div class="user-avatar" id="userAvatar">A</div>
                 <div class="user-meta">
@@ -307,7 +315,10 @@
                     <h1>Quản trị tất cả Studio &amp; Gói dịch vụ</h1>
                     <p>Tạo tài khoản studio, khóa/mở tài khoản, quản lý gói dịch vụ, theo dõi dung lượng và truy cập trực tiếp vào không gian làm việc của từng Studio (ví dụ: <code>/studio-a</code>).</p>
                 </div>
-                <p class="status" id="adminStatusMsg" role="status">Hệ thống sẵn sàng</p>
+                <div style="display:flex;gap:.75rem;align-items:center;flex-wrap:wrap;justify-content:flex-end;">
+                    <p class="status" id="adminStatusMsg" role="status">Hệ thống sẵn sàng</p>
+                    <button class="button button-primary" id="adminRefreshBtn" type="button"><span class="btn-icon" aria-hidden="true">refresh</span>Làm mới</button>
+                </div>
             </section>
 
             <!-- 4 KPI Summary Cards -->
@@ -391,7 +402,6 @@
                             <option value="active">Đang hoạt động</option>
                             <option value="disabled">Đang tạm khóa</option>
                         </select>
-                        <a class="button button-primary" href="/studio-a">🚀 Vào quản trị Studio A (/studio-a)</a>
                     </div>
                 </div>
 
@@ -415,10 +425,11 @@
         </main>
     </div>
 
-    <script src="js/api.js?v=20261201sync2"></script>
+    <script src="js/api.js?v=20261201sync3"></script>
     <script src="js/state.js?v=20261129k"></script>
     <script src="js/theme.js?v=20261129k"></script>
-    <script src="js/dialog.js?v=20261201sync2"></script>
+    <script src="js/dialog.js?v=20261201sync3"></script>
+    <script src="js/notifications.js?v=20261201sync3"></script>
     <script>
         (function initSuperAdminPage(global) {
             const API = global.PhotoSelectAPI;
@@ -453,6 +464,10 @@
                 const statusEl = document.getElementById('adminStatusMsg');
                 statusEl.textContent = 'Đang đồng bộ danh sách Studio...';
                 try {
+                    const { result: session } = await API.callJson({ action: 'session_state' });
+                    if (session?.user) {
+                        Dialog?.updateDashboardUser?.(session.user);
+                    }
                     const { ok, result } = await API.callJson({ action: 'admin_overview' });
                     if (!ok || !result?.success) throw new Error(result?.message || 'Không thể tải dữ liệu quản trị.');
 
@@ -723,30 +738,19 @@
             document.getElementById('filterStudioStatus').addEventListener('change', renderStudiosTable);
             document.getElementById('adminRefreshBtn').addEventListener('click', loadAdminOverview);
 
-            // Bind standard TEEMEDIA header & settings dialog
-            document.querySelectorAll('[data-dashboard-dialog]').forEach(button => {
-                button.addEventListener('click', event => {
-                    event.stopPropagation();
-                    Dialog?.openDashboardDialog(button.dataset.dashboardDialog);
-                });
-            });
-            document.getElementById('dashboardDialogClose')?.addEventListener('click', () => {
-                document.getElementById('dashboardDialog').classList.remove('is-open');
-            });
-            document.getElementById('dashboardDialogBody')?.addEventListener('click', event => {
-                const sectionButton = event.target.closest('[data-dashboard-setting-section]');
-                if (sectionButton) {
-                    Dialog?.renderDashboardSettingsSection(sectionButton.dataset.dashboardSettingSection);
-                    return;
-                }
-                const themeButton = event.target.closest('[data-dashboard-theme-option]');
-                if (themeButton) Theme?.setDashboardTheme(themeButton.dataset.dashboardThemeOption);
-            });
-            document.getElementById('dashboardDialogBody')?.addEventListener('submit', event => Dialog?.handlePasswordSubmit(event));
             document.getElementById('userPanel')?.addEventListener('click', event => {
                 if (event.target.closest('[data-dashboard-dialog], .account-action')) return;
                 const isOpen = event.currentTarget.classList.toggle('open');
                 event.currentTarget.setAttribute('aria-expanded', String(isOpen));
+                document.getElementById('dashboardNotificationMenu')?.classList.remove('is-open');
+                document.getElementById('dashboardNotificationButton')?.setAttribute('aria-expanded', 'false');
+            });
+            document.addEventListener('click', event => {
+                const userPanelEl = document.getElementById('userPanel');
+                if (userPanelEl && !userPanelEl.contains(event.target)) {
+                    userPanelEl.classList.remove('open');
+                    userPanelEl.setAttribute('aria-expanded', 'false');
+                }
             });
 
             loadAdminOverview();
