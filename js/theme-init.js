@@ -51,7 +51,7 @@
 
         const hideStyle = document.createElement('style');
         hideStyle.id = 'picflowBootHideStyle';
-        hideStyle.textContent = 'header .brand, header .header-left, #userPanel, .sidebar-account { opacity: 0 !important; }';
+        hideStyle.textContent = 'header .brand, header .header-left, #userPanel, .sidebar-account, .studio-sidebar-account { opacity: 0 !important; }';
         document.head.appendChild(hideStyle);
 
         const reveal = () => {
@@ -95,8 +95,8 @@
                     av.style.backgroundSize = accountLogo ? 'cover' : '';
                 });
 
-                const sbStrong = document.querySelector('.sidebar-account-copy strong');
-                const sbMark = document.querySelector('.sidebar-account-mark');
+                const sbStrong = document.querySelector('.sidebar-account-copy strong, .studio-sidebar-account-copy strong');
+                const sbMark = document.querySelector('.sidebar-account-mark, .studio-sidebar-mark');
                 if (sbStrong) sbStrong.textContent = studioName;
                 if (sbMark) {
                     if (studioLogo) {

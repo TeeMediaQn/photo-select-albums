@@ -2357,27 +2357,29 @@
             const state = loadMockState();
             const authUser = getAuthenticatedUser(state);
             const user = overrideUser || getStaticSessionUser(state);
-            const sidebarNav = document.querySelector('.sidebar-nav');
+            const sidebarNav = document.querySelector('.sidebar-nav, .studio-sidebar-nav');
 
             if (sidebarNav) {
+                const isHomeSidebar = sidebarNav.classList.contains('studio-sidebar-nav');
                 const existingAdminLink = sidebarNav.querySelector('[data-admin-nav-link]');
                 if (!isSuperAdminUser(authUser)) {
                     // Studio accounts NEVER see the Super Admin tab
                     if (existingAdminLink) existingAdminLink.remove();
                 } else if (!existingAdminLink) {
-                    // Place below .sidebar-divider (above Settings) so main menu items NEVER jump
+                    // Place below divider (above Xem Portfolio) so main menu items NEVER jump
                     const adminLink = document.createElement('a');
-                    adminLink.className = 'sidebar-link';
+                    adminLink.className = isHomeSidebar ? 'studio-sidebar-link' : 'sidebar-link';
                     adminLink.href = global.location.protocol === 'file:' ? 'admin.html' : '/admin';
                     adminLink.setAttribute('data-admin-nav-link', '1');
                     if (/^\/admin(\.html|\/)?$/i.test(global.location.pathname)) {
                         adminLink.setAttribute('aria-current', 'page');
                     }
-                    adminLink.innerHTML = '<span class="sidebar-icon" aria-hidden="true">admin_panel_settings</span><span>Quản trị Studio (Admin)</span>';
+                    const iconClass = isHomeSidebar ? 'studio-sidebar-icon' : 'sidebar-icon';
+                    adminLink.innerHTML = `<span class="${iconClass}" aria-hidden="true">admin_panel_settings</span><span>Quản trị Studio (Admin)</span>`;
                     adminLink.addEventListener('click', () => {
                         sessionStorage.removeItem(IMPERSONATE_STUDIO_KEY);
                     });
-                    const divider = sidebarNav.querySelector('.sidebar-divider');
+                    const divider = sidebarNav.querySelector('.sidebar-divider, .studio-sidebar-divider');
                     if (divider && divider.nextSibling) {
                         sidebarNav.insertBefore(adminLink, divider.nextSibling);
                     } else {
@@ -2410,9 +2412,9 @@
             const usedGb = (Number(user.storageUsedMb || 0) / 1024).toFixed(2);
             const limitGb = Number(user.storageLimitGb || plan?.storageLimitGb || 50);
 
-            const accCopyStrong = document.querySelector('.sidebar-account-copy strong');
-            const accCopySmall = document.querySelector('.sidebar-account-copy small');
-            const accMark = document.querySelector('.sidebar-account-mark');
+            const accCopyStrong = document.querySelector('.sidebar-account-copy strong, .studio-sidebar-account-copy strong');
+            const accCopySmall = document.querySelector('.sidebar-account-copy small, .studio-sidebar-account-copy small');
+            const accMark = document.querySelector('.sidebar-account-mark, .studio-sidebar-mark');
             if (accCopyStrong) accCopyStrong.textContent = studioName;
             if (accCopySmall) accCopySmall.textContent = `${plan?.name || 'Gói Studio'} · ${usedGb}/${limitGb} GB`;
             if (accMark) {
