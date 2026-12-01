@@ -1,56 +1,79 @@
 /* =====================================================================
    PicflowPro Unified Workspace Shell (Top Menu + Left Sidebar)
    Single source of truth across all 8 Studio & Admin pages.
+   Every layout, spacing, font, and color property is explicitly locked
+   so per-page CSS (home.css, layout.css, redesign.css, inline styles)
+   cannot drift the Top Menu or Left Sidebar across tabs.
    ===================================================================== */
 
+body.pf-has-shell > header.pf-topbar,
+body.pf-has-shell > header.pf-topbar * {
+    box-sizing: border-box;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+body.pf-has-shell aside.pf-sidebar,
+body.pf-has-shell aside.pf-sidebar * {
+    box-sizing: border-box;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
 body.pf-has-shell > header.pf-topbar {
-    position: sticky;
-    top: 0;
-    z-index: 100;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    min-height: 64px;
-    padding: 0.65rem clamp(1rem, 3.2vw, 2.5rem);
-    border-bottom: 1px solid rgba(26, 25, 21, 0.12);
-    background: rgba(251, 249, 245, 0.94);
-    backdrop-filter: blur(20px) saturate(160%);
-    -webkit-backdrop-filter: blur(20px) saturate(160%);
-    box-shadow: none;
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 100 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 1rem !important;
+    width: 100% !important;
+    min-height: 64px !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0.6rem clamp(1rem, 3.2vw, 2.5rem) !important;
+    border: 0 !important;
+    border-bottom: 1px solid rgba(26, 25, 21, 0.12) !important;
+    background: rgba(251, 249, 245, 0.94) !important;
+    backdrop-filter: blur(20px) saturate(160%) !important;
+    -webkit-backdrop-filter: blur(20px) saturate(160%) !important;
+    box-shadow: none !important;
 }
 
 :root[data-dashboard-theme="dark"] body.pf-has-shell > header.pf-topbar,
 body[data-theme="dark"].pf-has-shell > header.pf-topbar {
-    border-bottom-color: rgba(255, 255, 255, 0.12);
-    background: rgba(14, 14, 18, 0.92);
-    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.28);
+    border-bottom-color: rgba(255, 255, 255, 0.12) !important;
+    background: rgba(14, 14, 18, 0.92) !important;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.28) !important;
 }
 
 body.pf-has-shell > header.pf-topbar .header-container {
-    width: 100%;
-    max-width: 100%;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 1rem !important;
 }
 
 body.pf-has-shell .pf-brand {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.65rem;
-    min-height: 44px;
-    color: var(--text, #1A1915);
-    font-family: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
-    font-size: 1.58rem;
-    font-weight: 600;
-    letter-spacing: -0.01em;
-    line-height: 1.1;
-    text-decoration: none;
-    white-space: nowrap;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 0.65rem !important;
+    min-height: 44px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    color: var(--text, #1A1915) !important;
+    font-family: 'Cormorant Garamond', 'Playfair Display', Georgia, serif !important;
+    font-size: 1.58rem !important;
+    font-weight: 600 !important;
+    letter-spacing: -0.01em !important;
+    line-height: 1.1 !important;
+    text-decoration: none !important;
+    white-space: nowrap !important;
 }
 
 :root[data-dashboard-theme="dark"] body.pf-has-shell .pf-brand,
@@ -61,187 +84,232 @@ body[data-theme="dark"].pf-has-shell .pf-brand {
 }
 
 body.pf-has-shell .pf-brand-logo {
-    display: block;
-    width: 34px;
-    height: 34px;
-    flex: 0 0 34px;
-    object-fit: contain;
-    border-radius: 9px;
-    background: #141417;
-    box-shadow: 0 4px 12px rgba(20, 20, 23, 0.16);
+    display: block !important;
+    width: 34px !important;
+    height: 34px !important;
+    min-width: 34px !important;
+    min-height: 34px !important;
+    flex: 0 0 34px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    object-fit: contain !important;
+    border-radius: 9px !important;
+    background: #141417 !important;
+    box-shadow: 0 4px 12px rgba(20, 20, 23, 0.16) !important;
 }
 
 body.pf-has-shell .pf-topbar-actions {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 0.55rem;
-    min-width: 0;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    gap: 0.55rem !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
 }
 
 body.pf-has-shell .pf-notif-btn {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 44px;
-    height: 44px;
-    min-width: 44px;
-    min-height: 44px;
-    padding: 0;
-    border: 1px solid rgba(26, 25, 21, 0.14);
-    border-radius: 50%;
-    background: var(--surface, #FFFFFF);
-    color: var(--text, #1A1915);
-    cursor: pointer;
-    box-shadow: none;
-    animation: none;
-    transition: border-color 0.18s ease, background 0.18s ease;
+    position: relative !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 44px !important;
+    height: 44px !important;
+    min-width: 44px !important;
+    min-height: 44px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 1px solid rgba(26, 25, 21, 0.14) !important;
+    border-radius: 50% !important;
+    background: var(--surface, #FFFFFF) !important;
+    color: var(--text, #1A1915) !important;
+    cursor: pointer !important;
+    box-shadow: none !important;
+    animation: none !important;
+    transition: border-color 0.18s ease, background 0.18s ease !important;
 }
 
 body.pf-has-shell .pf-notif-btn:hover {
-    border-color: #86602F;
-    transform: none;
+    border-color: #86602F !important;
+    transform: none !important;
 }
 
 body.pf-has-shell .pf-notif-btn.has-alert {
-    color: #dc2626;
-    border-color: #ef4444;
-    animation: none;
+    color: #dc2626 !important;
+    border-color: #ef4444 !important;
+    animation: none !important;
 }
 
 :root[data-dashboard-theme="dark"] body.pf-has-shell .pf-notif-btn,
 body[data-theme="dark"].pf-has-shell .pf-notif-btn {
-    border-color: rgba(255, 255, 255, 0.16);
-    background: #1B1E21;
-    color: #F3F1EB;
+    border-color: rgba(255, 255, 255, 0.16) !important;
+    background: #1B1E21 !important;
+    color: #F3F1EB !important;
 }
 
 body.pf-has-shell .pf-notif-btn .btn-icon {
-    font-family: "Material Symbols Rounded";
-    font-size: 1.15rem;
-    line-height: 1;
+    font-family: "Material Symbols Rounded" !important;
+    font-size: 1.15rem !important;
+    line-height: 1 !important;
 }
 
 body.pf-has-shell .pf-user-panel {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.65rem;
-    min-height: 44px;
-    padding: 0.3rem 0.85rem 0.3rem 0.42rem;
-    border: 1px solid rgba(26, 25, 21, 0.14);
-    border-radius: 999px;
-    background: var(--surface, #FFFFFF);
-    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
-    cursor: pointer;
-    transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    position: relative !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 0.65rem !important;
+    min-height: 44px !important;
+    margin: 0 !important;
+    padding: 0.3rem 0.85rem 0.3rem 0.42rem !important;
+    border: 1px solid rgba(26, 25, 21, 0.14) !important;
+    border-radius: 999px !important;
+    background: var(--surface, #FFFFFF) !important;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06) !important;
+    cursor: pointer !important;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease !important;
 }
 
 body.pf-has-shell .pf-user-panel:hover {
-    border-color: #86602F;
-    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.1);
-    transform: none;
+    border-color: #86602F !important;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.1) !important;
+    transform: none !important;
 }
 
 :root[data-dashboard-theme="dark"] body.pf-has-shell .pf-user-panel,
 body[data-theme="dark"].pf-has-shell .pf-user-panel {
-    border-color: rgba(255, 255, 255, 0.16);
-    background: #1B1E21;
+    border-color: rgba(255, 255, 255, 0.16) !important;
+    background: #1B1E21 !important;
 }
 
 body.pf-has-shell .pf-user-panel .user-avatar,
 body.pf-has-shell .pf-user-panel .account-avatar {
-    background: linear-gradient(135deg, #f59e0b, #ef4444);
-    color: #FFFFFF;
-    border: none;
-    font-family: 'Be Vietnam Pro', 'Inter', system-ui, sans-serif;
-    font-weight: 800;
+    background: linear-gradient(135deg, #f59e0b, #ef4444) !important;
+    color: #FFFFFF !important;
+    border: none !important;
+    font-family: 'Be Vietnam Pro', 'Inter', system-ui, sans-serif !important;
+    font-weight: 700 !important;
 }
 
 body.pf-has-shell .pf-user-panel .user-meta strong {
-    color: var(--text, #1A1915);
-    font-family: 'Be Vietnam Pro', 'Inter', system-ui, sans-serif;
-    font-size: 0.78rem;
-    font-weight: 700;
+    color: var(--text, #1A1915) !important;
+    font-family: 'Be Vietnam Pro', 'Inter', system-ui, sans-serif !important;
+    font-size: 0.78rem !important;
+    font-weight: 700 !important;
+    line-height: 1.2 !important;
 }
 
 body.pf-has-shell .pf-user-panel .user-meta small {
-    color: var(--muted, #5F594F);
-    font-family: 'Be Vietnam Pro', 'Inter', system-ui, sans-serif;
-    font-size: 0.68rem;
+    color: var(--muted, #5F594F) !important;
+    font-family: 'Be Vietnam Pro', 'Inter', system-ui, sans-serif !important;
+    font-size: 0.68rem !important;
+    line-height: 1.2 !important;
 }
 
 :root[data-dashboard-theme="dark"] body.pf-has-shell .pf-user-panel .user-meta strong,
 body[data-theme="dark"].pf-has-shell .pf-user-panel .user-meta strong {
-    color: #F3F1EB;
+    color: #F3F1EB !important;
 }
 
 :root[data-dashboard-theme="dark"] body.pf-has-shell .pf-user-panel .user-meta small,
 body[data-theme="dark"].pf-has-shell .pf-user-panel .user-meta small {
-    color: #B8B7B1;
+    color: #B8B7B1 !important;
 }
 
-/* Shell Grid & Left Sidebar */
+/* =====================================================================
+   Shell Grid & Left Sidebar (Locked pixel-identical across all 8 pages)
+   ===================================================================== */
 body.pf-has-shell .pf-shell-grid {
-    display: grid;
-    grid-template-columns: 248px minmax(0, 1fr);
-    width: 100%;
-    min-height: calc(100vh - 64px);
-    margin: 0;
+    display: grid !important;
+    grid-template-columns: 248px minmax(0, 1fr) !important;
+    align-items: stretch !important;
+    gap: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-height: calc(100vh - 64px) !important;
+    margin: 0 !important;
+    padding: 0 !important;
 }
 
 body.pf-has-shell aside.pf-sidebar {
-    position: sticky;
-    top: 64px;
-    display: flex;
-    flex-direction: column;
-    height: calc(100vh - 64px);
-    min-height: 520px;
-    overflow-y: auto;
-    padding: 1.45rem 1rem;
-    border-right: 1px solid rgba(185, 165, 138, 0.14);
-    background: #1B1A17;
-    color: #F5F2EC;
+    position: sticky !important;
+    top: 64px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+    width: 248px !important;
+    min-width: 248px !important;
+    height: calc(100vh - 64px) !important;
+    min-height: 520px !important;
+    overflow-y: auto !important;
+    margin: 0 !important;
+    padding: 1.35rem 0.95rem !important;
+    border: 0 !important;
+    border-right: 1px solid rgba(185, 165, 138, 0.14) !important;
+    background: #1B1A17 !important;
+    background-image: none !important;
+    color: #F5F2EC !important;
+    font-family: 'Be Vietnam Pro', 'Inter', system-ui, sans-serif !important;
 }
 
 body.pf-has-shell .pf-sidebar-caption {
-    margin: 0 0 0.85rem 0.75rem;
-    color: #A9A396;
-    font-family: 'Be Vietnam Pro', 'Inter', system-ui, sans-serif;
-    font-size: 0.8rem;
-    font-weight: 600;
-    letter-spacing: 0.02em;
-    text-transform: none;
+    flex: 0 0 auto !important;
+    margin: 0 0 0.75rem 0.75rem !important;
+    padding: 0 !important;
+    color: #A9A396 !important;
+    font-family: 'Be Vietnam Pro', 'Inter', system-ui, sans-serif !important;
+    font-size: 0.78rem !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.02em !important;
+    line-height: 1.3 !important;
+    text-transform: none !important;
 }
 
 body.pf-has-shell .pf-sidebar-nav {
-    display: grid;
-    gap: 0.34rem;
+    display: grid !important;
+    flex: 0 0 auto !important;
+    align-content: start !important;
+    grid-auto-rows: max-content !important;
+    gap: 0.3rem !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
 }
 
 body.pf-has-shell .pf-sidebar .pf-nav-item {
-    display: flex;
-    width: 100%;
-    min-height: 44px;
-    align-items: center;
-    gap: 0.75rem;
-    padding: 0.58rem 0.85rem;
+    display: flex !important;
+    width: 100% !important;
+    min-height: 44px !important;
+    height: auto !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 0.75rem !important;
+    margin: 0 !important;
+    padding: 0.56rem 0.85rem !important;
     border: 1px solid transparent !important;
-    border-radius: 10px;
+    border-radius: 10px !important;
     color: #CFC9BD !important;
     background: transparent !important;
     background-image: none !important;
-    font-family: 'Be Vietnam Pro', 'Inter', system-ui, sans-serif;
-    font-size: 0.92rem;
-    font-weight: 500;
-    line-height: 1.25;
-    text-align: left;
-    text-decoration: none;
-    cursor: pointer;
+    font-family: 'Be Vietnam Pro', 'Inter', system-ui, sans-serif !important;
+    font-size: 0.9rem !important;
+    font-weight: 500 !important;
+    letter-spacing: 0 !important;
+    line-height: 1.28 !important;
+    text-align: left !important;
+    text-decoration: none !important;
+    cursor: pointer !important;
     box-shadow: none !important;
     transform: none !important;
-    transition: color 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+    transition: color 0.18s ease, background 0.18s ease, border-color 0.18s ease !important;
+}
+
+body.pf-has-shell .pf-sidebar .pf-nav-item span:not(.pf-nav-icon) {
+    font-family: 'Be Vietnam Pro', 'Inter', system-ui, sans-serif !important;
+    font-size: 0.9rem !important;
+    font-weight: inherit !important;
+    line-height: 1.28 !important;
+    letter-spacing: 0 !important;
 }
 
 body.pf-has-shell .pf-sidebar .pf-nav-item:hover {
@@ -269,19 +337,25 @@ body.pf-has-shell .pf-sidebar .pf-nav-item.is-active:focus {
 }
 
 body.pf-has-shell .pf-sidebar .pf-nav-icon {
-    flex: 0 0 auto;
+    flex: 0 0 20px !important;
+    width: 20px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
     color: #CFC9BD !important;
-    font-family: "Material Symbols Rounded";
-    font-size: 1.25rem;
-    font-weight: normal;
-    font-style: normal;
-    line-height: 1;
-    letter-spacing: normal;
-    text-transform: none;
-    white-space: nowrap;
-    direction: ltr;
-    -webkit-font-smoothing: antialiased;
-    font-feature-settings: "liga";
+    font-family: "Material Symbols Rounded" !important;
+    font-size: 1.25rem !important;
+    font-weight: normal !important;
+    font-style: normal !important;
+    line-height: 1 !important;
+    letter-spacing: normal !important;
+    text-transform: none !important;
+    white-space: nowrap !important;
+    direction: ltr !important;
+    -webkit-font-smoothing: antialiased !important;
+    font-feature-settings: "liga" !important;
+    margin: 0 !important;
+    padding: 0 !important;
 }
 
 body.pf-has-shell .pf-sidebar .pf-nav-item:hover .pf-nav-icon {
@@ -296,99 +370,116 @@ body.pf-has-shell .pf-sidebar .pf-nav-item.is-active:hover .pf-nav-icon {
 }
 
 body.pf-has-shell .pf-sidebar-divider {
-    height: 1px;
-    margin: 0.85rem 0.65rem;
-    background: rgba(185, 165, 138, 0.16);
+    flex: 0 0 auto !important;
+    height: 1px !important;
+    margin: 0.65rem 0.55rem !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: rgba(185, 165, 138, 0.16) !important;
 }
 
 body.pf-has-shell .pf-sidebar-card {
-    display: flex;
-    align-items: center;
-    gap: 0.7rem;
-    margin-top: auto;
-    padding: 0.8rem;
-    border: 1px solid rgba(185, 165, 138, 0.18);
-    border-radius: 14px;
-    background: rgba(255, 250, 242, 0.04);
+    flex: 0 0 auto !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 0.7rem !important;
+    margin-top: auto !important;
+    margin-bottom: 0 !important;
+    padding: 0.8rem !important;
+    border: 1px solid rgba(185, 165, 138, 0.18) !important;
+    border-radius: 14px !important;
+    background: rgba(255, 250, 242, 0.04) !important;
 }
 
 body.pf-has-shell .pf-sidebar-mark {
-    display: grid;
-    width: 36px;
-    height: 36px;
-    flex: 0 0 36px;
-    place-items: center;
-    overflow: hidden;
-    border-radius: 10px;
-    color: #171717;
-    background: linear-gradient(135deg, #D7B063, #E3C27A);
-    font-family: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
-    font-size: 0.92rem;
-    font-weight: 700;
+    display: grid !important;
+    width: 36px !important;
+    height: 36px !important;
+    min-width: 36px !important;
+    min-height: 36px !important;
+    flex: 0 0 36px !important;
+    place-items: center !important;
+    overflow: hidden !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border-radius: 10px !important;
+    color: #171717 !important;
+    background: linear-gradient(135deg, #D7B063, #E3C27A) !important;
+    font-family: 'Cormorant Garamond', 'Playfair Display', Georgia, serif !important;
+    font-size: 0.92rem !important;
+    font-weight: 700 !important;
+    line-height: 1 !important;
 }
 
 body.pf-has-shell .pf-sidebar-card-copy {
-    display: grid;
-    min-width: 0;
-    gap: 0.15rem;
+    display: grid !important;
+    min-width: 0 !important;
+    gap: 0.15rem !important;
+    margin: 0 !important;
+    padding: 0 !important;
 }
 
 body.pf-has-shell .pf-sidebar-card-copy strong {
-    overflow: hidden;
-    color: #F5F2EC;
-    font-family: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
-    font-size: 0.96rem;
-    font-weight: 600;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow: hidden !important;
+    color: #F5F2EC !important;
+    font-family: 'Cormorant Garamond', 'Playfair Display', Georgia, serif !important;
+    font-size: 0.96rem !important;
+    font-weight: 600 !important;
+    line-height: 1.25 !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
 }
 
 body.pf-has-shell .pf-sidebar-card-copy small {
-    color: #A9A396;
-    font-family: 'Be Vietnam Pro', 'Inter', system-ui, sans-serif;
-    font-size: 0.72rem;
+    color: #A9A396 !important;
+    font-family: 'Be Vietnam Pro', 'Inter', system-ui, sans-serif !important;
+    font-size: 0.72rem !important;
+    font-weight: 400 !important;
+    line-height: 1.3 !important;
 }
 
 @media (max-width: 960px) {
     body.pf-has-shell .pf-shell-grid {
-        grid-template-columns: minmax(0, 1fr);
+        grid-template-columns: minmax(0, 1fr) !important;
     }
 
     body.pf-has-shell aside.pf-sidebar {
-        position: static;
-        height: auto;
-        min-height: 0;
-        padding: 0.75rem 1rem;
-        border-right: 0;
-        border-bottom: 1px solid rgba(185, 165, 138, 0.16);
+        position: static !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        height: auto !important;
+        min-height: 0 !important;
+        padding: 0.75rem 1rem !important;
+        border-right: 0 !important;
+        border-bottom: 1px solid rgba(185, 165, 138, 0.16) !important;
     }
 
     body.pf-has-shell .pf-sidebar-caption,
     body.pf-has-shell .pf-sidebar-divider,
     body.pf-has-shell .pf-sidebar-card {
-        display: none;
+        display: none !important;
     }
 
     body.pf-has-shell .pf-sidebar-nav {
-        display: flex;
-        flex-direction: row;
-        flex-wrap: nowrap;
-        gap: 0.45rem;
-        overflow-x: auto;
-        padding-bottom: 0.15rem;
-        scrollbar-width: none;
-        -webkit-overflow-scrolling: touch;
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        gap: 0.45rem !important;
+        overflow-x: auto !important;
+        padding-bottom: 0.15rem !important;
+        scrollbar-width: none !important;
+        -webkit-overflow-scrolling: touch !important;
     }
 
     body.pf-has-shell .pf-sidebar-nav::-webkit-scrollbar {
-        display: none;
+        display: none !important;
     }
 
     body.pf-has-shell .pf-sidebar .pf-nav-item {
-        flex: 0 0 auto;
-        width: auto;
-        min-width: max-content;
-        padding: 0.5rem 0.8rem;
-        white-space: nowrap;
+        flex: 0 0 auto !important;
+        width: auto !important;
+        min-width: max-content !important;
+        padding: 0.5rem 0.8rem !important;
+        white-space: nowrap !important;
     }
 }
