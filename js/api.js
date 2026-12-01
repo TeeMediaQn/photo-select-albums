@@ -2390,9 +2390,14 @@
 
             const brandEl = document.querySelector('header .brand, header .header-left');
             if (brandEl) {
-                const textNodes = Array.from(brandEl.childNodes).filter(n => n.nodeType === 3 && n.textContent.trim());
-                if (textNodes.length) {
-                    textNodes[textNodes.length - 1].textContent = `\n            ${studioName}\n        `;
+                const spanEl = brandEl.querySelector('span');
+                if (spanEl) {
+                    spanEl.textContent = studioName;
+                } else {
+                    const textNodes = Array.from(brandEl.childNodes).filter(n => n.nodeType === 3 && n.textContent.trim());
+                    if (textNodes.length) {
+                        textNodes[textNodes.length - 1].textContent = `\n            ${studioName}\n        `;
+                    }
                 }
             }
 

@@ -181,10 +181,10 @@ html, body {
     align-items: center;
     gap: 0.65rem;
     padding: 0.3rem 0.78rem 0.3rem 0.36rem;
-    border: 1px solid var(--border-strong);
+    border: 1px solid rgba(148, 163, 184, 0.28);
     border-radius: 999px;
     background: var(--surface);
-    box-shadow: var(--shadow-sm);
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
     cursor: pointer;
     transition: box-shadow 0.2s ease, border-color 0.2s ease, transform 0.2s var(--ease-out);
 }
@@ -204,22 +204,20 @@ html, body {
 
 .user-avatar {
     display: flex;
-    width: 32px;
-    height: 32px;
-    flex: 0 0 32px;
+    width: 30px;
+    height: 30px;
+    flex: 0 0 30px;
     align-items: center;
     justify-content: center;
     overflow: hidden;
     border-radius: 50%;
-    color: #F3DFC1;
-    background: linear-gradient(135deg, #1E1E24 0%, #3A3229 100%);
-    border: 1px solid rgba(198, 164, 116, 0.4);
+    color: #fff;
+    background: linear-gradient(135deg, #f59e0b, #ef4444);
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
-    font-family: var(--font-display);
-    font-size: 0.85rem;
-    font-weight: 700;
+    font-size: 0.72rem;
+    font-weight: 800;
 }
 
 .user-meta {

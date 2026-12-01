@@ -90,7 +90,7 @@
         .notification-item small { margin-top: 0.2rem; color: var(--muted); font-size: 0.62rem; }
         .notification-item p { margin: 0.35rem 0 0; color: var(--text); font-size: 0.7rem; line-height: 1.45; white-space: pre-wrap; }
         .notification-empty { color: var(--muted); font-size: 0.72rem; }
-        .user-panel { position: relative; display: inline-flex; align-items: center; gap: 0.7rem; padding: 0.34rem 0.8rem 0.34rem 0.42rem; border: 1px solid rgba(148, 163, 184, 0.25); border-radius: 999px; background: rgba(255, 255, 255, 0.78); box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08); cursor: pointer; transition: box-shadow 0.2s ease, border-color 0.2s ease, transform 0.2s ease; }
+        .user-panel { position: relative; display: inline-flex; align-items: center; gap: 0.65rem; padding: 0.3rem 0.78rem 0.3rem 0.36rem; border: 1px solid rgba(148, 163, 184, 0.28); border-radius: 999px; background: var(--surface); box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08); cursor: pointer; transition: box-shadow 0.2s ease, border-color 0.2s ease, transform 0.2s ease; }
         .user-panel:hover { border-color: rgba(59, 130, 246, 0.25); box-shadow: 0 10px 26px rgba(15, 23, 42, 0.12); transform: translateY(-1px); }
         .user-panel.open .account-menu { opacity: 1; visibility: visible; transform: translateY(0) scale(1); pointer-events: auto; }
         .user-avatar { display: flex; width: 30px; height: 30px; flex: 0 0 30px; align-items: center; justify-content: center; overflow: hidden; border-radius: 50%; color: #fff; background: linear-gradient(135deg, #f59e0b, #ef4444); background-size: cover; background-position: center; background-repeat: no-repeat; font-size: 0.72rem; font-weight: 800; }
@@ -798,10 +798,10 @@
         </div>
     </dialog>
 
-    <script src="js/api.js?v=20261201share"></script>
+    <script src="js/api.js?v=20261201sync2"></script>
     <script src="js/state.js?v=20261130a"></script>
     <script src="js/theme.js?v=20261130a"></script>
-    <script src="js/dialog.js?v=20261201top"></script>
+    <script src="js/dialog.js?v=20261201sync2"></script>
     <script src="js/notifications.js?v=20261201top"></script>
     <script>
         (() => {
@@ -1234,6 +1234,8 @@
                 if (staffReady) openForm(null);
             });
             document.getElementById('addShootDate').addEventListener('click', () => addShootDateInput().focus());
+            const dashDialogPhotog = document.getElementById('dashboardDialog');
+            if (dashDialogPhotog) dashDialogPhotog.dataset.dialogBound = '1';
             document.querySelectorAll('[data-dashboard-dialog]').forEach(button => {
                 button.addEventListener('click', event => {
                     event.stopPropagation();

@@ -13,6 +13,9 @@
 
     document.getElementById('refreshBtn').addEventListener('click', Albums.loadAlbums);
 
+    const dashDialogEl = document.getElementById('dashboardDialog');
+    if (dashDialogEl) dashDialogEl.dataset.dialogBound = '1';
+
     document.querySelectorAll('[data-dashboard-dialog]').forEach(button => {
         button.addEventListener('click', event => {
             event.stopPropagation();
