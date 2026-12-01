@@ -12,7 +12,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-    <script src="js/theme-init.js?v=20261201shell"></script>
+    <script src="js/theme-init.js?v=20261201shell2"></script>
     <script>
         try {
             const savedSettings = JSON.parse(localStorage.getItem('photoSelectInterfaceSettings') || '{}');
@@ -132,9 +132,9 @@
         .sidebar-caption { margin: 0 0 .85rem .75rem; color: var(--rail-muted); font-size: .68rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
         .sidebar-nav { display: grid; gap: .38rem; }
         .sidebar-link { display: flex; width: 100%; min-height: 45px; align-items: center; gap: .75rem; padding: .65rem .85rem; border: 1px solid transparent; border-radius: 12px; color: var(--rail-muted); background: transparent; font: inherit; font-size: .83rem; font-weight: 600; text-align: left; text-decoration: none; cursor: pointer; transition: color .18s ease, background .18s ease, border-color .18s ease, transform .18s ease; }
-        .sidebar-link:hover { color: var(--rail-text); border-color: rgba(185, 165, 138, .18); background: rgba(255, 250, 242, .06); transform: translateX(3px); }
-        .sidebar-link[aria-current="page"] { color: #161310; border-color: #D4C5AF; background: linear-gradient(135deg, #B9A58A 0%, #D4C5AF 100%); font-weight: 700; box-shadow: 0 10px 24px rgba(185, 165, 138, .25); }
-        .sidebar-link[aria-current="page"] .sidebar-icon { color: #161310; }
+        .sidebar-link:hover { color: #FFFFFF; border-color: rgba(255, 255, 255, .08); background: rgba(255, 255, 255, .06); }
+        .sidebar-link[aria-current="page"] { color: #FFFFFF; border-color: transparent; background: rgba(255, 255, 255, .09); font-weight: 600; box-shadow: none; }
+        .sidebar-link[aria-current="page"] .sidebar-icon { color: #D7B063; }
         .sidebar-icon { flex: 0 0 auto; color: var(--rail-muted); font-family: "Material Symbols Rounded"; font-size: 1.25rem; font-weight: normal; font-style: normal; line-height: 1; letter-spacing: normal; text-transform: none; white-space: nowrap; word-wrap: normal; direction: ltr; -webkit-font-smoothing: antialiased; font-feature-settings: "liga"; }
         .sidebar-divider { height: 1px; margin: .95rem .65rem; background: rgba(185, 165, 138, .16); }
         .sidebar-account { display: flex; align-items: center; gap: .7rem; margin-top: auto; padding: .8rem; border: 1px solid rgba(185, 165, 138, .18); border-radius: 14px; background: rgba(255, 250, 242, .04); }
@@ -435,8 +435,8 @@
             .contract h2 { margin-top: 0; }
         }
     </style>
-    <link rel="stylesheet" href="css/shell.css?v=20261201shell">
-    <script src="js/shell.js?v=20261201shell"></script>
+    <link rel="stylesheet" href="css/shell.css?v=20261201shell2">
+    <script src="js/shell.js?v=20261201shell2"></script>
 </head>
 <body>
     <header class="topbar">
@@ -831,7 +831,7 @@
             </div>
         </div>
     </div>
-    <script src="js/api.js?v=20261201shell"></script>
+    <script src="js/api.js?v=20261201shell2"></script>
     <script src="js/state.js?v=20261130a"></script>
     <script src="js/theme.js?v=20261130a"></script>
     <script src="js/dialog.js?v=20261201sync3"></script>
