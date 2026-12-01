@@ -824,7 +824,10 @@
     async function verifyUserPassword(userRecord, rawPassword) {
         if (!userRecord) return false;
         if (userRecord.passwordHash) {
-            const expected = await sha256Hex(`${userRecord.passwordSalt || ''}:${rawPassword}`);
+            const candidate = userRecord.passwordSalt
+                ? `${userRecord.passwordSalt}:${rawPassword}`
+                : String(rawPassword || '');
+            const expected = await sha256Hex(candidate);
             return expected === userRecord.passwordHash;
         }
         return String(userRecord.password || '') === String(rawPassword || '');
