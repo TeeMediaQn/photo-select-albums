@@ -8,8 +8,8 @@
     <title>Đăng nhập - PicflowPro</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0&display=block" rel="stylesheet">
     <script src="js/theme-init.js?v=20261201fix2"></script>
     <link rel="stylesheet" href="css/tokens.css?v=20261130a">
     <style>
@@ -254,6 +254,7 @@
             .login-brand-side, .login-form-side { padding: 1.25rem; }
         }
     </style>
+    <link rel="stylesheet" href="css/redesign.css?v=20261201a">
 </head>
 <body>
     <main class="login-shell">
@@ -266,9 +267,9 @@
                 <h1>Nền tảng Quản trị PicflowPro</h1>
                 <p>Không gian làm việc chuyên nghiệp dành cho Studio và Quản trị viên để quản lý album ảnh cưới, đồng bộ danh sách ảnh khách chọn và vận hành studio.</p>
                 <div class="login-highlights">
-                    <div class="login-highlight">🔒 Phân quyền độc lập, an toàn giữa các Studio</div>
-                    <div class="login-highlight">❤️ Đồng bộ danh sách ảnh khách đã chọn theo từng thư mục</div>
-                    <div class="login-highlight">💬 Quản lý hợp đồng, hóa đơn in ảnh, báo cáo &amp; lọc file từ máy tính</div>
+                    <div class="login-highlight"><span class="btn-icon" aria-hidden="true">lock</span><span>Phân quyền độc lập, an toàn giữa các Studio</span></div>
+                    <div class="login-highlight"><span class="btn-icon" aria-hidden="true">favorite</span><span>Đồng bộ danh sách ảnh khách đã chọn theo từng thư mục</span></div>
+                    <div class="login-highlight"><span class="btn-icon" aria-hidden="true">receipt_long</span><span>Quản lý hợp đồng, hóa đơn in ảnh, báo cáo &amp; lọc file từ máy tính</span></div>
                 </div>
             </div>
             <p style="margin:1.5rem 0 0;font-size:.76rem;color:rgba(247,243,234,.68);">Hệ thống hỗ trợ đa Studio. Liên hệ quản trị viên PicflowPro nếu cần cấp tài khoản hoặc hỗ trợ kỹ thuật.</p>
@@ -285,6 +286,10 @@
                     <a class="button" href="./?logout=1">Đăng xuất để đổi tài khoản</a>
                 </div>
             </div>
+
+            <h2 class="login-title">Đăng nhập</h2>
+
+            <p class="login-subtitle">Quản lý album, khách hàng và danh sách ảnh khách đã chọn.</p>
 
             <div class="login-tabs" role="tablist">
                 <button class="login-tab is-active" type="button" data-tab="login">Đăng nhập nội bộ</button>
@@ -309,6 +314,7 @@
             </form>
 
             <p class="login-status" id="loginStatus" role="status"></p>
+            <p class="login-support">Chưa có tài khoản? Liên hệ quản trị viên PicflowPro.</p>
         </section>
     </main>
 

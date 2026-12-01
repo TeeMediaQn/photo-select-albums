@@ -1,0 +1,726 @@
+/* =====================================================================
+   PicflowPro — giao diện mới theo góc nhìn nhiếp ảnh gia (v1)
+
+   CÁCH DÙNG: thêm dòng sau vào <head>, SAU CÙNG (sau mọi file CSS và sau
+   thẻ <style> nội tuyến) của các trang: login, admin, albums,
+   studio-customers, studio-reports, studio-invoices.
+
+       <link rel="stylesheet" href="css/redesign.css?v=20261201a">
+
+   File này chỉ GHI ĐÈ giao diện. Không đổi HTML, JS, ID hay class đang chạy.
+   Muốn quay lại giao diện cũ: bỏ dòng <link> ở trên.
+   ===================================================================== */
+
+
+/* ---------------------------------------------------------------------
+   1. TOKEN: font, màu, tương phản
+   --------------------------------------------------------------------- */
+:root {
+    --font-display: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+    --font-sans: 'Be Vietnam Pro', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+    /* Nền trung tính, bớt ám nâu */
+    --bg: #F5F2EC;
+    --surface: #FFFFFF;
+    --surface-soft: #EFEBE3;
+    --text: #1A1915;
+    --muted: #5F594F;               /* 6.2:1 trên nền --bg */
+
+    /* Vàng chữ đậm hơn để đạt 4.5:1 trên nền trắng (cũ #9A723E chỉ 4.3:1) */
+    --accent: #86602F;
+    --accent-light: #C6A474;
+    --accent-soft: rgba(134, 96, 47, 0.10);
+
+    /* Nút chính: nền vàng, chữ tối (8.8:1) */
+    --gold: #D7B063;
+    --gold-hover: #E3C27A;
+    --on-gold: #161616;
+
+    --rail-bg: #1B1A17;
+    --rail-muted: #CFC9BD;
+
+    --photo-bg: #121212;            /* nền xám trung tính quanh ảnh */
+    --ring: #86602F;
+}
+
+:root[data-dashboard-theme="dark"] {
+    --ring: #D6B07B;
+}
+
+body {
+    font-family: var(--font-sans);
+    background: var(--bg);
+}
+
+:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+}
+
+
+/* ---------------------------------------------------------------------
+   2. CHỮ: tiêu đề serif, bỏ IN HOA (dấu tiếng Việt khó đọc), nâng cỡ chữ
+   --------------------------------------------------------------------- */
+h1,
+.brand,
+.album-name,
+.album-viewer-title,
+.summary-value {
+    font-family: var(--font-display);
+}
+
+h1 {
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+
+.brand {
+    font-size: 1.6rem;
+    font-weight: 600;
+}
+
+.eyebrow {
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-transform: none;
+}
+
+.summary-label {
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+.summary-value {
+    font-size: 2.5rem;
+    font-weight: 600;
+    line-height: 1.1;
+}
+
+.sidebar-caption {
+    color: #A9A396;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-transform: none;
+}
+
+.status {
+    font-size: 0.9rem;
+}
+
+
+/* ---------------------------------------------------------------------
+   3. THÀNH PHẦN CHUNG: nút, sidebar, thẻ tổng quan (vùng chạm ≥ 44px)
+   --------------------------------------------------------------------- */
+header {
+    background: rgba(251, 249, 245, 0.92);
+}
+
+:root[data-dashboard-theme="dark"] header {
+    background: rgba(14, 14, 18, 0.88);
+}
+
+.button {
+    min-height: 44px;
+    padding: 0.55rem 1.1rem;
+    font-size: 0.9rem;
+    box-shadow: none;
+}
+
+.button:hover {
+    transform: none;
+    box-shadow: none;
+}
+
+/* Nút chính và trạng thái đang chọn: nền vàng, chữ tối */
+.button.is-active,
+.button-primary,
+:root[data-dashboard-theme="dark"] .button.is-active,
+:root[data-dashboard-theme="dark"] .button-primary {
+    color: var(--on-gold);
+    border-color: var(--gold);
+    background: var(--gold);
+    box-shadow: none;
+}
+
+.button.is-active:hover,
+.button-primary:hover,
+:root[data-dashboard-theme="dark"] .button.is-active:hover,
+:root[data-dashboard-theme="dark"] .button-primary:hover {
+    color: var(--on-gold);
+    border-color: var(--gold-hover);
+    background: var(--gold-hover);
+    box-shadow: none;
+}
+
+.notification-button,
+.user-panel {
+    min-width: 44px;
+    min-height: 44px;
+}
+
+.sidebar-link {
+    min-height: 44px;
+    font-size: 0.92rem;
+}
+
+.sidebar-link[aria-current="page"] {
+    border-color: transparent;
+    background: rgba(255, 255, 255, 0.09);
+    box-shadow: none;
+}
+
+.sidebar-link[aria-current="page"] .sidebar-icon {
+    color: var(--gold);
+}
+
+.summary-card {
+    border-radius: 14px;
+    box-shadow: none;
+}
+
+.summary-card:hover {
+    transform: none;
+    box-shadow: none;
+}
+
+
+/* ---------------------------------------------------------------------
+   4. DANH SÁCH ALBUM
+   --------------------------------------------------------------------- */
+.album-card {
+    padding: 1.25rem;
+    border-radius: 14px;
+    box-shadow: none;
+}
+
+.album-card:hover {
+    transform: none;
+    box-shadow: var(--shadow-sm);
+}
+
+.album-icon,
+.add-album-card .album-icon {
+    color: var(--gold);
+    background: #1B1A17;
+    box-shadow: none;
+}
+
+.album-name {
+    font-size: 1.65rem;
+    font-weight: 600;
+    line-height: 1.15;
+}
+
+.album-date,
+.album-selection-meta,
+.permission {
+    font-size: 0.82rem;
+}
+
+.permission {
+    font-weight: 600;
+}
+
+.album-selection-badge {
+    padding: 0.35rem 0.75rem;
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+
+/* Có ảnh khách chọn: dùng vàng (cũ dùng đỏ như báo lỗi) */
+.album-selection-badge.has-items {
+    border-color: #E3C27A;
+    background: #F4E7C8;
+    color: #6B4408;
+}
+
+:root[data-dashboard-theme="dark"] .album-selection-badge.has-items {
+    border-color: rgba(214, 176, 123, 0.4);
+    background: rgba(214, 176, 123, 0.16);
+    color: #E8CAA0;
+}
+
+.album-settings-button {
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+}
+
+
+/* ---------------------------------------------------------------------
+   5. XEM ẢNH (album viewer): "bàn đèn" xám trung tính
+   Gán lại token trong phạm vi .album-viewer để mọi thành phần con
+   (nút, ô tìm kiếm, thanh công cụ) tự chuyển sang nền tối.
+   --------------------------------------------------------------------- */
+.album-viewer {
+    --surface: #1B1B1B;
+    --surface-soft: #232323;
+    --text: #EDEAE4;
+    --muted: #A8A39A;
+    --border: rgba(255, 255, 255, 0.10);
+    --border-strong: rgba(255, 255, 255, 0.22);
+    --accent: #D7B063;
+    --accent-soft: rgba(215, 176, 99, 0.16);
+
+    border-color: rgba(255, 255, 255, 0.08);
+    border-radius: 14px;
+    color: var(--text);
+    background: var(--photo-bg);
+    box-shadow: none;
+}
+
+.album-viewer-title {
+    font-size: 1.9rem;
+    font-weight: 600;
+}
+
+.viewer-search,
+.viewer-filter,
+.viewer-category {
+    min-height: 44px;
+    font-size: 0.88rem;
+}
+
+.viewer-filter.is-active,
+:root[data-dashboard-theme="dark"] .viewer-filter.is-active {
+    color: var(--on-gold);
+    border-color: var(--gold);
+    background: var(--gold);
+}
+
+.album-viewer-grid {
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 10px;
+    padding-bottom: 4.5rem;          /* chừa chỗ cho nút chat, không che hàng ảnh cuối */
+}
+
+.viewer-photo {
+    border: 0;
+    border-radius: 4px;
+    background: #0D0D0D;
+    box-shadow: none;
+}
+
+.viewer-photo:hover {
+    transform: none;
+    box-shadow: none;
+}
+
+/* Xem trọn khung hình, không cắt ảnh. Muốn lấp đầy ô như cũ: đổi thành "cover". */
+.viewer-photo img {
+    object-fit: contain;
+}
+
+.viewer-photo:hover img {
+    transform: none;
+}
+
+.viewer-photo.is-selected,
+:root[data-dashboard-theme="dark"] .viewer-photo.is-selected {
+    box-shadow: none;
+    outline: 3px solid var(--gold);
+    outline-offset: -3px;
+}
+
+.viewer-photo-name {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+}
+
+/* Nút tim: 44×44px, ảnh đã chọn thì tim nằm trên nền vàng */
+.viewer-photo-heart {
+    top: 0.4rem;
+    right: 0.4rem;
+    width: 44px;
+    height: 44px;
+    font-size: 1.2rem;
+    border-color: rgba(255, 255, 255, 0.25);
+}
+
+.viewer-photo-heart:hover {
+    transform: none;
+}
+
+.viewer-photo.is-selected .viewer-photo-heart {
+    border-color: var(--gold);
+    background: var(--gold);
+}
+
+.viewer-close {
+    width: 44px;
+    height: 44px;
+}
+
+.viewer-lightbox-nav {
+    width: 48px;
+    height: 48px;
+}
+
+.viewer-lightbox-heart {
+    width: 52px;
+    height: 52px;
+}
+
+.viewer-lightbox-heart.is-active {
+    border-color: var(--gold);
+    background: rgba(215, 176, 99, 0.3);
+    box-shadow: none;
+}
+
+
+/* ---------------------------------------------------------------------
+   6. NÚT CHAT NỔI: nhỏ hơn, không nhấp nháy khi đang xem ảnh
+   --------------------------------------------------------------------- */
+.admin-chat {
+    right: 0.75rem;
+    bottom: 0.75rem;
+}
+
+.admin-chat::before {
+    display: none;
+}
+
+.admin-chat-toggle {
+    width: 48px;
+    height: 48px;
+    border-width: 2px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+    animation: none;
+}
+
+.admin-chat-toggle::after {
+    animation: none;
+}
+
+
+/* ---------------------------------------------------------------------
+   7. TRANG QUẢN TRỊ (admin.html)
+   --------------------------------------------------------------------- */
+.admin-panel {
+    border-radius: 14px;
+    box-shadow: none;
+}
+
+.admin-form label {
+    font-size: 0.88rem;
+    font-weight: 600;
+}
+
+.admin-form input,
+.admin-form select,
+.admin-toolbar input,
+.admin-toolbar select {
+    min-height: 44px;
+    font-size: 0.95rem;
+}
+
+.admin-table {
+    font-size: 0.9rem;
+}
+
+.admin-table th {
+    font-size: 0.82rem;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+.status-pill {
+    font-size: 0.82rem;
+    white-space: nowrap;           /* tránh "Hoạt / động" bị ngắt dòng */
+}
+
+.status-pill.is-active {
+    color: #047857;
+    background: rgba(4, 120, 87, 0.12);
+}
+
+.status-pill.is-locked {
+    color: #B42318;
+    background: rgba(180, 35, 24, 0.12);
+}
+
+:root[data-dashboard-theme="dark"] .status-pill.is-active {
+    color: #4ADE80;
+    background: rgba(74, 222, 128, 0.14);
+}
+
+:root[data-dashboard-theme="dark"] .status-pill.is-locked {
+    color: #F87171;
+    background: rgba(248, 113, 113, 0.14);
+}
+
+
+/* ---------------------------------------------------------------------
+   8. TRANG ĐĂNG NHẬP (login.html)
+   --------------------------------------------------------------------- */
+.login-shell {
+    width: min(100%, 1040px);
+    min-height: 600px;
+    border-radius: 20px;
+}
+
+/* Bên trái: nền ảnh ấm có lớp phủ tối để chữ dễ đọc, bỏ lưới chấm và vòng tròn */
+.login-brand-side {
+    background:
+        linear-gradient(180deg, rgba(10, 8, 6, 0.4) 0%, rgba(10, 8, 6, 0) 32%, rgba(10, 8, 6, 0.78) 100%),
+        radial-gradient(ellipse 60% 40% at 62% 38%, rgba(255, 205, 140, 0.5), transparent 70%),
+        radial-gradient(ellipse 7% 22% at 46% 66%, rgba(10, 8, 6, 0.55), transparent 72%),
+        radial-gradient(ellipse 6% 18% at 54% 68%, rgba(10, 8, 6, 0.5), transparent 72%),
+        linear-gradient(165deg, #2A1F19 0%, #7C5238 45%, #C99560 100%);
+}
+
+.login-brand-side::before,
+.login-brand-side::after {
+    display: none;
+}
+
+.login-brand-top {
+    font-size: 1.8rem;
+    font-weight: 600;
+}
+
+.login-brand-copy h1 {
+    font-size: clamp(2.3rem, 3.6vw, 3.2rem);
+    font-weight: 500;
+    line-height: 1.08;
+}
+
+.login-brand-copy p {
+    color: rgba(247, 243, 235, 0.92);
+    font-size: 1rem;
+}
+
+.login-highlight {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    font-size: 0.9rem;
+}
+
+.login-highlight .btn-icon {
+    margin-top: 1px;
+    color: var(--gold);
+    font-size: 1.3rem;
+}
+
+.login-brand-side > p[style] {
+    color: rgba(247, 243, 235, 0.85) !important;
+    font-size: 0.85rem !important;
+}
+
+/* Bên phải: tiêu đề, ô nhập lớn, nút vàng */
+.login-title {
+    margin: 0 0 0.35rem;
+    font-family: var(--font-display);
+    font-size: 3rem;
+    font-weight: 600;
+    line-height: 1.05;
+}
+
+.login-subtitle {
+    margin: 0 0 1.5rem;
+    color: var(--muted);
+    font-size: 0.95rem;
+    line-height: 1.55;
+}
+
+/* Chỉ có một tab "Đăng nhập nội bộ": ẩn đi vì trông như nút nhưng không bấm để đổi gì */
+.login-tabs:has(.login-tab:only-child) {
+    display: none;
+}
+
+.login-form {
+    gap: 1.1rem;
+}
+
+.login-form label {
+    gap: 0.45rem;
+    font-size: 0.92rem;
+    font-weight: 500;
+}
+
+.login-form input[type="text"],
+.login-form input[type="email"],
+.login-form input[type="tel"],
+.login-form input[type="password"] {
+    min-height: 50px;
+    font-size: 1rem;               /* 16px: iOS không tự phóng to khi bấm vào ô */
+    background: var(--surface);
+}
+
+#toggleLoginPasswordBtn {
+    right: 0.3rem !important;
+    width: 44px !important;
+    height: 44px !important;
+}
+
+.login-row {
+    font-size: 0.92rem;
+}
+
+.login-remember {
+    min-height: 44px;
+    gap: 0.6rem !important;
+}
+
+.login-remember input {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: var(--accent);
+}
+
+.login-form .button-primary {
+    min-height: 54px;
+    font-size: 1rem;
+}
+
+.login-status {
+    font-size: 0.9rem;
+}
+
+.login-status.is-success {
+    color: #047857;
+}
+
+.login-support {
+    margin: 1rem 0 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+    line-height: 1.55;
+}
+
+/* Điện thoại: thu gọn phần giới thiệu để form hiện ngay màn hình đầu */
+@media (max-width: 760px) {
+    body {
+        padding: 0;
+        place-items: stretch;
+    }
+
+    .login-shell {
+        width: 100%;
+        min-height: 100dvh;
+        border: 0;
+        border-radius: 0;
+    }
+
+    .login-brand-side {
+        gap: 0.75rem;
+        min-height: 0;
+        padding: 1.25rem 1.25rem 1.5rem;
+    }
+
+    .login-brand-copy h1 {
+        margin: 0.9rem 0 0;
+        font-size: 2rem;
+    }
+
+    .login-brand-copy p,
+    .login-highlights,
+    .login-brand-side > p[style] {
+        display: none !important;
+    }
+
+    .login-form-side {
+        justify-content: flex-start;
+        padding: 1.5rem 1.25rem 2rem;
+    }
+
+    .login-title {
+        font-size: 2.4rem;
+    }
+}
+
+
+/* Các vùng chạm còn lại dưới 44px */
+.brand,
+.login-brand-top {
+    min-height: 44px;
+}
+
+.account-action,
+.account-menu-item,
+.add-album-input,
+.admin-chat-panel button,
+.admin-table select {
+    min-height: 44px;
+}
+
+.studio-path-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+}
+
+
+/* ---------------------------------------------------------------------
+   9. ĐIỆN THOẠI: vùng chạm 44px, thẻ tổng quan gọn, thanh công cụ dễ bấm
+   (đặt sau responsive.css nên ghi đè được các giá trị 36–38px cũ)
+   --------------------------------------------------------------------- */
+@media (max-width: 700px) {
+    .dashboard-summary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.7rem;
+    }
+
+    .summary-card {
+        padding: 0.9rem 1rem;
+    }
+
+    .summary-value {
+        font-size: 2rem;
+    }
+
+    .summary-card:last-child:nth-child(odd) {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 640px) {
+    header {
+        min-height: 64px;
+    }
+
+    .header-actions > .button {
+        min-height: 44px;
+        font-size: 0.82rem;
+    }
+
+    .sidebar-link {
+        min-height: 44px;
+    }
+
+    .album-viewer-header .button,
+    .viewer-toolbar .button {
+        min-height: 44px;
+        font-size: 0.8rem;
+    }
+
+    .album-viewer-grid {
+        gap: 8px;
+    }
+
+    .viewer-photo-heart {
+        top: 0.3rem;
+        right: 0.3rem;
+        width: 44px;
+        height: 44px;
+    }
+
+    .viewer-close {
+        width: 44px;
+        height: 44px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .admin-chat-toggle,
+    .admin-chat-toggle::after {
+        animation: none;
+    }
+}
