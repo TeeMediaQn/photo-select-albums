@@ -25,12 +25,10 @@
             <img class="brand-logo" src="photowedding/logo/picflowpro-monogram.svg" alt="">
             PicflowPro
         </a>
-        <nav class="header-actions" aria-label="Điều hướng">
-            <a class="button" href="./">Trang chủ</a>
-            <button class="button button-primary" id="refreshBtn" type="button">Làm mới</button>
+        <nav class="header-actions" aria-label="Tài khoản và thông báo">
             <div class="notification-wrapper">
-                <button class="button notification-button" id="dashboardNotificationButton" type="button" aria-label="Thông báo" aria-expanded="false">
-                    🔔<span class="notification-badge" id="dashboardNotificationBadge" hidden>0</span>
+                <button class="button notification-button" id="dashboardNotificationButton" type="button" title="Thông báo" aria-label="Thông báo" aria-expanded="false">
+                    <span class="btn-icon" aria-hidden="true">notifications</span><span class="notification-badge" id="dashboardNotificationBadge" hidden>0</span>
                 </button>
                 <div class="notification-menu" id="dashboardNotificationMenu" role="dialog" aria-label="Thông báo">
                     <h3>Thông báo</h3>
@@ -155,7 +153,10 @@
             <section aria-labelledby="albumsHeading">
                 <div class="dashboard-section-heading">
                     <h2 id="albumsHeading">Danh sách album</h2>
-                    <button class="button button-primary" id="openTxtLocalFilterBtn" type="button">📁 Lọc ảnh + RAW từ .txt</button>
+                    <div style="display:flex;gap:.55rem;flex-wrap:wrap;align-items:center;">
+                        <button class="button" id="refreshBtn" type="button"><span class="btn-icon" aria-hidden="true">refresh</span>Làm mới</button>
+                        <button class="button button-primary" id="openTxtLocalFilterBtn" type="button">📁 Lọc ảnh + RAW từ .txt</button>
+                    </div>
                 </div>
                 <div class="albums-grid" id="albumsGrid" aria-live="polite"></div>
 
@@ -388,13 +389,13 @@
     <script src="js/api.js?v=20261201share"></script>
     <script src="js/state.js?v=20261129m"></script>
     <script src="js/theme.js?v=20261129m"></script>
-    <script src="js/notifications.js?v=20261129m"></script>
-    <script src="js/dialog.js?v=20261130a"></script>
+    <script src="js/notifications.js?v=20261201top"></script>
+    <script src="js/dialog.js?v=20261201top"></script>
     <script src="js/albums.js?v=20261129m"></script>
     <script src="js/viewer.js?v=20261129m"></script>
     <script src="js/local-filter.js?v=20261129m"></script>
     <script src="js/export.js?v=20261129m"></script>
     <script src="js/chat.js?v=20261129m"></script>
-    <script src="js/main.js?v=20261129m"></script>
+    <script src="js/main.js?v=20261201top"></script>
 </body>
 </html>

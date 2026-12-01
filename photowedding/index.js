@@ -335,7 +335,7 @@
         }
 
         function setupAuthEventListeners() {
-            document.getElementById('loginBtnHeader').addEventListener('click', () => {
+            document.getElementById('loginBtnHeader')?.addEventListener('click', () => {
                 openAuthModal('login');
             });
             document.getElementById('authClose').addEventListener('click', closeAuthModal);
@@ -441,7 +441,7 @@
             document.getElementById('passwordModal').addEventListener('keydown', (event) => {
                 handleModalTabNavigation(event, document.getElementById('passwordModal'));
             });
-            document.getElementById('shareLinkBtn').addEventListener('click', shareAlbum);
+            document.getElementById('shareLinkBtn')?.addEventListener('click', shareAlbum);
             document.getElementById('shareClose').addEventListener('click', closeShareModal);
             document.getElementById('copyShareUrlBtn').addEventListener('click', copyShareUrl);
             document.getElementById('shareWithoutCodeBtn').addEventListener('click', () => createShareLink(''));

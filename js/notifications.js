@@ -52,8 +52,39 @@
         document.getElementById('dashboardNotificationButton').classList.remove('has-alert');
     }
 
+    function bindNotificationControl() {
+        const button = document.getElementById('dashboardNotificationButton');
+        const menu = document.getElementById('dashboardNotificationMenu');
+        if (!button || !menu || button.dataset.notifBound === '1') return;
+        button.dataset.notifBound = '1';
+
+        button.addEventListener('click', event => {
+            event.stopPropagation();
+            const isOpen = menu.classList.toggle('is-open');
+            button.setAttribute('aria-expanded', String(isOpen));
+            if (isOpen) renderDashboardNotifications();
+            const userPanel = document.getElementById('userPanel');
+            userPanel?.classList.remove('open');
+            userPanel?.setAttribute('aria-expanded', 'false');
+        });
+
+        document.addEventListener('click', event => {
+            if (!menu.contains(event.target) && !button.contains(event.target)) {
+                menu.classList.remove('is-open');
+                button.setAttribute('aria-expanded', 'false');
+            }
+        });
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bindNotificationControl);
+    } else {
+        bindNotificationControl();
+    }
+
     global.PhotoSelectNotifications = {
         loadDashboardNotifications,
-        renderDashboardNotifications
+        renderDashboardNotifications,
+        bindNotificationControl
     };
 })(window);

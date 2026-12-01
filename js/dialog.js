@@ -29,6 +29,7 @@
             }
         });
         API?.syncStudioWorkspaceUI?.(user);
+        global.PhotoSelectNotifications?.loadDashboardNotifications?.();
     }
 
     function escapeHtml(text) {

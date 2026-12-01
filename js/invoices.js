@@ -799,8 +799,23 @@
             byId('invoiceEditorCard').addEventListener('input', updateTotalsAndPreview);
             byId('invoiceEditorCard').addEventListener('change', updateTotalsAndPreview);
             byId('invoiceEditorCard').addEventListener('submit', saveInvoice);
-            byId('saveInvoiceTopBtn').addEventListener('click', saveInvoice);
+            byId('saveInvoiceTopBtn')?.addEventListener('click', saveInvoice);
             byId('newInvoiceBtn').addEventListener('click', createBlankInvoice);
+            const userPanel = byId('userPanel');
+            if (userPanel && userPanel.dataset.panelBound !== '1') {
+                userPanel.dataset.panelBound = '1';
+                userPanel.addEventListener('click', event => {
+                    if (event.target.closest('[data-dashboard-dialog], .account-action')) return;
+                    const isOpen = userPanel.classList.toggle('open');
+                    userPanel.setAttribute('aria-expanded', String(isOpen));
+                });
+                document.addEventListener('click', event => {
+                    if (!userPanel.contains(event.target)) {
+                        userPanel.classList.remove('open');
+                        userPanel.setAttribute('aria-expanded', 'false');
+                    }
+                });
+            }
             byId('deleteCurrentInvoiceBtn').addEventListener('click', () => deleteInvoiceById(pageState.activeId));
             byId('printInvoiceBtn').addEventListener('click', () => {
                 updateTotalsAndPreview();

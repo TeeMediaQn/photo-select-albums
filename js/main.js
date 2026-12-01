@@ -61,15 +61,19 @@
         if (event.target.id === 'dashboardDialog') event.currentTarget.classList.remove('is-open');
     });
 
-    document.getElementById('dashboardNotificationButton').addEventListener('click', event => {
-        event.stopPropagation();
-        const menu = document.getElementById('dashboardNotificationMenu');
-        const isOpen = menu.classList.toggle('is-open');
-        event.currentTarget.setAttribute('aria-expanded', String(isOpen));
-        if (isOpen) Notifications.renderDashboardNotifications();
-        document.getElementById('userPanel').classList.remove('open');
-        document.getElementById('userPanel').setAttribute('aria-expanded', 'false');
-    });
+    const notifBtn = document.getElementById('dashboardNotificationButton');
+    if (notifBtn && notifBtn.dataset.notifBound !== '1') {
+        notifBtn.dataset.notifBound = '1';
+        notifBtn.addEventListener('click', event => {
+            event.stopPropagation();
+            const menu = document.getElementById('dashboardNotificationMenu');
+            const isOpen = menu.classList.toggle('is-open');
+            event.currentTarget.setAttribute('aria-expanded', String(isOpen));
+            if (isOpen) Notifications.renderDashboardNotifications();
+            document.getElementById('userPanel').classList.remove('open');
+            document.getElementById('userPanel').setAttribute('aria-expanded', 'false');
+        });
+    }
 
     document.addEventListener('click', event => {
         const albumsGrid = document.getElementById('albumsGrid');

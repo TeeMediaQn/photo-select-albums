@@ -72,7 +72,9 @@
 
         .brand { display: flex; align-items: center; gap: 0.65rem; font-family: var(--font-display); font-size: 1.38rem; font-weight: 700; letter-spacing: 0.01em; color: var(--text); text-decoration: none; }
         .brand-logo { display: block; width: 34px; height: 34px; flex: 0 0 auto; object-fit: contain; border-radius: 9px; background: #161310; box-shadow: 0 4px 12px rgba(22, 19, 16, 0.16); }
-        .header-actions { display: flex; gap: 0.5rem; }
+        .header-actions { display: flex; align-items: center; gap: 0.5rem; }
+        .btn-icon { font-family: "Material Symbols Rounded"; font-size: 1.1rem; line-height: 1; font-weight: normal; font-style: normal; font-feature-settings: "liga"; }
+        .notification-button { display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; }
         .notification-wrapper { position: relative; }
         .notification-button { position: relative; width: 40px; height: 40px; min-height: 40px; padding: 0; border-radius: 50%; font-size: 1rem; }
         .notification-button.has-alert { color: #dc2626; border-color: #ef4444; }
@@ -629,9 +631,18 @@
 <body>
 <header>
         <a class="brand" href="./" aria-label="Về trang chủ"><img class="brand-logo" src="photowedding/logo/picflowpro-monogram.svg" alt="">PicflowPro</a>
-        <nav class="header-actions" aria-label="Điều hướng">
-            <a class="button" href="./">Trang chủ</a>
-            
+        <nav class="header-actions" aria-label="Tài khoản và thông báo">
+            <div class="notification-wrapper">
+                <button class="button notification-button" id="dashboardNotificationButton" type="button" title="Thông báo" aria-label="Thông báo" aria-expanded="false">
+                    <span class="btn-icon" aria-hidden="true">notifications</span><span class="notification-badge" id="dashboardNotificationBadge" hidden>0</span>
+                </button>
+                <div class="notification-menu" id="dashboardNotificationMenu" role="dialog" aria-label="Thông báo">
+                    <h3>Thông báo</h3>
+                    <div class="notification-list" id="dashboardNotificationList">
+                        <span class="notification-empty">Chưa có thông báo mới.</span>
+                    </div>
+                </div>
+            </div>
             <div class="user-panel" id="userPanel" aria-expanded="false" aria-haspopup="true">
                 <div class="user-avatar" id="userAvatar">U</div>
                 <div class="user-meta">
@@ -790,7 +801,8 @@
     <script src="js/api.js?v=20261201share"></script>
     <script src="js/state.js?v=20261130a"></script>
     <script src="js/theme.js?v=20261130a"></script>
-    <script src="js/dialog.js?v=20261130a"></script>
+    <script src="js/dialog.js?v=20261201top"></script>
+    <script src="js/notifications.js?v=20261201top"></script>
     <script>
         (() => {
             const dashboardThemeStorageKey = 'photoSelectDashboardTheme';
