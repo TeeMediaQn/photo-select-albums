@@ -4,6 +4,36 @@
 (function initAlbumsModule(global) {
     const { state, formatDate, showMessage } = global.PhotoSelectApp;
     const API = global.PhotoSelectAPI;
+    const recoverButton = document.getElementById('recoverDriveAlbumsBtn');
+    const processedLocalFolders = new Set();
+
+    function recoverableAlbums() {
+        const saved = new Set(state.currentAlbums.map(album => String(album.folder_id)));
+        return API.getRecoverableDriveAlbums().filter(album =>
+            !saved.has(album.folder_id) && !processedLocalFolders.has(album.folder_id));
+    }
+
+    recoverButton?.addEventListener('click', async () => {
+        const albums = recoverableAlbums();
+        if (!albums.length) return;
+        recoverButton.disabled = true;
+        showMessage('Đang nhập album vào máy chủ…');
+        let imported = 0;
+        try {
+            for (let start = 0; start < albums.length; start += 50) {
+                const batch = albums.slice(start, start + 50);
+                const { ok, result } = await API.callJson({ action: 'import_drive_albums', albums: batch });
+                if (!ok || !result.success) throw new Error(result.message || 'Không thể nhập album.');
+                imported += result.imported;
+                batch.forEach(album => processedLocalFolders.add(album.folder_id));
+            }
+            if (await loadAlbums()) showMessage(`Đã nhập ${imported} album vào máy chủ.`);
+        } catch (error) {
+            showMessage(imported ? `Đã nhập ${imported} album. ${error.message}` : error.message, true);
+        } finally {
+            recoverButton.disabled = false;
+        }
+    });
 
     function extractDriveFolderId(value) {
         const input = String(value || '').trim();
@@ -144,7 +174,7 @@
 
             input.value = '';
             message.textContent = 'Đã thêm album. Đang cập nhật danh sách...';
-            await loadAlbums();
+            if (await loadAlbums()) showMessage('Đã lưu album Google Drive.');
         } catch (error) {
             message.className = 'add-album-message error';
             message.textContent = error.message || 'Không thể thêm album.';
@@ -269,10 +299,12 @@
 
     async function loadAlbums() {
         const albumsGrid = document.getElementById('albumsGrid');
+        if (recoverButton) recoverButton.hidden = true;
         albumsGrid.replaceChildren();
         showMessage('Đang tải danh sách album...');
         try {
-            const { result: session } = await API.callJson({ action: 'session_state' });
+            const { ok: sessionOk, result: session } = await API.callJson({ action: 'session_state' });
+            if (!sessionOk) throw new Error(session.message || 'Không thể kiểm tra phiên đăng nhập.');
             if (!session.user) {
                 document.getElementById('accountStatus').textContent = 'Chưa đăng nhập';
                 document.getElementById('totalAlbums').textContent = '0';
@@ -312,28 +344,31 @@
             }
             state.dashboardUser = session.user;
             global.PhotoSelectDialog.updateDashboardUser(session.user);
-            await global.PhotoSelectNotifications.loadDashboardNotifications();
+            void global.PhotoSelectNotifications.loadDashboardNotifications();
 
             const { ok, result } = await API.callJson({ action: 'load_albums' });
             if (!ok || !result.success) throw new Error(result.message || 'Không thể tải album.');
             const albums = result.data || [];
             state.currentAlbums = albums;
             renderAlbums(albums);
+            const cloudMode = API.isCloudAlbumMode();
+            if (recoverButton && cloudMode) recoverButton.hidden = !recoverableAlbums().length;
             document.getElementById('totalAlbums').textContent = String(albums.length);
             document.getElementById('allowedAlbums').textContent = String(albums.filter(album => Number(album.allow_save) === 1).length);
             const cloudActive = Boolean(API.getActiveCloudUrl && API.getActiveCloudUrl());
-            document.getElementById('accountStatus').textContent = API.isMockMode()
+            document.getElementById('accountStatus').textContent = !cloudMode && API.isMockMode()
                 ? (cloudActive ? 'Cloud Firebase' : 'Dùng thử')
                 : 'Đang hoạt động';
 
             const loginSucceeded = new URLSearchParams(global.location.search).get('login') === 'success';
-            const modeSuffix = API.isMockMode()
+            const modeSuffix = !cloudMode && API.isMockMode()
                 ? (cloudActive ? ' (Đã bật đồng bộ Cloud & Drive API)' : ' (dữ liệu mẫu)')
                 : '';
             showMessage(loginSucceeded
                 ? `✅ Đăng nhập thành công · ${albums.length} album gần đây${modeSuffix}`
                 : `${albums.length} album gần đây${modeSuffix}`);
             if (loginSucceeded) global.history.replaceState({}, document.title, global.location.pathname);
+            return true;
         } catch (error) {
             showMessage(error.message || 'Không thể kết nối máy chủ.', true);
             albumsGrid.innerHTML = '<div class="empty">Không thể tải danh sách album. Vui lòng thử lại.</div>';

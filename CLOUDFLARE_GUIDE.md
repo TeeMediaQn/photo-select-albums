@@ -86,6 +86,18 @@ Nếu bạn có tên miền riêng (ví dụ `picflow.vn` hoặc subdomain `stud
 
 ## 4. Chế Độ Chạy Thử Nghiệm Local (Không Cần Cài Đặt)
 
-Dự án đã tích hợp sẵn **Picflow Unified Engine (`js/picflow-sdk.js`)**:
-- Khi chạy trên Cloudflare Pages có D1/R2: Tự động giao tiếp với Cloudflare Functions API tại Edge.
-- Khi mở xem thử trên máy tính cá nhân hoặc chưa liên kết D1: Tự động kích hoạt bộ lưu trữ **LocalStorage / In-Browser DB** giả lập với dữ liệu mẫu hoàn chỉnh (Studio A, Teemedia, Albums, Khách hàng, Ảnh mẫu), giúp bạn kiểm tra toàn bộ luồng mà không lo lỗi kết nối!
+- Khi mở bằng `file://` hoặc máy chủ thử nghiệm trên `localhost`, bộ lưu trữ LocalStorage cung cấp dữ liệu mẫu nếu không chạy backend PHP.
+- Trên Cloudflare Pages, phiên đăng nhập và danh sách album Google Drive dùng D1. Giao diện báo lỗi khi API hoặc cơ sở dữ liệu không sẵn sàng.
+
+## 5. Đồng Bộ Album Google Drive Trên Cloudflare Pages
+
+Trong môi trường cần triển khai, kiểm tra binding `DB` trỏ đến đúng D1 và secret `JWT_SECRET` đã được cấu hình. Sau khi xác nhận tên DB của môi trường, chạy migration từ thư mục chứa `wrangler.toml` trước khi triển khai mã mới. Ví dụ với DB `picflow-d1`:
+
+```bash
+npx wrangler d1 migrations list picflow-d1 --remote
+npx wrangler d1 migrations apply picflow-d1 --remote
+```
+
+Với cơ sở dữ liệu mới, khởi tạo các bảng tài khoản bằng `schema.sql` trước khi chạy migration. Để kiểm tra, đăng nhập bằng tài khoản Studio trên hai trình duyệt độc lập cùng địa chỉ web, thêm một album Drive trên trình duyệt thứ nhất và tải lại danh sách trên trình duyệt thứ hai.
+
+Để khôi phục album đã lưu cục bộ, mở đúng địa chỉ web bằng trình duyệt từng thêm album và đăng nhập bằng tài khoản D1 có cùng email. Trong mục **Danh sách album**, chọn **Nhập album từ trình duyệt này** khi nút xuất hiện. Thao tác giữ tên album, ID thư mục Drive, quyền tải và ngày tạo khi có thể đọc được. Nếu tài khoản trước đây chỉ tồn tại trong trình duyệt, quản trị viên cần cấp tài khoản D1 cùng email để nhập lại.

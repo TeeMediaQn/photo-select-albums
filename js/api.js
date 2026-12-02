@@ -34,8 +34,16 @@
     };
     const STATIC_SESSION_KEY = 'photoSelectStaticUserId';
     const nativeFetch = global.fetch.bind(global);
+    const isLocalPreview = global.location.protocol === 'file:'
+        || ['localhost', '127.0.0.1', '[::1]'].includes(global.location.hostname);
+    const cloudAlbumActions = new Set([
+        'load_albums', 'load_deleted_albums', 'save_album', 'import_drive_albums',
+        'update_album_permission', 'delete_album', 'restore_album', 'create_share_link'
+    ]);
 
     let backendProbePromise = null;
+    let cloudSessionUser = null;
+    let cloudSessionPromise = null;
     let resolvedMockMode = CONFIG.mode === 'mock'
         || global.location.protocol === 'file:'
         || /\.(pages\.dev|github\.io)$/i.test(global.location.hostname || '');
@@ -535,7 +543,7 @@
     const IMPERSONATE_STUDIO_KEY = 'photoSelectAdminViewStudioId';
 
     function isSuperAdminUser(u) {
-        return Boolean(u && (u.role === 'superadmin' || Number(u.id) === 1));
+        return Boolean(u && (u.role ? u.role === 'superadmin' : Number(u.id) === 1));
     }
 
     function formatUserSessionObj(user, extra = {}) {
@@ -560,6 +568,16 @@
     }
 
     function getAuthenticatedUser(state) {
+        if (cloudSessionUser) {
+            const localUser = state.users.find(u =>
+                String(u.email || '').toLowerCase() === String(cloudSessionUser.email || '').toLowerCase()
+                && isSuperAdminUser(u) === isSuperAdminUser(cloudSessionUser));
+            if (localUser) return { ...formatUserSessionObj(localUser), ...cloudSessionUser, id: localUser.id };
+            // Keep compatibility data separate from existing browser-local account IDs.
+            const localId = -2 * Number(cloudSessionUser.id) - Number(isSuperAdminUser(cloudSessionUser));
+            return { ...cloudSessionUser, id: localId };
+        }
+        if (resolvedMockMode && !isLocalPreview && CONFIG.mode !== 'mock') return null;
         const raw = localStorage.getItem(STATIC_SESSION_KEY);
         const storedId = raw === null ? 0 : Number(raw);
         if (!storedId || storedId <= 0) return null;
@@ -618,7 +636,7 @@
         return authUser;
     }
 
-    function enforceRouteAccessControl() {
+    async function enforceRouteAccessControl() {
         if (global.location.protocol === 'file:') return;
         const pathname = String(global.location.pathname || '/');
         const lowerPath = pathname.toLowerCase();
@@ -633,8 +651,11 @@
         }
         if (params.get('logout') === '1') return;
 
-        const state = loadMockState();
-        const authUser = getAuthenticatedUser(state);
+        if (!(await ensureBackendMode())) return;
+        const session = await dispatchStaticAction({ action: 'session_state' });
+        // Leave connection errors visible to the workspace instead of redirecting to login.
+        if (!session.ok && !session.result.user) return;
+        const authUser = session.result.user;
         const isAdminPage = /^\/admin(\.html|\/)?$/i.test(lowerPath);
         const urlSlug = detectStudioSlugFromLocation();
 
@@ -1831,9 +1852,158 @@
         return backendProbePromise;
     }
 
+    async function fetchWorkspaceJson(path, payload) {
+        try {
+            const response = await nativeFetch(path, {
+                credentials: 'same-origin',
+                cache: 'no-store',
+                ...(payload && {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                })
+            });
+            const result = await response.json();
+            if (result.serverAuthConfigured === false) {
+                return { ok: false, status: 503, result: { success: false, message: 'Máy chủ chưa cấu hình đăng nhập và lưu album.' } };
+            }
+            return {
+                ok: response.ok,
+                status: response.status,
+                result: { ...result, message: result.message || result.error }
+            };
+        } catch {
+            return { ok: false, status: 503, result: { success: false, message: 'Không thể kết nối máy chủ để đồng bộ album.' } };
+        }
+    }
+
+    function normalizeCloudUser(user, role) {
+        return formatUserSessionObj(user, {
+            role: role || user.role,
+            logo: user.logo_url || '',
+            avatar: user.logo_url || '',
+            planId: user.plan_id || 'pro',
+            storageUsedMb: Number(user.storage_used_bytes || 0) / 1048576
+        });
+    }
+
+    function readCloudSession() {
+        if (!cloudSessionPromise) {
+            cloudSessionPromise = fetchWorkspaceJson('/api/auth?action=me').then(response => {
+                if (response.status === 401) return { ok: true, result: { success: true, user: null } };
+                if (!response.ok || !response.result.user) return response;
+                cloudSessionUser = normalizeCloudUser(response.result.user);
+                return { ok: true, result: { success: true, user: cloudSessionUser } };
+            });
+        }
+        return cloudSessionPromise;
+    }
+
+    async function dispatchStaticAction(payload) {
+        if (isLocalPreview || CONFIG.mode === 'mock') {
+            return { ok: true, result: await handleMockAction(payload) };
+        }
+        switch (payload.action) {
+            case 'session_state':
+                return readCloudSession();
+            case 'get_share_permission': {
+                const key = decodeBase64Url(payload.share_token)?.p;
+                if (key) return fetchWorkspaceJson(`/api/client/drive-album-permission?key=${encodeURIComponent(key)}`);
+                break;
+            }
+            case 'login': {
+                const response = await fetchWorkspaceJson('/api/auth?action=login', {
+                    email: payload.login_id || payload.email, password: payload.password
+                });
+                const user = response.result.user || response.result.studio;
+                if (response.ok && response.result.success && user) {
+                    cloudSessionUser = normalizeCloudUser(user, response.result.role);
+                    cloudSessionPromise = null;
+                    localStorage.removeItem(STATIC_SESSION_KEY);
+                    sessionStorage.removeItem(IMPERSONATE_STUDIO_KEY);
+                    response.result.user = cloudSessionUser;
+                }
+                return response;
+            }
+            case 'logout': {
+                const response = await fetchWorkspaceJson('/api/auth?action=logout', {});
+                cloudSessionUser = null;
+                cloudSessionPromise = null;
+                localStorage.removeItem(STATIC_SESSION_KEY);
+                sessionStorage.removeItem(IMPERSONATE_STUDIO_KEY);
+                return response;
+            }
+        }
+
+        if (!cloudAlbumActions.has(payload.action)) {
+            await readCloudSession();
+            return { ok: true, result: await handleMockAction(payload) };
+        }
+        const session = await readCloudSession();
+        if (!session.ok) return session;
+        const user = session.result.user;
+        if (!user) return { ok: false, status: 401, result: { success: false, message: 'Vui lòng đăng nhập lại.' } };
+        const studioSlug = detectStudioSlugFromLocation();
+        const response = await fetchWorkspaceJson('/api/studio/drive-albums', { ...payload, studio_slug: studioSlug });
+        if (payload.action === 'load_albums' && response.ok && response.result.success) {
+            const localState = readLocalWorkspace();
+            const localUser = findLocalDriveAlbumOwner(localState);
+            if (localUser && Array.isArray(localState.photo_selections)) {
+                const selections = localState.photo_selections.filter(record =>
+                    Number(record?.owner_user_id) === Number(localUser.id));
+                response.result.data = response.result.data.map(album => {
+                    const records = selections.filter(record => record.folder_id === album.folder_id);
+                    return { ...album, selected_count: records.length,
+                        last_selected_at: records.at(-1)?.selected_at || null,
+                        selected_guests: [...new Set(records.map(record => record.guest_name).filter(Boolean))] };
+                });
+            }
+        }
+        if (payload.action === 'create_share_link' && response.ok && response.result.success) {
+            const album = response.result.data;
+            const share = { f: album.folder_id, n: album.album_name, a: album.allow_save, o: user.name, p: album.share_key };
+            const code = String(payload.access_code || '').trim();
+            if (code) share.ch = await sha256Hex(code);
+            const token = `v1.${encodeBase64Url(share)}`;
+            response.result = { success: true, token, requires_code: Boolean(code),
+                url: `${global.location.origin}/?share=${encodeURIComponent(token)}` };
+        }
+        return response;
+    }
+
+    function readLocalWorkspace() {
+        try {
+            return JSON.parse(localStorage.getItem(MOCK_STORAGE_KEY) || '{}') || {};
+        } catch {
+            return {};
+        }
+    }
+
+    function findLocalDriveAlbumOwner(state) {
+        if (!cloudSessionUser?.email || !Array.isArray(state.users)) return null;
+        const studioSlug = detectStudioSlugFromLocation();
+        const viewingStudio = isSuperAdminUser(cloudSessionUser) && studioSlug && studioSlug !== 'admin';
+        return state.users.find(user => viewingStudio
+            ? String(user.slug || '').toLowerCase() === studioSlug
+            : String(user.email || '').toLowerCase() === cloudSessionUser.email.toLowerCase());
+    }
+
+    function getRecoverableDriveAlbums() {
+        const localState = readLocalWorkspace();
+        const localUser = findLocalDriveAlbumOwner(localState);
+        if (!localUser || !Array.isArray(localState.albums)) return [];
+        return localState.albums.filter(album => album && !album.deleted_at
+            && Number(album.user_id || 1) === Number(localUser.id)
+            && /^[A-Za-z0-9_-]{10,200}$/.test(album.folder_id)
+            && !SEED_DEMO_FOLDER_IDS.has(album.folder_id)
+            && String(album.album_name || '').trim().length > 0
+            && String(album.album_name).trim().length <= 500)
+            .map(({ folder_id, album_name, allow_save, created_at }) => ({ folder_id, album_name, allow_save, created_at }));
+    }
+
     async function callJson(payload) {
         if (await ensureBackendMode()) {
-            return { ok: true, result: await handleMockAction(payload) };
+            return dispatchStaticAction(payload);
         }
         const response = await nativeFetch(CONFIG.endpoint, {
             method: 'POST',
@@ -1843,7 +2013,7 @@
         const ct = response.headers.get('content-type') || '';
         if (CONFIG.mode === 'auto' && !ct.includes('application/json')) {
             resolvedMockMode = true;
-            return { ok: true, result: await handleMockAction(payload) };
+            return dispatchStaticAction(payload);
         }
         return { ok: response.ok, result: await response.json() };
     }
@@ -2288,22 +2458,20 @@
         if (typeof init?.body === 'string' && init.body.trim()) {
             try { bodyObj = JSON.parse(init.body); } catch {}
         }
-        const result = await handleMockAction(bodyObj);
-        const status = result && result.success === false && (bodyObj.action === 'login' || bodyObj.action === 'register')
+        const { result, status: serverStatus } = await dispatchStaticAction(bodyObj);
+        const status = serverStatus || (result && result.success === false && (bodyObj.action === 'login' || bodyObj.action === 'register')
             ? (bodyObj.action === 'login' ? 401 : 403)
-            : 200;
+            : 200);
         return new Response(JSON.stringify(result), { status, headers: { 'Content-Type': 'application/json; charset=utf-8' } });
     };
 
         // Handle ?logout=1 cleanly on static hosts (GitHub Pages)
         const bootParams = new URLSearchParams(global.location.search);
         if (bootParams.get('logout') === '1') {
-            ensureBackendMode().then(isStatic => {
+            ensureBackendMode().then(async isStatic => {
                 if (isStatic) {
-                    localStorage.setItem(STATIC_SESSION_KEY, '0');
-                    const loginPath = global.location.protocol === 'file:' ? 'login.html' : 'login';
-                    const cleanUrl = new URL(loginPath, global.location.href).toString();
-                    global.history.replaceState({}, document.title, cleanUrl);
+                    const { ok } = await dispatchStaticAction({ action: 'logout' });
+                    if (ok) global.location.replace(global.location.protocol === 'file:' ? 'login.html' : '/login');
                 }
             });
         }
@@ -2312,11 +2480,14 @@
             const link = event.target instanceof Element ? event.target.closest('a[href]') : null;
             if (!link) return;
             const href = link.getAttribute('href') || '';
-            if (href.includes('logout=1') && (await ensureBackendMode())) {
+            if (href.includes('logout=1')) {
                 event.preventDefault();
-                sessionStorage.removeItem(IMPERSONATE_STUDIO_KEY);
-                localStorage.setItem(STATIC_SESSION_KEY, '0');
-                global.location.href = global.location.protocol === 'file:' ? 'login.html' : '/login';
+                if (await ensureBackendMode()) {
+                    const { ok } = await dispatchStaticAction({ action: 'logout' });
+                    if (ok) global.location.href = global.location.protocol === 'file:' ? 'login.html' : '/login';
+                } else {
+                    global.location.href = link.href;
+                }
             }
         });
 
@@ -2509,6 +2680,8 @@
     global.PhotoSelectAPI = {
         CONFIG,
         isMockMode: () => resolvedMockMode,
+        isCloudAlbumMode: () => resolvedMockMode && !isLocalPreview && CONFIG.mode !== 'mock',
+        getRecoverableDriveAlbums,
         ensureBackendMode,
         getCloudConfig,
         saveCloudConfig,

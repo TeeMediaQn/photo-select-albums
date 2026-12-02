@@ -318,7 +318,7 @@
         </section>
     </main>
 
-    <script src="js/api.js?v=20261201redesign"></script>
+    <script src="js/api.js?v=20261202drive-sync"></script>
     <script>
         document.getElementById('toggleLoginPasswordBtn')?.addEventListener('click', function () {
             const input = document.getElementById('loginPassword');
@@ -339,7 +339,7 @@
 
             const STUDIO_PAGES = new Set(['albums', 'studio-contracts', 'studio-invoices', 'studio-photographers', 'studio-customers', 'studio-reports', 'portfolio']);
             const resolvePostLoginUrl = (user) => {
-                const isAdmin = Boolean(user && (user.role === 'superadmin' || Number(user.id) === 1));
+                const isAdmin = user?.role === 'superadmin' || (!user?.role && Number(user?.id) === 1);
                 const cleanTarget = rawTo.replace(/\.html$/i, '');
                 if (isAdmin) {
                     if (!cleanTarget || cleanTarget === 'index' || cleanTarget === './') return isFileProto ? 'admin.html' : '/admin';
