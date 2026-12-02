@@ -4,46 +4,6 @@
 (function initAlbumsModule(global) {
     const { state, formatDate, showMessage } = global.PhotoSelectApp;
     const API = global.PhotoSelectAPI;
-    const recoverButton = document.getElementById('recoverDriveAlbumsBtn');
-    const importWorkspace = document.getElementById('importWorkspaceBtn');
-    importWorkspace?.addEventListener('click', async () => {
-        importWorkspace.disabled = true;
-        try {
-            const count = await API.importLegacyWorkspace();
-            showMessage('Đã nhập ' + count + ' hồ sơ vào tài khoản.');
-        } catch (error) { showMessage(error.message,true); }
-        finally { importWorkspace.disabled = false; }
-    });
-    const processedLocalFolders = new Set();
-
-    function recoverableAlbums() {
-        const saved = new Set(state.currentAlbums.map(album => String(album.folder_id)));
-        return API.getRecoverableDriveAlbums().filter(album =>
-            !saved.has(album.folder_id) && !processedLocalFolders.has(album.folder_id));
-    }
-
-    recoverButton?.addEventListener('click', async () => {
-        const albums = recoverableAlbums();
-        if (!albums.length) return;
-        recoverButton.disabled = true;
-        showMessage('Đang nhập album vào máy chủ…');
-        let imported = 0;
-        try {
-            for (let start = 0; start < albums.length; start += 50) {
-                const batch = albums.slice(start, start + 50);
-                const { ok, result } = await API.callJson({ action: 'import_drive_albums', albums: batch });
-                if (!ok || !result.success) throw new Error(result.message || 'Không thể nhập album.');
-                imported += result.imported;
-                batch.forEach(album => processedLocalFolders.add(album.folder_id));
-            }
-            if (await loadAlbums()) showMessage(`Đã nhập ${imported} album vào máy chủ.`);
-        } catch (error) {
-            showMessage(imported ? `Đã nhập ${imported} album. ${error.message}` : error.message, true);
-        } finally {
-            recoverButton.disabled = false;
-        }
-    });
-
     function extractDriveFolderId(value) {
         const input = String(value || '').trim();
         const match = input.match(/\/folders\/([a-zA-Z0-9_-]+)/) || input.match(/[?&]id=([a-zA-Z0-9_-]+)/);
@@ -308,7 +268,6 @@
 
     async function loadAlbums() {
         const albumsGrid = document.getElementById('albumsGrid');
-        if (recoverButton) recoverButton.hidden = true;
         albumsGrid.replaceChildren();
         showMessage('Đang tải danh sách album...');
         try {
@@ -361,8 +320,6 @@
             state.currentAlbums = albums;
             renderAlbums(albums);
             const cloudMode = API.isCloudAlbumMode();
-            if (importWorkspace) importWorkspace.hidden = !cloudMode;
-            if (recoverButton && cloudMode) recoverButton.hidden = !recoverableAlbums().length;
             document.getElementById('totalAlbums').textContent = String(albums.length);
             document.getElementById('allowedAlbums').textContent = String(albums.filter(album => Number(album.allow_save) === 1).length);
             const cloudActive = Boolean(API.getActiveCloudUrl && API.getActiveCloudUrl());

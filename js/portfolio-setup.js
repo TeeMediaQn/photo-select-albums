@@ -722,11 +722,27 @@
         active.featured = featVal;
     }
 
-    function openPortfolioPreview() {
+    async function openPortfolioPreview() {
         syncEditorToActiveAlbum();
         const preview = buildPublicPreviewPayload();
         if (!preview.albums.length) {
             showSetupToast('⚠️ Hãy tạo ít nhất 1 album đang bật "Hiển thị" và có tối thiểu 1 ảnh trước khi Preview.');
+            return;
+        }
+        if (API.isCloudAlbumMode()) {
+            const popup = global.open('about:blank', '_blank');
+            if (popup) popup.opener = null;
+            const response = await API.callJson({action:'save_portfolio_draft', draft:preview});
+            if (!response.ok || !response.result.success) {
+                popup?.close();
+                showSetupToast('Không thể lưu bản xem trước.');
+                return;
+            }
+            const url = new URL('/portfolio?preview=1', global.location.origin);
+            const slug = API.getPortfolioStudioSlug?.();
+            if (slug) url.searchParams.set('studio', slug);
+            if (popup) popup.location.replace(url.href);
+            else global.location.assign(url.href);
             return;
         }
         try {
@@ -753,9 +769,6 @@
             }
             setupState.publishedAt = result.portfolio?.updated_at || new Date().toISOString();
             setupState.dirty = false;
-            try {
-                localStorage.setItem(PREVIEW_DRAFT_KEY, JSON.stringify(buildPublicPreviewPayload()));
-            } catch {}
             updateSummaryAndStatus();
             const visAlbums = payload.albums.filter(a => a.visible !== false && a.photos.length > 0);
             const visPhotos = visAlbums.reduce((s, a) => s + a.photos.length, 0);

@@ -54,9 +54,6 @@
             });
             if (!ok || !result.success) return;
             state.dashboardChatConversationId = result.conversation_id || state.dashboardChatConversationId;
-            if (state.dashboardChatConversationId) {
-                localStorage.setItem('photoSelectChatId', state.dashboardChatConversationId);
-            }
             renderDashboardChat(result.data || []);
             document.getElementById('adminChatTyping').textContent = result.typing?.type === 'admin'
                 ? `${result.typing.name || 'Admin'} đang nhập`
@@ -86,9 +83,6 @@
             const { ok, result } = await API.callJson({ action: 'contact_admin', message });
             if (!ok || !result.success) throw new Error(result.message || 'Không thể gửi tin nhắn.');
             state.dashboardChatConversationId = result.conversation_id || state.dashboardChatConversationId;
-            if (state.dashboardChatConversationId) {
-                localStorage.setItem('photoSelectChatId', state.dashboardChatConversationId);
-            }
             renderDashboardChat(result.data || []);
             input.value = '';
             if (isBugReport) setDashboardReportMode(false);

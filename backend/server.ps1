@@ -572,15 +572,17 @@ function Render-HomeHtml($Db, $SessionCtx, [string]$ShareToken = '') {
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Nhập mã bảo mật - TEEMEDIA</title>
 <style>
-body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:Manrope,system-ui,sans-serif;background:#141311;color:#f7f3ea;padding:1rem;}
+body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:Manrope,system-ui,sans-serif;background:#141311;color:#f7f3ea;--pf-page-gutter:1rem;padding:var(--pf-page-gutter);}
 .card{width:min(100%,400px);padding:1.8rem;border-radius:18px;background:#1e1b17;border:1px solid rgba(212,175,55,.28);box-shadow:0 24px 50px rgba(0,0,0,.45);}
 h1{margin:0 0 .5rem;font-size:1.3rem;} p{margin:0 0 1rem;color:#c8c1b4;font-size:.86rem;line-height:1.5;}
 input{width:100%;box-sizing:border-box;padding:.75rem;border-radius:10px;border:1px solid rgba(212,175,55,.35);background:#12110f;color:#fff;font-size:.92rem;margin-bottom:.75rem;}
 button{width:100%;padding:.8rem;border:0;border-radius:10px;background:linear-gradient(135deg,#d4af37,#f0cb5f);color:#171510;font-weight:800;cursor:pointer;font-size:.9rem;}
 .err{color:#ff8f86;font-size:.82rem;margin-top:.6rem;min-height:1.1rem;}
 </style>
+<link rel="stylesheet" href="/css/global-footer.css?v=4">
+<script src="/js/global-footer.js?v=3" defer></script>
 </head>
-<body>
+<body class="pf-centered-page" data-theme="dark">
 <form class="card" method="POST" action="$actionAttr">
 <h1>Album được bảo vệ</h1>
 <p>Vui lòng nhập mã bảo mật do studio cung cấp để xem album này.</p>

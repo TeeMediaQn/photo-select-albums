@@ -2,7 +2,7 @@ import { hashPassword, jsonResponse } from '../_security.js';
 import { resolveOwner } from '../_workspace-owner.js';
 
 const kinds = { contracts:'contract', invoices:'invoice', customers:'customer', photographers:'photographer' };
-const settings = {invoice_catalog:'catalog', portfolio_setup:'portfolio', interface_settings:'settings', cloud_config:'cloud'};
+const settings = {invoice_catalog:'catalog', portfolio_setup:'portfolio', portfolio_draft:'draft', interface_settings:'settings', cloud_config:'cloud'};
 
 export async function onRequestPost({request, env, data}) {
     if (!data?.auth) return jsonResponse({success:false},401);
@@ -45,28 +45,15 @@ export async function onRequestPost({request, env, data}) {
         const contracts = records.filter(r=>r.kind==='contracts').map(r=>({...JSON.parse(r.body),id:r.id}));
         const team = records.filter(r=>r.kind==='photographers');
         const albums = await db.prepare('SELECT COUNT(*) AS total, SUM(allow_save) AS allowed FROM drive_albums WHERE owner_key=? AND deleted_at IS NULL').bind(owner).first();
-        const picks = adminOwner ? {} : await db.prepare("SELECT SUM(is_favorite) AS photos, COUNT(NULLIF(note,'')) AS comments FROM selections WHERE album_id IN (SELECT id FROM albums WHERE studio_id=?)").bind(ownerId).first();
+        const picks = await db.prepare(`SELECT
+            COALESCE((SELECT SUM(json_array_length(d.records)) FROM drive_album_selections d JOIN drive_albums a ON a.id=d.album_id WHERE a.owner_key=? AND a.deleted_at IS NULL),0) AS photos,
+            (SELECT COUNT(*) FROM drive_album_comments c JOIN drive_albums a ON a.id=c.album_id WHERE a.owner_key=? AND a.deleted_at IS NULL) AS comments`)
+            .bind(owner, owner).first();
         return jsonResponse({success:true,report:{totalAlbums:albums.total,allowedAlbums:albums.allowed||0,totalSelectedPhotos:picks.photos||0,totalComments:picks.comments||0,totalPhotographers:team.length,activePhotographers:team.filter(r=>JSON.parse(r.body).status==='active').length,totalCustomers:records.filter(r=>r.kind==='customers').length,totalContracts:contracts.length,totalContractValue:contracts.reduce((s,c)=>s+(Number(c.totalPrice)||0),0),totalContractDeposit:contracts.reduce((s,c)=>s+(Number(c.deposit)||0),0),recentContracts:contracts.slice(0,6)}});
     }
     if (action === 'account_settings') {
         const rows = await db.prepare("SELECT kind,body FROM workspace_settings WHERE owner_key=? AND kind IN ('interface_settings','cloud_config')").bind(owner).all();
         return jsonResponse({success:true,...Object.fromEntries(rows.results.map(row=>[settings[row.kind],JSON.parse(row.body)]))});
-    }
-    if (action === 'import_workspace_setting') {
-        const allowed = ['portfolio_setup','invoice_catalog','interface_settings','cloud_config'];
-        if (!allowed.includes(p.kind) || p.value == null) return jsonResponse({success:false},400);
-        const result = await db.prepare('INSERT OR IGNORE INTO workspace_settings(owner_key,kind,body) VALUES(?,?,?)')
-            .bind(owner,p.kind,JSON.stringify(p.value)).run();
-        return jsonResponse({success:true,imported:result.meta.changes});
-    }
-    if (action === 'import_workspace_record') {
-        if (!Object.hasOwn(kinds,p.kind) || !p.record?.id) return jsonResponse({success:false},400);
-        const {user_id,id,...body}=p.record;
-        const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify([id,body])));
-        const key=Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('');
-        const result=await db.prepare('INSERT INTO workspace_records(owner_key,kind,body,legacy_key) SELECT ?,?,?,? WHERE NOT EXISTS(SELECT 1 FROM workspace_imports WHERE owner_key=? AND kind=? AND legacy_key=?)')
-            .bind(owner,p.kind,JSON.stringify(body),key,owner,p.kind,key).run();
-        return jsonResponse({success:true,imported:result.meta.changes});
     }
     const record = /^(contracts|invoices|customers|photographers)_(list|save|delete)$/.exec(action);
     if (record) {

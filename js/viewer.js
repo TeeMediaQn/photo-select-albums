@@ -140,13 +140,14 @@
             .filter(file => state.selectedViewerFiles.has(String(file.id)))
             .map(file => ({ id: String(file.id), name: file.name || '', category: file.category || 'Album' }));
         try {
-            await API.callJson({
+            const response = await API.callJson({
                 action: 'save_photo_selection',
                 folder_id: state.selectedAlbumId,
                 selected_photos: selectedList,
                 photo_meta: photoMeta,
                 guest_name: state.dashboardUser?.name || 'Studio'
             });
+            if (!response.ok || !response.result.success) throw new Error(response.result.message);
             await loadViewerSelections(state.selectedAlbumId);
         } catch {
             albumViewerStatus.textContent = 'Không thể lưu danh sách ảnh đã chọn.';
@@ -420,7 +421,7 @@
         const comments = document.getElementById('viewerComments');
         comments.textContent = 'Đang tải bình luận...';
         try {
-            const { ok, result } = await API.callJson({ action: 'load_comments', photo_id: fileId });
+            const { ok, result } = await API.callJson({ action: 'load_comments', folder_id: state.selectedAlbumId, photo_id: fileId });
             if (!ok || !result.success) throw new Error(result.message || 'Không thể tải bình luận.');
             const items = Array.isArray(result.data) ? result.data : [];
             comments.replaceChildren();
@@ -490,6 +491,7 @@
         try {
             const { ok, result } = await API.callJson({
                 action: 'save_comment',
+                folder_id: state.selectedAlbumId,
                 photo_id: state.viewerLightboxFile.id,
                 comment_text: text
             });

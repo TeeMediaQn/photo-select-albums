@@ -58,7 +58,7 @@
         let quickFilterDestinationHandle = null;
         let quickFilterRunId = 0;
         let sharedSelectionsReady = Promise.resolve();
-        let adminChatConversationId = localStorage.getItem('photoSelectChatId') || '';
+        let adminChatConversationId = '';
         let adminChatPollTimer = null;
         let lastAdminChatMessageId = 0;
         let hasLoadedAdminChat = false;
@@ -770,7 +770,7 @@
             const name = isLoggedIn ? ((isImpersonating ? user.realAdminName : user.name) || 'PicflowPro') : 'Khách';
             const displayName = isImpersonating ? `${name} (Admin)` : name;
             const email = isLoggedIn ? ((isImpersonating ? user.realAdminEmail : user.email) || '') : '';
-            const avatarUrl = (isImpersonating ? user.realAdminLogo : (user && (user.logo || user.avatar))) || (!isImpersonating ? localStorage.getItem('photoSelectCurrentUserAvatar') : '') || '';
+            const avatarUrl = (isImpersonating ? user.realAdminLogo : (user && (user.logo || user.avatar))) || '';
             const loginBtn = document.getElementById('loginBtnHeader');
             const userPanel = document.getElementById('userPanel');
             const notifBtn = document.getElementById('notificationBtn');
@@ -1453,7 +1453,6 @@
                 if (!response.ok || !result.success) return;
                 if (result.conversation_id && result.conversation_id !== adminChatConversationId) {
                     adminChatConversationId = result.conversation_id;
-                    localStorage.setItem('photoSelectChatId', adminChatConversationId);
                 }
                 const messages = result.data || [];
                 const latestAdminMessage = [...messages].reverse().find(item => item.sender_type === 'admin');
@@ -1482,7 +1481,6 @@
             }).then(response => response.json()).then(result => {
                 if (result.conversation_id && result.conversation_id !== adminChatConversationId) {
                     adminChatConversationId = result.conversation_id;
-                    localStorage.setItem('photoSelectChatId', adminChatConversationId);
                 }
             }).catch(() => {});
         }
@@ -1521,7 +1519,6 @@
                 const result = await response.json();
                 if (!response.ok || !result.success) throw new Error(result.message || 'Không thể gửi góp ý.');
                 adminChatConversationId = result.conversation_id || adminChatConversationId;
-                if (adminChatConversationId) localStorage.setItem('photoSelectChatId', adminChatConversationId);
                 renderAdminChatMessages(result.data || []);
                 input.value = '';
                 if (isBugReport) toggleAdminChatReportMode();
@@ -3625,7 +3622,7 @@ function updateStats() {
                 const response = await fetch('photowedding/app.php', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ action: 'load_comments', photo_id: photoId })
+                    body: JSON.stringify({ action: 'load_comments', folder_id: CONFIG.DRIVE_FOLDER_ID, photo_id: photoId })
                 });
                 const result = await response.json();
                 state.commentCounts[photoId] = Array.isArray(result.data) ? result.data.length : 0;
@@ -3712,7 +3709,7 @@ function updateStats() {
                 const response = await fetch('photowedding/app.php', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ action: 'save_comment', photo_id: photo.id, comment_text: text })
+                    body: JSON.stringify({ action: 'save_comment', folder_id: CONFIG.DRIVE_FOLDER_ID, photo_id: photo.id, comment_text: text })
                 });
                 const result = await response.json();
                 if (!response.ok || !result.success) throw new Error('comment failed');

@@ -1916,6 +1916,7 @@
             logo: user.logo_url || '',
             avatar: user.logo_url || '',
             planId: user.plan_id || 'pro',
+            storageLimitGb: user.storage_limit_mb ? Number(user.storage_limit_mb) / 1024 : 50,
             storageUsedMb: Number(user.storage_used_bytes || 0) / 1048576
         });
     }
@@ -1970,6 +1971,20 @@
             }
         }
 
+        const activityActions = ['load_state','load_album_selections','save_photo_selection','confirm_guest_selection',
+            'load_all_comments','load_comments','save_comment','get_notifications','mark_notification_read'];
+        if (activityActions.includes(payload.action)) {
+            const query = new URLSearchParams(global.location.search);
+            const share = decodeBase64Url(payload.share_token || query.get('share'));
+            const stateFolder = payload.keys?.find(key => String(key).startsWith('photoSelectionsByAlbum:'));
+            const folder = payload.folder_id || stateFolder?.slice('photoSelectionsByAlbum:'.length) || share?.f || '';
+            return fetchWorkspaceJson('/api/client/drive-activity', {
+                ...payload, folder_id: folder, share_key: share?.p || '', studio_slug: workspaceSlug()
+            });
+        }
+        if (['load_chat','contact_admin','send_chat_message','set_chat_typing'].includes(payload.action)) {
+            return fetchWorkspaceJson('/api/chat', { ...payload, studio_slug: workspaceSlug() });
+        }
         if (payload.action === 'load_public_portfolio') {
             const response = await fetchWorkspaceJson('/api/portfolio?studio='+encodeURIComponent(detectStudioSlugFromLocation() || 'admin'));
             if (!response.ok) return response;
@@ -1996,16 +2011,16 @@
             if(payload.action==='admin_switch_studio'){sessionStorage.setItem('workspaceStudioSlug',studio.slug);return {ok:true,result:{success:true,studio}};}
         }
         if (/^(contracts|customers|invoices|photographers)_(list|save|delete)$/.test(payload.action) ||
-            ['invoice_catalog_load','invoice_catalog_save','load_portfolio_setup','save_portfolio_setup','reports_summary','update_phone','update_studio_profile','interface_settings_load','interface_settings_save','import_workspace_record','import_workspace_setting','list_staff_accounts','create_staff_account','toggle_staff_account','delete_staff_account'].includes(payload.action)) {
+            ['invoice_catalog_load','invoice_catalog_save','load_portfolio_setup','save_portfolio_setup','reports_summary','update_phone','update_studio_profile','interface_settings_load','interface_settings_save','load_portfolio_draft','save_portfolio_draft','list_staff_accounts','create_staff_account','toggle_staff_account','delete_staff_account'].includes(payload.action)) {
             const response = await fetchWorkspaceJson('/api/studio/workspace',{...payload, studio_slug:workspaceSlug()});
-            if (response.ok && payload.action === 'invoice_catalog_load' && response.result.catalog === null) response.result.catalog = buildSeedMockState().invoiceCatalog;
+            if (response.ok && payload.action === 'invoice_catalog_load' && response.result.catalog === null) response.result.catalog = [];
             if (response.ok && payload.action === 'load_portfolio_setup') response.result.portfolio = normalizePortfolioConfig(response.result.portfolio);
             if (response.ok && response.result.user) cloudSessionPromise = null;
             return response;
         }
         if (!cloudAlbumActions.has(payload.action)) {
-            await readCloudSession();
-            return { ok: true, result: await handleMockAction(payload) };
+            const messages = {register:'Vui lòng liên hệ quản trị viên để được cấp tài khoản.',forgot:'Vui lòng liên hệ quản trị viên để đặt lại mật khẩu.'};
+            return { ok: false, status: 400, result: {success:false,message:messages[payload.action] || 'Thao tác không được hỗ trợ.'} };
         }
         const session = await readCloudSession();
         if (!session.ok) return session;
@@ -2013,20 +2028,6 @@
         if (!user) return { ok: false, status: 401, result: { success: false, message: 'Vui lòng đăng nhập lại.' } };
         const studioSlug = workspaceSlug();
         const response = await fetchWorkspaceJson('/api/studio/drive-albums', { ...payload, studio_slug: studioSlug });
-        if (payload.action === 'load_albums' && response.ok && response.result.success) {
-            const localState = readLocalWorkspace();
-            const localUser = findLocalDriveAlbumOwner(localState);
-            if (localUser && Array.isArray(localState.photo_selections)) {
-                const selections = localState.photo_selections.filter(record =>
-                    Number(record?.owner_user_id) === Number(localUser.id));
-                response.result.data = response.result.data.map(album => {
-                    const records = selections.filter(record => record.folder_id === album.folder_id);
-                    return { ...album, selected_count: records.length,
-                        last_selected_at: records.at(-1)?.selected_at || null,
-                        selected_guests: [...new Set(records.map(record => record.guest_name).filter(Boolean))] };
-                });
-            }
-        }
         if (payload.action === 'create_share_link' && response.ok && response.result.success) {
             const album = response.result.data;
             const share = { f: album.folder_id, n: album.album_name, a: album.allow_save, o: user.name, p: album.share_key };
@@ -2037,65 +2038,6 @@
                 url: `${global.location.origin}/?share=${encodeURIComponent(token)}` };
         }
         return response;
-    }
-
-    function readLocalWorkspace() {
-        try {
-            return JSON.parse(localStorage.getItem(MOCK_STORAGE_KEY) || '{}') || {};
-        } catch {
-            return {};
-        }
-    }
-
-    function findLocalDriveAlbumOwner(state) {
-        if (!cloudSessionUser?.email || !Array.isArray(state.users)) return null;
-        const studioSlug = workspaceSlug();
-        const viewingStudio = isSuperAdminUser(cloudSessionUser) && studioSlug && studioSlug !== 'admin';
-        return state.users.find(user => viewingStudio
-            ? String(user.slug || '').toLowerCase() === studioSlug
-            : String(user.email || '').toLowerCase() === cloudSessionUser.email.toLowerCase());
-    }
-
-    async function importLegacyWorkspace() {
-        const state = readLocalWorkspace();
-        const localUser = findLocalDriveAlbumOwner(state);
-        if (!localUser) return 0;
-        const seed = buildSeedMockState();
-        let imported = 0;
-        for (const kind of ['contracts','invoices','photographers','customers']) {
-            const rows = (state[kind] || []).filter(row => Number(row.user_id || 1) === Number(localUser.id)
-                && !seed[kind]?.some(sample => JSON.stringify(sample) === JSON.stringify(row)));
-            for (const row of rows) {
-                const result = await dispatchStaticAction({action:'import_workspace_record',kind,record:row});
-                if (!result.ok) throw new Error(result.result.message || 'Không thể nhập dữ liệu.');
-                imported += result.result.imported;
-            }
-        }
-        const settings = [['invoice_catalog',state.invoiceCatalog],['portfolio_setup',state.portfolio]];
-        for (const [key,storageKey] of [['interface_settings','photoSelectInterfaceSettings'],['cloud_config',CLOUD_CONFIG_KEY]]) {
-            try { settings.push([key,JSON.parse(localStorage.getItem(storageKey) || 'null')]); } catch {}
-        }
-        for (const [kind,value] of settings) {
-            if (!value || (kind === 'portfolio_setup' && !value.albums?.length) ||
-                (kind === 'invoice_catalog' && JSON.stringify(value) === JSON.stringify(seed.invoiceCatalog))) continue;
-            const result = await dispatchStaticAction({action:'import_workspace_setting',kind,value});
-            if (!result.ok) throw new Error(result.result.message || 'Không thể nhập cài đặt.');
-            imported += result.result.imported;
-        }
-        cloudSessionPromise = null;
-        return imported;
-    }
-    function getRecoverableDriveAlbums() {
-        const localState = readLocalWorkspace();
-        const localUser = findLocalDriveAlbumOwner(localState);
-        if (!localUser || !Array.isArray(localState.albums)) return [];
-        return localState.albums.filter(album => album && !album.deleted_at
-            && Number(album.user_id || 1) === Number(localUser.id)
-            && /^[A-Za-z0-9_-]{10,200}$/.test(album.folder_id)
-            && !SEED_DEMO_FOLDER_IDS.has(album.folder_id)
-            && String(album.album_name || '').trim().length > 0
-            && String(album.album_name).trim().length <= 500)
-            .map(({ folder_id, album_name, allow_save, created_at }) => ({ folder_id, album_name, allow_save, created_at }));
     }
 
     async function callJson(payload) {
@@ -2334,7 +2276,7 @@
                 isFallbackDemo: false,
                 lastSyncedAt: new Date().toISOString()
             };
-            saveMockState(state);
+            if (isLocalPreview) saveMockState(state);
         }
 
         return {
@@ -2347,7 +2289,7 @@
 
     async function driveMeta(folderId) {
         if (await ensureBackendMode()) {
-            const state = loadMockState();
+            const state = isLocalPreview ? loadMockState() : {driveFolders:{}};
             const existing = state.driveFolders[folderId];
             if (/^demo-/i.test(String(folderId)) && existing && !existing.isFallbackDemo) {
                 return { ok: true, result: { id: folderId, name: existing.name } };
@@ -2379,6 +2321,7 @@
                 }
             }
             if (lastError) return { ok: false, result: lastError };
+            if (!isLocalPreview) return {ok:false,result:{error:{message:'Không thể kiểm tra thư mục Google Drive.'}}};
             return { ok: true, result: { id: folderId, name: existing?.name || `Album Google Drive (${folderId.slice(0, 8)})` } };
         }
         const response = await nativeFetch(`${CONFIG.endpoint}?drive_proxy=meta&folder_id=${encodeURIComponent(folderId)}`);
@@ -2387,7 +2330,7 @@
 
     async function driveList(folderId, pageToken = '') {
         if (await ensureBackendMode()) {
-            const state = loadMockState();
+            const state = isLocalPreview ? loadMockState() : {driveFolders:{}};
             const folder = state.driveFolders[folderId];
             if (/^demo-/i.test(String(folderId)) && folder && !folder.isFallbackDemo && Array.isArray(folder.files)) {
                 return {
@@ -2487,8 +2430,7 @@
 
     async function driveDownloadBlob(fileId, signal) {
         if (await ensureBackendMode()) {
-            const state = loadMockState();
-            const file = findDemoFileById(state, fileId);
+            const file = isLocalPreview ? findDemoFileById(loadMockState(), fileId) : null;
             if (file) {
                 const response = await nativeFetch(file.fullUrl, { signal });
                 return response.blob();
@@ -2629,9 +2571,10 @@
         }
 
         function syncStudioWorkspaceUI(overrideUser = null) {
-            const state = loadMockState();
-            const authUser = getAuthenticatedUser(state);
-            const user = overrideUser || getStaticSessionUser(state);
+            const hosted = !isLocalPreview && CONFIG.mode !== 'mock';
+            const state = hosted ? null : loadMockState();
+            const authUser = hosted ? cloudSessionUser : getAuthenticatedUser(state);
+            const user = overrideUser || (hosted ? authUser : getStaticSessionUser(state));
             const sidebarNav = document.querySelector('.sidebar-nav, .studio-sidebar-nav');
 
             if (sidebarNav) {
@@ -2682,7 +2625,7 @@
                 ? String(user.realAdminLogo || authUser?.logo || authUser?.avatar || '').trim()
                 : studioLogo;
 
-            const plans = Array.isArray(state.plans) ? state.plans : [];
+            const plans = state?.plans || [];
             const plan = plans.find(p => p.id === user.planId);
             const usedGb = (Number(user.storageUsedMb || 0) / 1024).toFixed(2);
             const limitGb = Number(user.storageLimitGb || plan?.storageLimitGb || 50);
@@ -2795,8 +2738,6 @@
         CONFIG,
         isMockMode: () => resolvedMockMode,
         isCloudAlbumMode: () => resolvedMockMode && !isLocalPreview && CONFIG.mode !== 'mock',
-        getRecoverableDriveAlbums,
-        importLegacyWorkspace,
         ensureBackendMode,
         getCloudConfig,
         saveCloudConfig,
@@ -2807,7 +2748,7 @@
         getDriveImageCandidates,
         getDriveOriginalDownloadUrl,
         bindDriveImage,
-        syncWorkspaceNow: () => ensureWorkspaceSynced(loadMockState(), true),
+        syncWorkspaceNow: () => isLocalPreview ? ensureWorkspaceSynced(loadMockState(), true) : Promise.resolve(),
         syncStudioWorkspaceUI,
         compressLogoFile,
         encodeBase64Url,

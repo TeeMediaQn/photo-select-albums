@@ -22,7 +22,7 @@
         viewerTouchStartY: 0,
         viewerZipDownloadCancelled: false,
         viewerZipDownloadController: null,
-        dashboardChatConversationId: localStorage.getItem('photoSelectChatId') || '',
+        dashboardChatConversationId: '',
         dashboardChatTypingTimer: null,
         dashboardNotifications: [],
         dashboardUser: null

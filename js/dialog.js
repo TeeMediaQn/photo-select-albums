@@ -11,7 +11,7 @@
         let name = String((isImpersonating ? user?.realAdminName : user?.name) || 'PicflowPro').trim();
         if (!name || /teemedia/i.test(name)) name = 'PicflowPro';
         const email = String((isImpersonating ? user?.realAdminEmail : user?.email) || '').trim();
-        const avatarUrl = String((isImpersonating ? user?.realAdminLogo : (user?.logo || user?.avatar)) || (!isImpersonating ? localStorage.getItem('photoSelectCurrentUserAvatar') : '') || '').trim();
+        const avatarUrl = String((isImpersonating ? user?.realAdminLogo : (user?.logo || user?.avatar)) || '').trim();
         const initials = name === 'PicflowPro' ? 'P' : (name.charAt(0).toUpperCase() || 'P');
         const userEl = document.getElementById('userNameText');
         if (userEl) userEl.textContent = isImpersonating ? `${name} (Admin)` : name;

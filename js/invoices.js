@@ -85,18 +85,22 @@
 
     async function persistCatalog(statusText = '') {
         try {
-            localStorage.setItem(LOCAL_CATALOG_KEY, JSON.stringify(pageState.catalog));
+            if (!API.isCloudAlbumMode()) localStorage.setItem(LOCAL_CATALOG_KEY, JSON.stringify(pageState.catalog));
         } catch {}
         try {
-            await API.callJson({
+            const response = await API.callJson({
                 action: 'invoice_catalog_save',
                 catalog: pageState.catalog
             });
+            if (!response.ok || !response.result.success) throw new Error(response.result.message || 'Không thể lưu danh mục.');
             if (statusText) {
                 const el = byId('catalogStatusMsg');
                 if (el) el.textContent = statusText;
             }
-        } catch {}
+        } catch (error) {
+            const status = byId('catalogStatusMsg');
+            if (status) status.textContent = error.message || 'Không thể lưu danh mục.';
+        }
     }
 
     function renderCatalogList() {

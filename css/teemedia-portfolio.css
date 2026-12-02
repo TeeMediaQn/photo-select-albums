@@ -984,19 +984,6 @@ button {
     color: var(--tm-ivory);
 }
 
-.tm-footer-bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    padding-top: 2rem;
-    color: var(--tm-stone);
-    font-size: 0.7rem;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-}
-
 /* Empty States */
 .tm-empty {
     grid-column: 1 / -1;

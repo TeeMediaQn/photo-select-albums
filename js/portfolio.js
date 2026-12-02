@@ -66,7 +66,6 @@
             contactTitle: 'Bắt Đầu Câu Chuyện Hình Ảnh Của Bạn',
             contactLead: 'Liên hệ trực tiếp với Studio để được tư vấn gói chụp, ý tưởng bộ ảnh hoặc đặt lịch chụp riêng theo nhu cầu.',
             contactCta: 'Gửi Lời Nhắn Nhanh',
-            footerTagline: 'Nhiếp Ảnh Nghệ Thuật & Kể Chuyện Bằng Hình Ảnh',
             chatToggle: 'Tư Vấn · Zalo',
             chatSub: 'Liên hệ hotline hoặc gửi lời nhắn trực tiếp bên dưới.',
             chatZalo: 'Chat qua Zalo',
@@ -114,7 +113,6 @@
             contactTitle: 'Begin Your Visual Story',
             contactLead: 'Connect directly with Studio to discuss creative concepts, packages, or reserve your upcoming session.',
             contactCta: 'Send Direct Note',
-            footerTagline: 'Creative Photography & Visual Storytelling',
             chatToggle: 'Inquiry · Zalo',
             chatSub: 'Reach us or leave a direct message below.',
             chatZalo: 'Chat via Zalo',
@@ -760,9 +758,14 @@
         let loadedFromPreview = false;
         if (isPreviewMode) {
             try {
-                const draftRaw = localStorage.getItem(PREVIEW_DRAFT_KEY);
-                if (draftRaw) {
-                    const draft = JSON.parse(draftRaw);
+                let draft;
+                if (API.isCloudAlbumMode()) {
+                    const response = await API.callJson({action:'load_portfolio_draft'});
+                    if (response.ok) draft = response.result.draft;
+                } else {
+                    draft = JSON.parse(localStorage.getItem(PREVIEW_DRAFT_KEY) || 'null');
+                }
+                if (draft) {
                     const banner = document.getElementById('portfolioPreviewBanner');
                     if (banner) {
                         banner.hidden = false;

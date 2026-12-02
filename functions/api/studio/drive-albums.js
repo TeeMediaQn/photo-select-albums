@@ -14,14 +14,6 @@ function readAlbum(payload) {
     return [folderId, albumName, Number(payload.allow_save) === 1 ? 1 : 0];
 }
 
-function readOriginalDate(value) {
-    const text = typeof value === 'string' ? value.trim() : '';
-    if (!/^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z?$/.test(text)) return null;
-    const iso = text.replace(' ', 'T').replace(/Z?$/, 'Z');
-    const time = Date.parse(iso);
-    return Number.isFinite(time) ? new Date(time).toISOString().slice(0, 19).replace('T', ' ') : null;
-}
-
 export async function onRequestPost({ request, env, data }) {
     if (!data?.auth) return jsonResponse({ success: false, message: 'Vui lòng đăng nhập lại.' }, 401);
     if (!env.DB) return jsonResponse({ success: false, message: 'Máy chủ chưa kết nối cơ sở dữ liệu album.' }, 503);
@@ -46,7 +38,15 @@ export async function onRequestPost({ request, env, data }) {
                 const { results } = await db.prepare(`SELECT ${columns} FROM drive_albums
                     WHERE owner_key = ? AND deleted_at IS ${deleted ? 'NOT ' : ''}NULL
                     ORDER BY created_at DESC, id DESC`).bind(owner).all();
-                return jsonResponse({ success: true, data: results });
+                if (deleted) return jsonResponse({ success: true, data: results });
+                const stats = await db.prepare('SELECT d.album_id,d.updated_at,d.records FROM drive_album_selections d JOIN drive_albums a ON a.id=d.album_id WHERE a.owner_key=? AND a.deleted_at IS NULL').bind(owner).all();
+                const byAlbum = new Map(stats.results.map(row => [row.album_id, row]));
+                return jsonResponse({ success: true, data: results.map(album => {
+                    const row = byAlbum.get(album.id);
+                    const records = JSON.parse(row?.records || '[]');
+                    return { ...album, selected_count: records.length, last_selected_at: row?.updated_at || null,
+                        selected_guests: [...new Set(records.map(record => record.guest_name).filter(Boolean))] };
+                }) });
             }
             case 'save_album': {
                 const album = readAlbum(payload);
@@ -58,19 +58,6 @@ export async function onRequestPost({ request, env, data }) {
                     RETURNING ${columns}`).bind(owner, ...album).first();
                 if (!saved) return jsonResponse({ success: false, message: 'Album này đã có trong danh sách.' }, 409);
                 return jsonResponse({ success: true, data: saved }, 201);
-            }
-            case 'import_drive_albums': {
-                const albums = Array.isArray(payload.albums) && payload.albums.length <= 50
-                    ? payload.albums.map(readAlbum) : null;
-                if (!albums?.length || albums.some(album => !album)) {
-                    return jsonResponse({ success: false, message: 'Danh sách album cần nhập không hợp lệ.' }, 400);
-                }
-                const insert = db.prepare(`INSERT INTO drive_albums (owner_key, folder_id, album_name, allow_save, created_at)
-                    VALUES (?, ?, ?, ?, COALESCE(?, CURRENT_TIMESTAMP)) ON CONFLICT (owner_key, folder_id) DO NOTHING`);
-                const results = await db.batch(albums.map((album, index) =>
-                    insert.bind(owner, ...album, readOriginalDate(payload.albums[index].created_at))));
-                const imported = results.reduce((sum, result) => sum + Number(result.meta.changes), 0);
-                return jsonResponse({ success: true, imported });
             }
             case 'create_share_link': {
                 const album = await db.prepare(`SELECT ${columns}, share_key FROM drive_albums
