@@ -748,7 +748,7 @@
 
             try {
                 const localCat = JSON.parse(localStorage.getItem(LOCAL_CATALOG_KEY) || 'null');
-                if (Array.isArray(localCat) && localCat.length) pageState.catalog = localCat;
+                if (!API.isCloudAlbumMode() && Array.isArray(localCat) && localCat.length) pageState.catalog = localCat;
             } catch {}
 
             const [catRes, invRes, custRes] = await Promise.all([
@@ -757,7 +757,7 @@
                 API.callJson({ action: 'customers_list' }).catch(() => ({ result: { customers: [] } }))
             ]);
 
-            if (Array.isArray(catRes?.result?.catalog) && catRes.result.catalog.length) {
+            if (Array.isArray(catRes?.result?.catalog)) {
                 pageState.catalog = catRes.result.catalog;
             }
             pageState.invoices = Array.isArray(invRes?.result?.invoices) ? invRes.result.invoices : [];

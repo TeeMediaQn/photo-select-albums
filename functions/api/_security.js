@@ -161,6 +161,30 @@ export async function verifyJwt(token, secret) {
     }
 }
 
+export async function getStaffSessionUser(env, staff) {
+    if (!staff) return null;
+    const [kind,id]=staff.owner_key.split(':');
+    const owner=await env.DB.prepare(kind==='studio' ? "SELECT slug FROM studios WHERE id=? AND status='active'" : "SELECT 'albums' AS slug FROM admin_users WHERE id=?").bind(id).first();
+    if (!owner) return null;
+    return {id:staff.id,slug:owner.slug,role:'studio',staff:true,name:staff.name,email:staff.email,phone:staff.phone,logo_url:staff.logo_url};
+}
+
+export async function verifyAccountSession(token, env) {
+    const claims = await verifyJwt(token, getJwtSecret(env));
+    if (!claims || !['superadmin', 'studio'].includes(claims.role)) return null;
+    if (claims.staffId) {
+        const staff=await env.DB.prepare("SELECT id,name,email,phone,owner_key,session_version FROM staff_accounts WHERE id=? AND status='active'").bind(claims.staffId).first();
+        if (!staff || claims.version!==staff.session_version || !await getStaffSessionUser(env,staff)) return null;
+        return {...claims,ownerKey:staff.owner_key};
+    }
+    const admin = claims.role === 'superadmin';
+    const row = await env.DB.prepare(admin
+        ? 'SELECT session_version FROM admin_users WHERE id = ?'
+        : "SELECT session_version FROM studios WHERE id = ? AND status <> 'suspended'")
+        .bind(admin ? claims.userId : claims.studioId).first();
+    return row && Number(claims.version ?? 0) === row.session_version ? claims : null;
+}
+
 export function parseCookies(request) {
     const header = request.headers.get('Cookie') || '';
     const map = {};

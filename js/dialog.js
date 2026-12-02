@@ -346,7 +346,7 @@
                 const info = document.createElement('div');
                 info.innerHTML = `<strong>${escapeHtml(acc.name)}</strong><br><small style="color:var(--muted);">${escapeHtml(acc.email)} · ${acc.status === 'disabled' ? 'Đang khóa' : 'Đang hoạt động'}</small>`;
                 row.appendChild(info);
-                if (Number(acc.id) !== 1) {
+                if (API.isCloudAlbumMode() || Number(acc.id) !== 1) {
                     const actions = document.createElement('div');
                     actions.style.cssText = 'display:flex;gap:.35rem;';
                     const toggleBtn = document.createElement('button');
@@ -488,10 +488,10 @@
         if (cloudForm) {
             event.preventDefault();
             const fd = new FormData(cloudForm);
-            API.saveCloudConfig({
+            try { await API.saveCloudConfig({
                 googleApiKey: fd.get('googleApiKey'),
                 firebaseDbUrl: fd.get('firebaseDbUrl')
-            });
+            }); } catch (error) { document.getElementById('dashboardCloudStatus').textContent=error.message; return; }
             const st = document.getElementById('dashboardCloudStatus');
             if (st) {
                 st.textContent = 'Đã lưu cấu hình Cloud. Các link chia sẻ mới sẽ tự động đính kèm cấu hình này.';

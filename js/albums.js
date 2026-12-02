@@ -5,6 +5,15 @@
     const { state, formatDate, showMessage } = global.PhotoSelectApp;
     const API = global.PhotoSelectAPI;
     const recoverButton = document.getElementById('recoverDriveAlbumsBtn');
+    const importWorkspace = document.getElementById('importWorkspaceBtn');
+    importWorkspace?.addEventListener('click', async () => {
+        importWorkspace.disabled = true;
+        try {
+            const count = await API.importLegacyWorkspace();
+            showMessage('Đã nhập ' + count + ' hồ sơ vào tài khoản.');
+        } catch (error) { showMessage(error.message,true); }
+        finally { importWorkspace.disabled = false; }
+    });
     const processedLocalFolders = new Set();
 
     function recoverableAlbums() {
@@ -352,6 +361,7 @@
             state.currentAlbums = albums;
             renderAlbums(albums);
             const cloudMode = API.isCloudAlbumMode();
+            if (importWorkspace) importWorkspace.hidden = !cloudMode;
             if (recoverButton && cloudMode) recoverButton.hidden = !recoverableAlbums().length;
             document.getElementById('totalAlbums').textContent = String(albums.length);
             document.getElementById('allowedAlbums').textContent = String(albums.filter(album => Number(album.allow_save) === 1).length);

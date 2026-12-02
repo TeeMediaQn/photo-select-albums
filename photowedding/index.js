@@ -1200,12 +1200,13 @@
             });
         }
 
-        function selectInterfaceTheme(theme) {
+        async function selectInterfaceTheme(theme) {
             if (theme !== 'sage' && theme !== 'dark') return;
             const settings = getInterfaceSettings();
             settings.theme = theme;
             try {
-                localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(settings));
+                await window.PhotoSelectAPI?.saveInterfaceSettings(settings);
+            localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(settings));
                 applyInterfaceSettings(settings);
                 document.getElementById('settingsThemeStatus').textContent = `Đã áp dụng giao diện ${theme === 'dark' ? 'tối' : 'sáng'} cho các trang.`;
             } catch (error) {
@@ -1379,10 +1380,11 @@
         }
 
 
-        function toggleTheme() {
+        async function toggleTheme() {
             const nextTheme = document.body.getAttribute('data-theme') === 'sage' ? 'dark' : 'sage';
             const settings = getInterfaceSettings();
             settings.theme = nextTheme;
+            await window.PhotoSelectAPI?.saveInterfaceSettings(settings);
             localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(settings));
             applyTheme(nextTheme);
         }

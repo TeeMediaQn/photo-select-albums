@@ -1,16 +1,11 @@
 import { jsonResponse } from '../_security.js';
 
+import { resolveOwner } from '../_workspace-owner.js';
+
 const columns = 'id, folder_id, album_name, allow_save, created_at, deleted_at';
 const folderPattern = /^[A-Za-z0-9_-]{10,200}$/;
 
-async function resolveOwner(db, auth, studioSlug) {
-    if (auth.role === 'studio' && Number(auth.studioId) > 0) return `studio:${auth.studioId}`;
-    if (auth.role !== 'superadmin' || !(Number(auth.userId) > 0)) return null;
-    if (!studioSlug || studioSlug === 'admin') return `admin:${auth.userId}`;
 
-    const studio = await db.prepare('SELECT id FROM studios WHERE slug = ?').bind(studioSlug).first();
-    return studio ? `studio:${studio.id}` : null;
-}
 
 function readAlbum(payload) {
     const folderId = String(payload?.folder_id || '').trim();

@@ -770,7 +770,10 @@
 
     function copyPublicPortfolioLink() {
         const portfolioPath = global.location.protocol === 'file:' ? 'portfolio.html' : 'portfolio';
-        const url = new URL(portfolioPath, global.location.href).toString();
+        const target = new URL(portfolioPath, global.location.href);
+        const slug = API.getPortfolioStudioSlug?.();
+        if (slug && slug !== "admin") target.searchParams.set("studio", slug);
+        const url = target.toString();
         if (navigator.clipboard?.writeText) {
             navigator.clipboard.writeText(url).then(() => {
                 showSetupToast('✅ Đã sao chép link Portfolio công khai!');

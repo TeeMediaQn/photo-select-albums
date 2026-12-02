@@ -16,7 +16,9 @@ export async function onRequest(context) {
                        s.storage_used_bytes, s.storage_limit_mb, s.logo_url, s.banner_url, s.custom_domain,
                        s.created_at, s.updated_at,
                        p.name as plan_name, p.storage_limit_mb as plan_storage_limit,
-                       (SELECT COUNT(*) FROM albums WHERE studio_id = s.id) as album_count
+                       (SELECT COUNT(*) FROM drive_albums WHERE owner_key='studio:' || s.id AND deleted_at IS NULL) as album_count,
+                       (SELECT COUNT(*) FROM workspace_records WHERE owner_key='studio:' || s.id AND kind='contracts') as contract_count,
+                       (SELECT COUNT(*) FROM workspace_records WHERE owner_key='studio:' || s.id AND kind='customers') as customer_count
                 FROM studios s
                 LEFT JOIN plans p ON s.plan_id = p.id
                 ORDER BY s.created_at DESC

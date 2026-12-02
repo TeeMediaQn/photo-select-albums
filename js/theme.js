@@ -11,7 +11,7 @@
         });
     }
 
-    function setDashboardTheme(theme) {
+    async function setDashboardTheme(theme) {
         if (theme !== 'sage' && theme !== 'dark') return;
         document.documentElement.dataset.dashboardTheme = theme === 'dark' ? 'dark' : 'light';
         if (document.body) {
@@ -21,6 +21,7 @@
         try {
             const savedSettings = JSON.parse(localStorage.getItem('photoSelectInterfaceSettings') || '{}');
             savedSettings.theme = theme;
+                await window.PhotoSelectAPI?.saveInterfaceSettings(savedSettings);
             localStorage.setItem('photoSelectInterfaceSettings', JSON.stringify(savedSettings));
             localStorage.setItem('photoSelectTheme', theme);
             localStorage.setItem(DASHBOARD_THEME_KEY, theme === 'dark' ? 'dark' : 'light');

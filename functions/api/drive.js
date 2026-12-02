@@ -50,7 +50,7 @@ function parseEmbeddedFolderHtml(html) {
     return files;
 }
 
-import { extractSessionToken, getJwtSecret, verifyJwt } from './_security.js';
+import { extractSessionToken, getJwtSecret, verifyAccountSession } from './_security.js';
 
 function isTrustedDriveCaller(request) {
     const fetchSite = (request.headers.get('Sec-Fetch-Site') || '').toLowerCase();
@@ -114,7 +114,7 @@ export async function onRequest(context) {
     try {
         const token = extractSessionToken(request);
         if (token) {
-            const claims = await verifyJwt(token, getJwtSecret(env));
+            const claims = await verifyAccountSession(token, env);
             if (claims) hasSession = true;
         }
     } catch {}

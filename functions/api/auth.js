@@ -1,5 +1,6 @@
 // Cloudflare Pages Function: /api/auth
 import {
+    getStaffSessionUser,
     buildClearSessionCookie,
     buildSessionCookie,
     extractSessionToken,
@@ -7,7 +8,7 @@ import {
     hashPassword,
     jsonResponse,
     signJwt,
-    verifyJwt,
+    verifyAccountSession,
     verifyPassword
 } from './_security.js';
 
@@ -61,7 +62,7 @@ export async function onRequest(context) {
 
             // 1. Check Super Admin table
             const adminUser = await env.DB.prepare(
-                'SELECT id, email, password_hash, name, role FROM admin_users WHERE LOWER(email) = ?'
+                'SELECT id, email, password_hash, session_version, name, role FROM admin_users WHERE LOWER(email) = ?'
             ).bind(email).first();
 
             if (adminUser) {
@@ -71,11 +72,14 @@ export async function onRequest(context) {
                 }
                 if (check.needsRehash) {
                     const upgraded = await hashPassword(password);
-                    await env.DB.prepare('UPDATE admin_users SET password_hash = ? WHERE id = ?')
-                        .bind(upgraded, adminUser.id)
+                    const changed = await env.DB.prepare('UPDATE admin_users SET password_hash = ? WHERE id = ? AND password_hash = ?')
+                        .bind(upgraded, adminUser.id, adminUser.password_hash)
                         .run();
+                    if (!changed.meta.changes) return jsonResponse({success:false}, 401);
+                    adminUser.session_version++;
                 }
                 const claims = {
+                    version: adminUser.session_version,
                     sub: `admin:${adminUser.id}`,
                     userId: adminUser.id,
                     email: adminUser.email,
@@ -102,7 +106,7 @@ export async function onRequest(context) {
 
             // 2. Check Studio user table
             const studio = await env.DB.prepare(
-                'SELECT id, slug, name, email, phone, password_hash, plan_id, status, storage_used_bytes, storage_limit_mb, logo_url FROM studios WHERE LOWER(email) = ?'
+                'SELECT id, slug, name, email, phone, password_hash, session_version, plan_id, status, storage_used_bytes, storage_limit_mb, logo_url FROM studios WHERE LOWER(email) = ?'
             ).bind(email).first();
 
             if (studio) {
@@ -115,11 +119,14 @@ export async function onRequest(context) {
                 }
                 if (check.needsRehash) {
                     const upgraded = await hashPassword(password);
-                    await env.DB.prepare('UPDATE studios SET password_hash = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?')
-                        .bind(upgraded, studio.id)
+                    const changed = await env.DB.prepare('UPDATE studios SET password_hash = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND password_hash = ?')
+                        .bind(upgraded, studio.id, studio.password_hash)
                         .run();
+                    if (!changed.meta.changes) return jsonResponse({success:false}, 401);
+                    studio.session_version++;
                 }
                 const claims = {
+                    version: studio.session_version,
                     sub: `studio:${studio.id}`,
                     studioId: studio.id,
                     slug: studio.slug,
@@ -150,10 +157,41 @@ export async function onRequest(context) {
                 );
             }
 
+            const staff = await env.DB.prepare("SELECT * FROM staff_accounts WHERE email=? AND status='active'").bind(email).first();
+            if (staff && (await verifyPassword(password,staff.password_hash)).valid) {
+                const claims={role:'studio',staffId:staff.id,sub:'staff:'+staff.id,version:staff.session_version};
+                const user=await getStaffSessionUser(env,staff);
+                if (!user) return jsonResponse({success:false},403);
+                const token=await signJwt(claims,secret);
+                return jsonResponse({success:true,user,role:'studio'},200,{'Set-Cookie':buildSessionCookie(token)});
+            }
             return jsonResponse({ success: false, error: 'Email hoặc mật khẩu không chính xác!' }, 401);
         } catch {
             return jsonResponse({ success: false, error: 'Yêu cầu đăng nhập không hợp lệ.' }, 400);
         }
+    }
+
+    if (request.method === 'POST' && action === 'change_password') {
+        const claims = await verifyAccountSession(extractSessionToken(request), env);
+        if (!claims) return jsonResponse({success:false, message:'Vui lòng đăng nhập lại.'}, 401);
+        const body = await request.json();
+        if (typeof body.new_password !== 'string' || body.new_password.length < 6 ||
+            body.new_password.length > 256 || body.new_password !== body.confirm_password ||
+            body.new_password === body.old_password) {
+            return jsonResponse({success:false, message:'Mật khẩu mới không hợp lệ.'}, 400);
+        }
+        const admin = claims.role === 'superadmin';
+        const table = claims.staffId ? 'staff_accounts' : admin ? 'admin_users' : 'studios';
+        const id = claims.staffId || (admin ? claims.userId : claims.studioId);
+        const row = await env.DB.prepare('SELECT password_hash, session_version FROM ' + table + ' WHERE id = ?').bind(id).first();
+        if (!row || Number(claims.version ?? 0) !== row.session_version || !(await verifyPassword(String(body.old_password || ''), row.password_hash)).valid) {
+            return jsonResponse({success:false, message:'Mật khẩu hiện tại không đúng.'}, 403);
+        }
+        const result = await env.DB.prepare('UPDATE ' + table + ' SET password_hash = ? WHERE id = ? AND password_hash = ? AND session_version = ?')
+            .bind(await hashPassword(body.new_password), id, row.password_hash, row.session_version).run();
+        if (!result.meta.changes) return jsonResponse({success:false, message:'Vui lòng đăng nhập lại.'}, 409);
+        const token = await signJwt({...claims, version:row.session_version + 1}, secret);
+        return jsonResponse({success:true}, 200, {'Set-Cookie':buildSessionCookie(token)});
     }
 
     if (action === 'logout') {
@@ -169,13 +207,18 @@ export async function onRequest(context) {
     if (!token) {
         return jsonResponse({ success: false, authenticated: false, user: null }, 401);
     }
-    const claims = await verifyJwt(token, secret);
+    const claims = await verifyAccountSession(token, env);
     if (!claims) {
         return jsonResponse(
             { success: false, authenticated: false, user: null },
             401,
             { 'Set-Cookie': buildClearSessionCookie() }
         );
+    }
+
+    if (claims.staffId) {
+        const staff=await env.DB.prepare('SELECT * FROM staff_accounts WHERE id=?').bind(claims.staffId).first();
+        return jsonResponse({success:true,authenticated:true,user:await getStaffSessionUser(env,staff)});
     }
 
     if (claims.role === 'studio' && env.DB && claims.studioId) {
@@ -204,12 +247,14 @@ export async function onRequest(context) {
         });
     }
 
+    const adminProfile = await env.DB.prepare('SELECT name,phone,logo_url FROM admin_users WHERE id=?').bind(claims.userId).first();
     return jsonResponse({
         success: true,
         authenticated: true,
         user: {
+            phone: adminProfile.phone, logo_url:adminProfile.logo_url,
             id: claims.userId || 0,
-            name: claims.name || 'Super Admin',
+            name: adminProfile.name,
             email: claims.email || '',
             role: claims.role,
             slug: claims.slug || 'admin'
