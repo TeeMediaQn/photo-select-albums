@@ -1854,7 +1854,7 @@ body.guest-save-disabled .guest-download-actions {
     position: fixed;
     inset: 0;
     background: rgba(0, 0, 0, 0.95);
-    z-index: 250;
+    z-index: 1200;
     justify-content: center;
     align-items: center;
 }
@@ -2381,13 +2381,35 @@ body.customer-view .lightbox-download-wrap {
 
 .lightbox-close {
     position: absolute;
-    top: 1rem;
-    right: 1rem;
-    background: none;
-    border: none;
-    color: white;
-    font-size: 1.5rem;
+    top: max(0.85rem, env(safe-area-inset-top));
+    right: max(0.85rem, env(safe-area-inset-right));
+    z-index: 30;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    border: 1.5px solid rgba(255, 255, 255, 0.48);
+    border-radius: 50%;
+    background: rgba(15, 23, 42, 0.88);
+    color: #ffffff;
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
     cursor: pointer;
+    transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+}
+
+.lightbox-close:hover,
+.lightbox-close:active {
+    background: rgba(220, 38, 38, 0.92);
+    border-color: rgba(255, 255, 255, 0.85);
+    transform: scale(1.06);
 }
 .share-modal-content {
     position: relative;

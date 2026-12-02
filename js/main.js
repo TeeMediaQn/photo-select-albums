@@ -180,7 +180,9 @@
     document.getElementById('viewerLightboxPrev').addEventListener('click', () => Viewer.changeViewerLightboxPhoto(-1));
     document.getElementById('viewerLightboxNext').addEventListener('click', () => Viewer.changeViewerLightboxPhoto(1));
     document.getElementById('viewerLightbox').addEventListener('click', event => {
-        if (event.target.id === 'viewerLightbox') event.currentTarget.classList.remove('is-open');
+        if (event.target.id === 'viewerLightbox' || event.target.classList.contains('viewer-lightbox-content')) {
+            event.currentTarget.classList.remove('is-open');
+        }
     });
     document.getElementById('viewerLightboxImage').addEventListener('touchstart', event => {
         const touch = event.changedTouches[0];

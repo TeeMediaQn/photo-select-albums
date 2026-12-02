@@ -1001,7 +1001,7 @@ button {
     display: none;
     position: fixed;
     inset: 0;
-    z-index: 80;
+    z-index: 1200;
     background: rgba(16, 16, 16, 0.96);
     color: var(--tm-ivory);
     align-items: center;
@@ -1055,9 +1055,9 @@ button {
 
 .portfolio-lightbox-close {
     position: fixed;
-    top: 1.25rem;
-    right: 1.5rem;
-    z-index: 85;
+    top: max(1rem, env(safe-area-inset-top));
+    right: max(1rem, env(safe-area-inset-right));
+    z-index: 1210;
     min-width: 44px;
     min-height: 44px;
     border: 1px solid rgba(243, 240, 233, 0.25);
