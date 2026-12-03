@@ -45,13 +45,13 @@ jobs:
           cp -r css/* dist/css/
           cp -r js/* dist/js/
           cp photowedding/index.js dist/photowedding/
-          cp photowedding/logo/* dist/photowedding/logo/
+          cp -r photowedding/logo/* dist/photowedding/logo/
 
       - name: Apply Production D1 migrations
         if: github.ref == 'refs/heads/main'
         uses: cloudflare/wrangler-action@v3
         with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          apiToken: ${{ secrets.CLOUDFLARE_D1_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           wranglerVersion: '4.169.1'
           command: d1 migrations apply picflow-d1 --remote
