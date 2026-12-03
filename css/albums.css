@@ -206,7 +206,7 @@
     background: var(--surface-soft);
     color: var(--text);
     font-size: 0.7rem;
-    font-weight: 800;
+    font-weight: 700;
 }
 
 .album-selection-badge.has-items {

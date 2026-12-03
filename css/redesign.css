@@ -35,7 +35,7 @@
     /* Nút chính: nền vàng, chữ tối (8.8:1) */
     --gold: #D7B063;
     --gold-hover: #E3C27A;
-    --on-gold: #161616;
+    --on-gold: var(--pf-on-gold);
 
     --rail-bg: #1B1A17;
     --rail-muted: #CFC9BD;

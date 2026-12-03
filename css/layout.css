@@ -217,7 +217,7 @@ html, body {
     background-position: center;
     background-repeat: no-repeat;
     font-size: 0.72rem;
-    font-weight: 800;
+    font-weight: 700;
 }
 
 .user-meta {
@@ -286,7 +286,7 @@ html, body {
     background-position: center;
     background-repeat: no-repeat;
     font-size: 1rem;
-    font-weight: 800;
+    font-weight: 700;
 }
 
 .account-profile-summary {
@@ -580,7 +580,7 @@ main {
     margin: 0 0 0.5rem;
     color: var(--accent);
     font-size: 0.72rem;
-    font-weight: 800;
+    font-weight: 700;
     letter-spacing: 0.14em;
     text-transform: uppercase;
 }

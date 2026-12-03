@@ -71,7 +71,7 @@
 .dashboard-profile-list dt {
     color: var(--muted);
     font-size: .74rem;
-    font-weight: 800;
+    font-weight: 700;
 }
 
 .dashboard-profile-list dd {
@@ -639,7 +639,7 @@
 .viewer-export-group legend {
     color: var(--text);
     font-size: 0.76rem;
-    font-weight: 800;
+    font-weight: 700;
 }
 
 .viewer-export-digits {
@@ -781,7 +781,7 @@
     margin-top: 0.7rem;
     color: var(--text);
     font-size: 0.72rem;
-    font-weight: 800;
+    font-weight: 700;
 }
 
 /* Floating Admin Chat Widget */
@@ -1015,7 +1015,7 @@
     border-radius: 9px;
     font: inherit;
     font-size: .72rem;
-    font-weight: 800;
+    font-weight: 700;
     cursor: pointer;
 }
 

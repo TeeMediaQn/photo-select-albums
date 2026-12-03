@@ -37,9 +37,9 @@
             --surface: #FBF9F5;
             --soft: #E9E4DA;
             --text: #171717;
-            --muted: #777777;
+            --muted: var(--pf-text-muted);
             --border: rgba(23, 23, 23, 0.14);
-            --accent: #B9A58A;
+            --accent: var(--pf-gold-ink);
             --rail-bg: #171717;
             --rail-text: #F3F0E9;
             --rail-muted: #9B9388;
@@ -82,13 +82,13 @@
         .notification-empty { color: var(--muted); font-size: 0.72rem; }
         .user-panel { position: relative; display: inline-flex; align-items: center; gap: 0.65rem; padding: 0.3rem 0.78rem 0.3rem 0.36rem; border: 1px solid rgba(148, 163, 184, 0.28); border-radius: 999px; background: var(--surface); box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08); cursor: pointer; transition: box-shadow 0.2s ease, border-color 0.2s ease; }
         .user-panel.open .account-menu { opacity: 1; visibility: visible; transform: translateY(0) scale(1); pointer-events: auto; }
-        .user-avatar { display: flex; width: 30px; height: 30px; flex: 0 0 30px; align-items: center; justify-content: center; overflow: hidden; border-radius: 50%; color: #fff; background: linear-gradient(135deg, #f59e0b, #ef4444); background-size: cover; background-position: center; background-repeat: no-repeat; font-size: 0.72rem; font-weight: 800; }
+        .user-avatar { display: flex; width: 30px; height: 30px; flex: 0 0 30px; align-items: center; justify-content: center; overflow: hidden; border-radius: 50%; color: #fff; background: linear-gradient(135deg, #f59e0b, #ef4444); background-size: cover; background-position: center; background-repeat: no-repeat; font-size: 0.72rem; font-weight: 700; }
         .user-meta { display: flex; min-width: 0; flex-direction: column; line-height: 1.2; }
         .user-meta strong { overflow: hidden; color: var(--text); font-size: 0.78rem; text-overflow: ellipsis; white-space: nowrap; }
         .user-meta small { display: block; max-width: 150px; overflow: hidden; color: var(--muted); font-size: 0.68rem; text-overflow: ellipsis; white-space: nowrap; }
         .account-menu { position: absolute; top: calc(100% + 0.7rem); right: 0; z-index: 180; width: min(300px, 82vw); overflow: hidden; border: 1px solid rgba(148, 163, 184, 0.3); border-radius: 1rem; background: rgba(255, 255, 255, 0.98); box-shadow: 0 18px 44px rgba(15, 23, 42, 0.15); opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(-8px) scale(0.98); transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease; }
         .account-header { display: flex; align-items: center; gap: 0.8rem; padding: 1rem 1rem 0.8rem; background: linear-gradient(180deg, rgba(59, 130, 246, 0.06), rgba(255,255,255,0)); }
-        .account-avatar { display: flex; width: 44px; height: 44px; flex: 0 0 44px; align-items: center; justify-content: center; overflow: hidden; border-radius: 50%; color: #fff; background: linear-gradient(135deg, #f59e0b, #ef4444); background-size: cover; background-position: center; background-repeat: no-repeat; font-size: 1rem; font-weight: 800; }
+        .account-avatar { display: flex; width: 44px; height: 44px; flex: 0 0 44px; align-items: center; justify-content: center; overflow: hidden; border-radius: 50%; color: #fff; background: linear-gradient(135deg, #f59e0b, #ef4444); background-size: cover; background-position: center; background-repeat: no-repeat; font-size: 1rem; font-weight: 700; }
         .account-profile-summary { display: flex; min-width: 0; flex-direction: column; }
         .account-profile-summary strong { overflow: hidden; color: var(--text); font-size: 0.96rem; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }
         .account-profile-summary small { overflow: hidden; color: var(--muted); font-size: 0.72rem; text-overflow: ellipsis; white-space: nowrap; }
@@ -116,7 +116,7 @@
         .dashboard-password-form input { width: 100%; min-height: 40px; padding: .6rem .7rem; border: 1px solid var(--border); border-radius: 9px; color: var(--text); background: var(--bg); font: inherit; font-size: .84rem; }
         .dashboard-profile-list { display: grid; gap: .55rem; margin: 0; }
         .dashboard-profile-list div { display: grid; gap: .15rem; padding: .6rem .7rem; border: 1px solid var(--border); border-radius: 9px; background: var(--soft); }
-        .dashboard-profile-list dt { color: var(--muted); font-size: .74rem; font-weight: 800; }
+        .dashboard-profile-list dt { color: var(--muted); font-size: .74rem; font-weight: 700; }
         .dashboard-profile-list dd { margin: 0; color: var(--text); font-size: .84rem; font-weight: 700; overflow-wrap: anywhere; }
         .dashboard-dialog-message { margin: 0; color: var(--muted); font-size: .84rem; line-height: 1.55; }
         .dashboard-settings-layout { display: grid; width: 100%; height: 100%; min-height: 0; grid-template-columns: 190px minmax(0, 1fr); overflow: hidden; border: 1px solid var(--border); border-radius: 12px; }
@@ -161,7 +161,7 @@
         .settings-content h3 { margin: 0 0 .85rem; color: var(--text); font-size: 1rem; }
         .profile-list { display: grid; gap: .55rem; margin: 0; }
         .profile-list div { display: grid; gap: .15rem; padding: .6rem .7rem; border: 1px solid var(--border); border-radius: 9px; background: var(--soft); }
-        .profile-list dt { color: var(--muted); font-size: .74rem; font-weight: 800; }
+        .profile-list dt { color: var(--muted); font-size: .74rem; font-weight: 700; }
         .profile-list dd { margin: 0; color: var(--text); font-size: .84rem; font-weight: 700; overflow-wrap: anywhere; }
         .settings-message { margin: 0; color: var(--muted); font-size: .84rem; line-height: 1.55; }
         .theme-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; }
@@ -180,7 +180,7 @@
         .sidebar-link[type="button"] { font-family: inherit; }
         main { width: 100%; min-width: 0; margin: 0; padding: clamp(1rem, 3vw, 2rem); }
         .heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-bottom: 1.25rem; }
-        .eyebrow { margin: 0 0 .35rem; color: var(--accent); font-size: .72rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+        .eyebrow { margin: 0 0 .35rem; color: var(--accent); font-size: .72rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
         h1 { margin: 0; font-family: var(--font-display); font-size: clamp(1.9rem, 3.6vw, 2.7rem); font-weight: 700; }
         .heading p:last-child { margin: .45rem 0 0; color: var(--muted); font-size: .85rem; }
         .button { min-height: 42px; padding: .6rem 1.05rem; border: 1px solid var(--border); border-radius: 999px; color: var(--text); background: var(--surface); font-weight: 700; cursor: pointer; transition: transform .16s ease, border-color .16s ease; }
@@ -208,20 +208,20 @@
         .editor-intro { margin: .35rem 0 1rem; color: var(--muted); font-size: .75rem; line-height: 1.55; }
         .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; }
         .form-section { display: contents; }
-        .form-section-label { grid-column: 1 / -1; margin: .65rem 0 .2rem; color: var(--accent); font-size: .67rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
-        label { display: grid; gap: .38rem; min-width: 0; color: #555b58; font-size: .7rem; font-weight: 800; }
+        .form-section-label { grid-column: 1 / -1; margin: .65rem 0 .2rem; color: var(--accent); font-size: .67rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+        label { display: grid; gap: .38rem; min-width: 0; color: #555b58; font-size: .7rem; font-weight: 700; }
         label.wide { grid-column: 1 / -1; }
         input, select, textarea { width: 100%; max-width: 100%; min-width: 0; min-height: 42px; padding: .68rem .75rem; border: 1px solid rgba(105,110,106,.28); border-radius: 10px; color: var(--text); background: rgba(248,247,245,.96); font-size: .8rem; outline: none; }
         textarea { min-height: 82px; resize: vertical; }
         input:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(63,80,69,.12); background: #fff; }
         .money-field { position: relative; display: block; }
-        .money-field input { padding-right: 3.1rem; font-variant-numeric: tabular-nums; }
+        .money-field input { padding-right: 3.1rem; font-variant-numeric: lining-nums tabular-nums; }
         .money-field span { position: absolute; top: 50%; right: .68rem; color: var(--muted); font-size: .72rem; font-weight: 700; transform: translateY(-50%); pointer-events: none; }
         .attachment-panel { margin-top: 1rem; border: 1px solid var(--border); border-radius: 12px; background: var(--soft); padding: .85rem; }
         .attachment-panel label { margin-bottom: .5rem; }
         .attachment-list { display: grid; gap: .55rem; margin-top: .7rem; }
         .attachment-item { display: flex; align-items: center; gap: .7rem; min-height: 58px; padding: .55rem .65rem; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
-        .attachment-thumb { display: grid; place-items: center; width: 44px; height: 44px; flex: 0 0 44px; overflow: hidden; border-radius: 9px; background: rgba(63,80,69,.08); color: var(--accent); font-size: .62rem; font-weight: 800; text-transform: uppercase; }
+        .attachment-thumb { display: grid; place-items: center; width: 44px; height: 44px; flex: 0 0 44px; overflow: hidden; border-radius: 9px; background: rgba(63,80,69,.08); color: var(--accent); font-size: .62rem; font-weight: 700; text-transform: uppercase; }
         .attachment-thumb img { width: 100%; height: 100%; object-fit: cover; }
         .attachment-copy { display: grid; min-width: 0; }
         .attachment-copy strong { overflow: hidden; font-size: .74rem; white-space: nowrap; text-overflow: ellipsis; }
@@ -233,10 +233,10 @@
         .summary-header span { color: var(--muted); font-size: .7rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
         .payment-summary table { width: 100%; border-collapse: collapse; }
         .payment-summary th, .payment-summary td { padding: .68rem .75rem; border-bottom: 1px solid var(--border); text-align: left; font-size: .78rem; }
-        .payment-summary thead th { background: rgba(0,0,0,.02); color: var(--muted); font-weight: 800; text-transform: uppercase; letter-spacing: .04em; }
+        .payment-summary thead th { background: rgba(0,0,0,.02); color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
         .payment-summary tbody tr:last-child th, .payment-summary tbody tr:last-child td { border-bottom: none; }
-        .payment-summary th { width: 28%; font-weight: 800; }
-        .payment-summary td:nth-child(2) { font-weight: 800; white-space: nowrap; }
+        .payment-summary th { width: 28%; font-weight: 700; }
+        .payment-summary td:nth-child(2) { font-weight: 700; white-space: nowrap; }
         .payment-summary td:nth-child(3) { color: var(--muted); }
         .header-actions { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
         .form-actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1rem; }
@@ -247,7 +247,7 @@
         .export-panel h3 { margin: 0 0 .35rem; font-size: 1.05rem; }
         .export-panel p { margin: 0 0 .9rem; color: var(--muted); font-size: .75rem; line-height: 1.5; }
         .export-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
-        .export-option { min-height: 46px; border: 1px solid var(--border); border-radius: 10px; background: var(--soft); color: var(--text); font: inherit; font-weight: 800; cursor: pointer; }
+        .export-option { min-height: 46px; border: 1px solid var(--border); border-radius: 10px; background: var(--soft); color: var(--text); font: inherit; font-weight: 700; cursor: pointer; }
         .export-option:hover { border-color: var(--accent); }
         .preview-shell { padding: 1rem; }
         .preview-toolbar { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: .75rem; }
@@ -293,7 +293,7 @@
         .contract-title-row h2 {
             margin: 0;
             font-size: clamp(1.45rem, 2vw, 2rem);
-            font-weight: 800;
+            font-weight: 700;
             letter-spacing: .04em;
             text-align: center;
             text-transform: uppercase;
@@ -318,7 +318,7 @@
             letter-spacing: .04em;
         }
         .contract-meta-row strong {
-            font-weight: 800;
+            font-weight: 700;
         }
         .contract-meta-label {
             display: inline-block;
@@ -329,12 +329,12 @@
         .contract-section { margin-top: .7rem; }
         .contract-party-block { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; margin: 1rem 0 1.1rem; }
         .contract-party-block p { margin: .18rem 0; }
-        .party-title { margin: 0 0 .4rem; font-size: .96rem; font-weight: 800; }
+        .party-title { margin: 0 0 .4rem; font-size: .96rem; font-weight: 700; }
         .contract-intro { margin: .7rem 0 1rem; }
         .contract h3 {
             margin: 1rem 0 .4rem;
             font-size: 1.02rem;
-            font-weight: 800;
+            font-weight: 700;
             text-transform: uppercase;
         }
         .contract ul { margin: .35rem 0; padding-left: 1.2rem; }
@@ -360,7 +360,7 @@
         }
         .contract-payment-table thead th {
             background: linear-gradient(180deg, #f7f6f3 0%, #f0efeb 100%);
-            font-weight: 800;
+            font-weight: 700;
             text-transform: uppercase;
         }
         .contract-payment-table tbody tr:nth-child(odd) td {
@@ -374,7 +374,7 @@
             overflow-wrap: anywhere;
         }
         .contract-payment-table .total-row td {
-            font-weight: 800;
+            font-weight: 700;
             background: #f5f3ee;
         }
         .contract-party-block {
@@ -457,6 +457,7 @@
     <script src="js/shell.js?v=20261201shell5"></script>
     <link rel="stylesheet" href="css/global-footer.css?v=4">
     <script src="js/global-footer.js?v=3" defer></script>
+    <link rel="stylesheet" href="css/brand-accessibility.css">
 </head>
 <body>
     <header class="topbar">

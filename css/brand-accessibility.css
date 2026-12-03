@@ -1,0 +1,32 @@
+:root {
+    --pf-gold-ink: #86602F;
+    --pf-gold-on-dark: #D7B063;
+    --pf-on-gold: #1A1915;
+    --pf-text-muted: #5F594F;
+    --pf-border-input: #8F8778;
+}
+
+:root:is([data-theme="dark"], [data-dashboard-theme="dark"]),
+body[data-theme="dark"] {
+    --pf-gold-ink: var(--pf-gold-on-dark);
+    --pf-text-muted: #A9A396;
+    --pf-border-input: #6F6A60;
+}
+
+body {
+    font-variant-numeric: lining-nums tabular-nums;
+}
+
+:root body :is(input:not([type]), input:is([type="text"], [type="email"], [type="password"], [type="search"], [type="tel"], [type="url"], [type="number"], [type="date"], [type="time"]), select, textarea):not(:disabled):not(:focus) {
+    border-color: var(--pf-border-input);
+}
+
+:is(button, input, select, textarea, a[href]):focus-visible {
+    outline: 2px solid var(--pf-gold-ink);
+    outline-offset: 2px;
+}
+
+/* The standalone album access form renders its button with inline styles. */
+button:is([style*="font-weight:800"], [style*="font-weight:900"]) {
+    font-weight: 700 !important;
+}

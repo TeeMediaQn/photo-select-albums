@@ -32,7 +32,7 @@
         .report-chart-tooltip.is-visible { opacity: 1; }
         .report-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .95rem; margin-bottom: 1.4rem; }
         .report-kpis .summary-card { min-width: 0; overflow: hidden; padding: 1.05rem 1.1rem; }
-        .report-kpis .summary-value { font-size: clamp(1.15rem, 1.5vw, 1.55rem); line-height: 1.25; white-space: nowrap; font-variant-numeric: tabular-nums; }
+        .report-kpis .summary-value { font-size: clamp(1.15rem, 1.5vw, 1.55rem); line-height: 1.25; white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; }
         .report-bars { display: grid; gap: .75rem; }
         .report-bar-row { display: grid; gap: .3rem; }
         .report-bar-head { display: flex; justify-content: space-between; font-size: .8rem; font-weight: 700; }
@@ -42,7 +42,7 @@
         .report-table th, .report-table td { padding: .58rem .38rem; border-bottom: 1px solid var(--border); text-align: left; }
         .report-table th { color: var(--muted); font-size: .7rem; text-transform: uppercase; white-space: nowrap; }
         .report-table th:nth-child(3), .report-table th:nth-child(4),
-        .report-table td:nth-child(3), .report-table td:nth-child(4) { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+        .report-table td:nth-child(3), .report-table td:nth-child(4) { text-align: right; white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; }
         .report-table td:first-child { white-space: nowrap; }
         .report-table td:nth-child(2) { min-width: 110px; white-space: normal; }
         @media (max-width: 1240px) { .report-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -54,6 +54,7 @@
     <script src="js/shell.js?v=20261201shell5"></script>
     <link rel="stylesheet" href="css/global-footer.css?v=4">
     <script src="js/global-footer.js?v=3" defer></script>
+    <link rel="stylesheet" href="css/brand-accessibility.css">
 </head>
 <body>
     <header>
