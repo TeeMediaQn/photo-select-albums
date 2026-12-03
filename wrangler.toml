@@ -16,3 +16,13 @@ database_id = "be58feef-763a-474c-a282-fb4a411b6832"
 [vars]
 ENVIRONMENT = "production"
 SUPERADMIN_EMAIL = "admin@picflow.dev"
+
+
+[[env.preview.d1_databases]]
+binding = "DB"
+database_name = "picflow-d1-dev"
+database_id = "0b2069c4-2a11-4730-a162-a15229f0776a"
+
+[env.preview.vars]
+ENVIRONMENT = "preview"
+SUPERADMIN_EMAIL = "admin@picflow.dev"
