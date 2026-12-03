@@ -1342,10 +1342,3 @@ button {
         grid-template-columns: 42px minmax(0, 1fr) 42px;
     }
 }
-
-.tm-brand .pf-tenant-name {
-    color: var(--rail-muted);
-    font: var(--fw-medium) var(--text-xs)/var(--lh-base) var(--font-sans);
-    letter-spacing: 0;
-    text-transform: none;
-}

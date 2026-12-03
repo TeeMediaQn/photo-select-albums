@@ -13,20 +13,14 @@
     font-size: var(--text-hero);
 }
 
-.pf-wordmark {
-    font: var(--fw-semibold) var(--text-xl)/1 var(--font-display);
-}
-
-.pf-tenant-name {
-    max-inline-size: min(24vw, 12rem);
+.pf-studio-name {
+    min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font: var(--fw-medium) var(--text-xs)/var(--lh-base) var(--font-sans);
-    color: var(--text-muted);
 }
 
-.pf-tenant-name:empty { display: none; }
+body.pf-has-shell .pf-brand { min-width: 0; }
 
 .pf-symbol,
 .status-pill::before,
@@ -181,16 +175,9 @@ body small { font-size: var(--text-xs); }
         align-items: flex-start;
     }
 
-    body.pf-has-shell .pf-brand {
-        display: grid !important;
-        grid-template-columns: auto minmax(0, 1fr);
-        align-content: center;
-        gap: 0 var(--space-2) !important;
-        min-width: 0;
-    }
-
-    .pf-brand .pf-brand-logo { grid-row: 1 / span 2; }
-    .pf-brand :is(.pf-wordmark, .pf-tenant-name) { grid-column: 2; }
-    .pf-brand .pf-wordmark { font-size: var(--text-lg); }
-    .pf-brand .pf-tenant-name { max-inline-size: 100%; }
+    body.pf-has-shell .pf-brand { gap: var(--space-2) !important; }
+    .pf-brand .pf-studio-name { font-size: var(--text-lg); }
+    body.pf-has-shell .pf-topbar-actions { flex-shrink: 0; }
+    body.pf-has-shell .pf-user-panel:has(> .user-meta) { padding-inline: var(--space-2) !important; }
+    body.pf-has-shell .pf-user-panel > .user-meta { display: none !important; }
 }
