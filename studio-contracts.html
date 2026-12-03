@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Soạn hợp đồng dịch vụ studio và in hoặc lưu thành PDF.">
+    <meta name="description" content="Xem danh sách, soạn và xuất hợp đồng dịch vụ của studio.">
     <link rel="icon" type="image/svg+xml" href="photowedding/logo/picflowpro-monogram.svg">
     <title>Hợp đồng studio - PicflowPro</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -187,6 +187,18 @@
         .button-primary { border-color: #9C612E; color: #FFFDF9; background: linear-gradient(135deg, #211B17 0%, #3A2C21 100%); box-shadow: 0 10px 22px rgba(27, 23, 20, .16); }
         .button:hover { filter: brightness(.96); }
         .workspace { display: grid; grid-template-columns: minmax(410px, .92fr) minmax(0, 1.08fr); align-items: start; gap: 1.15rem; }
+        .heading[hidden], .workspace[hidden], #contractsOverview[hidden] { display: none; }
+        .contract-list-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem; margin-bottom: .8rem; }
+        .contract-list-actions a, .header-actions a { display: inline-flex; align-items: center; text-decoration: none; }
+        .contract-list-count { color: var(--muted); font-size: .82rem; }
+        .contract-list-table { overflow-x: auto; border: 1px solid var(--border); border-radius: 15px; background: var(--surface); }
+        .contract-list-table table { width: 100%; min-width: 620px; border-collapse: collapse; text-align: left; }
+        .contract-list-table th, .contract-list-table td { padding: .8rem 1rem; }
+        .contract-list-table th { background: var(--soft); font-size: .74rem; }
+        .contract-list-table td { border-top: 1px solid var(--border); font-size: .84rem; overflow-wrap: anywhere; }
+        .contract-row-actions { display: flex; gap: .35rem; }
+        .contract-row-actions .button { min-height: 36px; padding: .35rem .65rem; }
+        .contract-list-message { color: var(--muted); text-align: center; }
         .editor, .preview-shell { min-width: 0; max-width: 100%; border: 1px solid rgba(88, 89, 85, .16); border-radius: 18px; background: rgba(255,255,255,.92); box-shadow: 0 18px 40px rgba(18, 18, 18, .05); }
         .editor { padding: 1.25rem; overflow: hidden; }
         .editor h2 { margin: 0; font-size: 1.02rem; letter-spacing: .06em; text-transform: uppercase; }
@@ -413,7 +425,6 @@
             .editor { padding: .9rem; }
             .preview-shell { padding: .75rem; }
             .form-grid { grid-template-columns: minmax(0, 1fr); }
-            #savedContractsList > div { flex-wrap: wrap; }
             label.wide { grid-column: auto; }
             .contract { min-height: 0; padding: 1rem; font-size: .82rem; }
             .contract-head, .contract-title-row, .contract-meta-row { flex-direction: column; align-items: flex-start; gap: .35rem; }
@@ -430,7 +441,7 @@
         @media print {
             @page { size: A4; margin: 16mm; }
             body { min-height: auto; background: #fff; }
-            .topbar, .dashboard-sidebar, .heading, .editor, .preview-toolbar, .notice, .settings-dialog { display: none !important; }
+            .topbar, .dashboard-sidebar, .heading, #contractsOverview, .editor, .preview-toolbar, .notice, .settings-dialog { display: none !important; }
             .dashboard-shell { display: block; min-height: 0; }
             main { width: auto; margin: 0; padding: 0; }
             .workspace { display: block; }
@@ -534,19 +545,49 @@
             </div>
         </aside>
     <main>
-        <section class="heading">
+        <section id="contractsOverview" aria-labelledby="contractListTitle">
+            <header class="heading">
+                <div>
+                    <p class="eyebrow">Dashboard / Studio</p>
+                    <h1 id="contractListTitle">Danh sách hợp đồng</h1>
+                </div>
+            </header>
+            <div class="contract-list-actions">
+                <a class="button button-primary" href="?view=edit">Thêm hợp đồng</a>
+                <span class="contract-list-count" id="savedContractsCount" role="status"></span>
+            </div>
+            <div class="contract-list-table" tabindex="0" role="region" aria-labelledby="contractListTitle">
+                <table aria-labelledby="contractListTitle">
+                    <thead>
+                        <tr>
+                            <th scope="col">Mã hợp đồng</th>
+                            <th scope="col">Khách hàng</th>
+                            <th scope="col">Dịch vụ</th>
+                            <th scope="col">Ngày ký</th>
+                            <th scope="col">Tổng giá trị</th>
+                            <th scope="col">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody id="savedContractsList">
+                        <tr><td class="contract-list-message" colspan="6">Đang tải hợp đồng…</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        <section class="heading" id="contractEditorHeading" hidden>
             <div>
                 <p class="eyebrow">Dashboard / Studio</p>
-                <h1>Soạn hợp đồng studio</h1>
+                <h1 id="contractEditorTitle" tabindex="-1">Soạn hợp đồng studio</h1>
                 <p>Điền thông tin hợp đồng, xem trước nội dung rồi in hoặc lưu thành PDF.</p>
             </div>
             <div class="header-actions">
+                <a class="button" href="?">Danh sách hợp đồng</a>
                 <button class="button" type="button" id="saveContractTop">💾 Lưu hợp đồng</button>
                 <button class="button" type="button" id="downloadContractTop">Tải hợp đồng</button>
                 <button class="button button-primary" type="button" id="printContractTop">In / Lưu PDF</button>
             </div>
         </section>
-        <div class="workspace">
+        <div class="workspace" id="contractEditorWorkspace" hidden>
             <section class="editor" aria-labelledby="editorTitle">
                 <h2 id="editorTitle">Thông tin hợp đồng</h2>
                 <p class="editor-intro">Bản xem trước cập nhật theo từng trường nhập. Bạn có thể tùy chỉnh tên studio, gói dịch vụ, điều khoản thanh toán và nội dung bàn giao theo thỏa thuận thực tế.</p>
@@ -686,13 +727,6 @@
                         <button class="button button-primary" type="button" id="printContract">In / Lưu PDF</button>
                     </div>
                     <p id="contractSaveStatus" style="margin:.6rem 0 0;color:var(--muted);font-size:.76rem;" role="status"></p>
-                    <div class="payment-summary" id="savedContractsPanel" style="margin-top:1rem;">
-                        <div class="summary-header">
-                            <h3>Hợp đồng đã lưu</h3>
-                            <span id="savedContractsCount">0 hợp đồng</span>
-                        </div>
-                        <div id="savedContractsList" style="padding:.7rem;display:grid;gap:.45rem;"></div>
-                    </div>
                 </form>
                 <p class="notice">Mẫu hợp đồng này được viết lại theo cách riêng, không sao chép nguyên văn từ bất kỳ tài liệu nào. Vui lòng rà soát lại để đảm bảo phù hợp với thỏa thuận thực tế trước khi ký.</p>
             </section>
@@ -1372,6 +1406,11 @@
             });
             syncThemeOptions();
             const queryParams = new URLSearchParams(window.location.search);
+            if (queryParams.get('view') === 'edit') {
+                byId('clientName').value = '';
+                byId('clientPhone').value = '';
+                byId('clientEmail').value = '';
+            }
             if (queryParams.get('customerName')) byId('clientName').value = queryParams.get('customerName');
             if (queryParams.get('customerPhone')) byId('clientPhone').value = queryParams.get('customerPhone');
             if (queryParams.get('customerEmail')) byId('clientEmail').value = queryParams.get('customerEmail');
@@ -1381,27 +1420,41 @@
 
             let savedContracts = [];
             let activeSavedContractId = null;
+            const contractsOverview = byId('contractsOverview');
+            const savedContractsList = byId('savedContractsList');
+
+            function showContractEditor() {
+                contractsOverview.hidden = true;
+                byId('contractEditorHeading').hidden = false;
+                byId('contractEditorWorkspace').hidden = false;
+            }
+
+            if (queryParams.get('view') === 'edit' || ['customerName', 'customerPhone', 'customerEmail', 'package', 'budget', 'shootDate'].some(key => queryParams.has(key))) {
+                showContractEditor();
+            }
+
+            function renderContractListMessage(message) {
+                savedContractsList.innerHTML = `<tr><td class="contract-list-message" colspan="6">${escapeHtml(message)}</td></tr>`;
+            }
 
             function renderSavedContracts() {
-                const container = byId('savedContractsList');
-                const countEl = byId('savedContractsCount');
-                if (countEl) countEl.textContent = `${savedContracts.length} hợp đồng`;
-                if (!container) return;
+                byId('savedContractsCount').textContent = `${savedContracts.length} hợp đồng`;
                 if (!savedContracts.length) {
-                    container.innerHTML = '<p style="margin:0;color:var(--muted);font-size:.74rem;">Chưa có hợp đồng nào được lưu trên máy chủ.</p>';
+                    renderContractListMessage('Chưa có hợp đồng nào được lưu.');
                     return;
                 }
-                container.innerHTML = savedContracts.map(item => `
-                    <div style="display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.55rem .65rem;border:1px solid var(--border);border-radius:9px;background:var(--surface);">
-                        <div style="min-width:0;">
-                            <strong style="display:block;font-size:.78rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(item.contractNumber || 'Hợp đồng')} · ${escapeHtml(item.clientName || '')}</strong>
-                            <small style="color:var(--muted);font-size:.7rem;">${escapeHtml(item.serviceName || '')} · ${formatMoney(item.totalPrice)}</small>
-                        </div>
-                        <div style="display:flex;gap:.35rem;flex-shrink:0;">
-                            <button class="button" type="button" style="min-height:32px;padding:.3rem .55rem;font-size:.7rem;" data-load-contract="${escapeHtml(item.id)}">Mở</button>
-                            <button class="button" type="button" style="min-height:32px;padding:.3rem .55rem;font-size:.7rem;" data-delete-contract="${escapeHtml(item.id)}">Xóa</button>
-                        </div>
-                    </div>
+                savedContractsList.innerHTML = savedContracts.map(item => `
+                    <tr>
+                        <td><strong>${escapeHtml(item.contractNumber || '—')}</strong></td>
+                        <td>${escapeHtml(item.clientName || '—')}</td>
+                        <td>${escapeHtml(item.serviceName || '—')}</td>
+                        <td>${escapeHtml(formatDate(item.contractDate) || '—')}</td>
+                        <td>${formatMoney(item.totalPrice)}</td>
+                        <td><div class="contract-row-actions">
+                            <button class="button" type="button" data-load-contract="${escapeHtml(item.id)}">Mở</button>
+                            <button class="button" type="button" data-delete-contract="${escapeHtml(item.id)}">Xóa</button>
+                        </div></td>
+                    </tr>
                 `).join('');
             }
 
@@ -1413,11 +1466,11 @@
                         body: JSON.stringify({ action: 'contracts_list' })
                     });
                     const data = await res.json();
-                    if (res.ok && data.success && Array.isArray(data.contracts)) {
-                        savedContracts = data.contracts;
-                        renderSavedContracts();
-                    }
+                    if (!res.ok || !data.success || !Array.isArray(data.contracts)) throw new Error('Không thể tải danh sách hợp đồng.');
+                    savedContracts = data.contracts;
+                    renderSavedContracts();
                 } catch (err) {
+                    renderContractListMessage('Không thể tải danh sách hợp đồng. Vui lòng tải lại trang.');
                     console.warn('Không thể tải danh sách hợp đồng đã lưu.', err);
                 }
             }
@@ -1462,7 +1515,7 @@
 
             byId('saveContractBtn').addEventListener('click', saveCurrentContract);
             byId('saveContractTop').addEventListener('click', saveCurrentContract);
-            byId('savedContractsList').addEventListener('click', async event => {
+            savedContractsList.addEventListener('click', async event => {
                 const loadBtn = event.target.closest('[data-load-contract]');
                 if (loadBtn) {
                     const item = savedContracts.find(c => String(c.id) === loadBtn.dataset.loadContract);
@@ -1471,7 +1524,9 @@
                     Object.keys(fields).forEach(key => {
                         if (key in item && byId(key)) byId(key).value = item[key];
                     });
+                    showContractEditor();
                     updatePreview();
+                    byId('contractEditorTitle').focus();
                     byId('contractSaveStatus').textContent = `Đã nạp hợp đồng ${item.contractNumber || ''}.`;
                     return;
                 }
