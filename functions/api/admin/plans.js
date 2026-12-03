@@ -13,29 +13,11 @@ export async function onRequest(context) {
 
     try {
         if (request.method === 'GET') {
-            const { results } = await env.DB.prepare('SELECT * FROM plans ORDER BY price ASC').all();
+            const { results } = await env.DB.prepare("SELECT id, name FROM plans WHERE id IN ('annual', 'trial') ORDER BY id").all();
             return json({ success: true, plans: results });
         }
 
-        if (request.method === 'POST' || request.method === 'PUT') {
-            const body = await request.json();
-            const { id, name, price, storage_limit_mb, max_albums, features } = body;
-
-            await env.DB.prepare(`
-                INSERT INTO plans (id, name, price, storage_limit_mb, max_albums, features)
-                VALUES (?, ?, ?, ?, ?, ?)
-                ON CONFLICT(id) DO UPDATE SET
-                    name = excluded.name,
-                    price = excluded.price,
-                    storage_limit_mb = excluded.storage_limit_mb,
-                    max_albums = excluded.max_albums,
-                    features = excluded.features
-            `).bind(id, name, price, storage_limit_mb, max_albums, typeof features === 'string' ? features : JSON.stringify(features)).run();
-
-            return json({ success: true, message: 'Đã lưu gói dịch vụ' });
-        }
-
-        return json({ error: 'Method Not Allowed' }, 405);
+        return json({ success: false, error: 'PicFlow chỉ cung cấp gói 1 năm và dùng thử 14 ngày.' }, 405);
     } catch (err) {
         return json({ success: false, error: err.message }, 500);
     }
