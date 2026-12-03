@@ -5,6 +5,10 @@ on:
     branches: ["main", "dev"]
   workflow_dispatch:
 
+concurrency:
+  group: picflowpro-pages-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -18,7 +22,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
 
       - name: Syntax check JavaScript & Cloudflare Functions
         shell: bash
@@ -41,11 +45,21 @@ jobs:
           cp -r css/* dist/css/
           cp -r js/* dist/js/
           cp photowedding/index.js dist/photowedding/
-          cp -r photowedding/logo/* dist/photowedding/logo/
+          cp photowedding/logo/* dist/photowedding/logo/
+
+      - name: Apply Production D1 migrations
+        if: github.ref == 'refs/heads/main'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: '4.169.1'
+          command: d1 migrations apply picflow-d1 --remote
 
       - name: Deploy to Cloudflare Pages
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: '4.169.1'
           command: pages deploy dist --project-name=picflowpro --branch=${{ github.ref_name }} --commit-dirty=true
