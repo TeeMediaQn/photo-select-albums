@@ -45,11 +45,61 @@
         }).format(date);
     }
 
-    function showMessage(message, isError = false) {
+    let toastTimer = null;
+
+    function hideMessage() {
         const statusElement = document.getElementById('status');
         if (!statusElement) return;
-        statusElement.textContent = message;
-        statusElement.className = `status${isError ? ' error' : ''}`;
+        global.clearTimeout(toastTimer);
+        toastTimer = null;
+        statusElement.classList.remove('is-visible');
+    }
+
+    function showMessage(message, isError = false, durationMs = 3000) {
+        const statusElement = document.getElementById('status');
+        if (!statusElement) return;
+        const text = String(message || '').trim();
+        if (!text) {
+            hideMessage();
+            return;
+        }
+
+        const isLoading = !isError && /^đang tải/i.test(text);
+        const iconName = isError ? 'error' : (isLoading ? 'sync' : 'check_circle');
+
+        if (!statusElement.querySelector('.pf-toast-text')) {
+            statusElement.innerHTML = `
+                <span class="pf-symbol pf-toast-icon" aria-hidden="true"></span>
+                <span class="pf-toast-text"></span>
+                <button class="pf-toast-close" type="button" aria-label="Đóng thông báo">×</button>
+                <span class="pf-toast-progress" aria-hidden="true"></span>
+            `;
+            statusElement.querySelector('.pf-toast-close')?.addEventListener('click', hideMessage);
+        }
+
+        const iconEl = statusElement.querySelector('.pf-toast-icon');
+        const textEl = statusElement.querySelector('.pf-toast-text');
+        const progressEl = statusElement.querySelector('.pf-toast-progress');
+
+        if (iconEl) iconEl.textContent = iconName;
+        if (textEl) textEl.textContent = text;
+
+        statusElement.className = `pf-toast${isError ? ' is-error' : isLoading ? ' is-loading' : ' is-success'}`;
+        if (progressEl) {
+            progressEl.style.animation = 'none';
+            void progressEl.offsetWidth;
+            progressEl.style.animation = durationMs > 0 ? `pfToastCountdown ${durationMs}ms linear forwards` : 'none';
+        }
+
+        void statusElement.offsetWidth;
+        statusElement.classList.add('is-visible');
+
+        global.clearTimeout(toastTimer);
+        if (durationMs > 0) {
+            toastTimer = global.setTimeout(() => {
+                statusElement.classList.remove('is-visible');
+            }, durationMs);
+        }
     }
 
     function sanitizeFilename(value, fallback = 'album') {

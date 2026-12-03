@@ -14,9 +14,9 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;family=Cormorant+Garamond:wght@500;600;700&amp;family=JetBrains+Mono:wght@500&amp;family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0&amp;display=swap">
     <link rel="stylesheet" href="css/tokens.css?v=20261130a">
     <link rel="stylesheet" href="css/layout.css?v=20261201fix2">
-    <link rel="stylesheet" href="css/albums.css?v=20261130a">
+    <link rel="stylesheet" href="css/albums.css?v=20261203toast1">
     <link rel="stylesheet" href="css/viewer.css?v=20261202lightbox1">
-    <link rel="stylesheet" href="css/modals.css?v=20261130a">
+    <link rel="stylesheet" href="css/modals.css?v=20261203menu3">
     <link rel="stylesheet" href="css/responsive.css?v=20261202lightbox1">
     <link rel="stylesheet" href="css/redesign.css?v=20261201a">
     <link rel="stylesheet" href="css/shell.css?v=stable-header">
@@ -139,7 +139,6 @@
                     <h1>Album gần đây</h1>
                     <p>Quản lý nhanh các album đã lưu và mở lại album bạn đang cần.</p>
                 </div>
-                <p class="status loading dashboard-status" id="status" role="status">Đang tải danh sách album...</p>
             </section>
 
             <section class="dashboard-summary" aria-label="Tổng quan album">
@@ -234,6 +233,23 @@
             <div class="share-result" id="shareResult">
                 <input class="share-url" id="shareUrlInput" type="text" readonly aria-label="Link chia sẻ album">
                 <button class="button button-primary" id="copyShareUrlBtn" type="button">Copy link</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="share-modal delete-album-modal" id="deleteAlbumModal" role="dialog" aria-modal="true" aria-labelledby="deleteAlbumTitle">
+        <div class="share-dialog delete-album-dialog">
+            <button class="share-close" id="deleteAlbumClose" type="button" aria-label="Đóng">×</button>
+            <div class="delete-album-badge" aria-hidden="true">
+                <span class="pf-symbol">delete_forever</span>
+            </div>
+            <h2 id="deleteAlbumTitle">Xác nhận xóa album?</h2>
+            <p class="delete-album-desc">Bạn có chắc muốn xóa album <strong id="deleteAlbumName"></strong> khỏi danh sách Album gần đây?</p>
+            <p class="delete-album-note">Dữ liệu ảnh gốc trên Google Drive vẫn được giữ nguyên.</p>
+            <p class="share-message delete-album-error" id="deleteAlbumMessage" role="status"></p>
+            <div class="delete-album-actions">
+                <button class="button" id="cancelDeleteAlbumBtn" type="button">Hủy bỏ</button>
+                <button class="button button-danger delete-confirm-btn" id="confirmDeleteAlbumBtn" type="button"><span class="pf-symbol" aria-hidden="true">delete</span><span>Xóa album</span></button>
             </div>
         </div>
     </div>
@@ -392,12 +408,14 @@
         </form>
     </aside>
 
+    <div class="pf-toast" id="status" role="status" aria-live="polite" aria-atomic="true"></div>
+
     <script src="js/api.js?v=stable-header2"></script>
-    <script src="js/state.js?v=20261202-shared-r2"></script>
+    <script src="js/state.js?v=20261203toast1"></script>
     <script src="js/theme.js?v=20261202-d1-workspace"></script>
     <script src="js/notifications.js?v=20261201sync3"></script>
     <script src="js/dialog.js?v=20261202-shared-r2"></script>
-    <script src="js/albums.js?v=20261202-shared-r2"></script>
+    <script src="js/albums.js?v=20261203menu3"></script>
     <script src="js/viewer.js?v=20261202-shared-r2"></script>
     <script src="js/local-filter.js?v=20261129m"></script>
     <script src="js/export.js?v=20261129m"></script>

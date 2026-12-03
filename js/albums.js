@@ -37,9 +37,16 @@
                 <div class="album-settings">
                     <button class="button album-settings-button" type="button" aria-label="Cài đặt album" aria-expanded="false">⚙</button>
                     <div class="album-settings-menu" role="menu">
-                        <button class="button album-action share-album-button" type="button" data-album-index="${index}" role="menuitem"><span class="pf-symbol" aria-hidden="true">link</span> Chia sẻ</button>
-                        <button class="button album-action permission-toggle ${isAllowed ? 'is-allowed' : ''}" type="button" data-album-index="${index}" aria-pressed="${isAllowed}" role="menuitem">${isAllowed ? '<span class="pf-symbol" aria-hidden="true">check_circle</span> Cho khách tải' : '<span class="pf-symbol" aria-hidden="true">lock</span> Không cho tải'}</button>
-                        <button class="button album-action delete-album-button" type="button" data-album-index="${index}" role="menuitem"><span class="pf-symbol" aria-hidden="true">delete</span> Xóa album</button>
+                        <button class="button album-action share-album-button" type="button" data-album-index="${index}" role="menuitem"><span class="pf-symbol" aria-hidden="true">link</span><span>Chia sẻ</span></button>
+                        <button class="album-permission-switch permission-toggle ${isAllowed ? 'is-allowed' : ''}" type="button" data-album-index="${index}" role="switch" aria-checked="${isAllowed}" aria-label="${isAllowed ? 'Đang cho tải ảnh, bấm để khóa quyền tải' : 'Không cho tải ảnh, bấm để bật quyền tải'}">
+                            <span class="album-permission-copy">
+                                <span class="album-permission-label">Quyền tải ảnh</span>
+                                <span class="album-permission-status">${isAllowed ? 'Đang cho tải' : 'Không cho tải'}</span>
+                            </span>
+                            <span class="album-switch-track" aria-hidden="true"><span class="album-switch-thumb"></span></span>
+                        </button>
+                        <div class="album-menu-divider" role="separator"></div>
+                        <button class="button button-danger album-action delete-album-button" type="button" data-album-index="${index}" role="menuitem"><span class="pf-symbol" aria-hidden="true">delete</span><span>Xóa album</span></button>
                     </div>
                 </div>
                 <div>
@@ -213,8 +220,9 @@
         if (!album?.id) return;
         const previousState = Number(album.allow_save) === 1;
         const nextState = !previousState;
+        const statusLabel = button.querySelector('.album-permission-status');
         button.disabled = true;
-        button.textContent = 'Đang cập nhật...';
+        if (statusLabel) statusLabel.textContent = 'Đang cập nhật...';
         try {
             const { ok, result } = await API.callJson({
                 action: 'update_album_permission',
@@ -223,26 +231,92 @@
             });
             if (!ok || !result.success) throw new Error(result.message || 'Không thể cập nhật quyền album.');
             album.allow_save = result.allow_save ? 1 : 0;
-            renderAlbums(state.currentAlbums);
+            const isAllowed = Boolean(album.allow_save);
+            button.disabled = false;
+            button.classList.toggle('is-allowed', isAllowed);
+            button.setAttribute('aria-checked', String(isAllowed));
+            button.setAttribute('aria-label', isAllowed ? 'Đang cho tải ảnh, bấm để khóa quyền tải' : 'Không cho tải ảnh, bấm để bật quyền tải');
+            if (statusLabel) statusLabel.textContent = isAllowed ? 'Đang cho tải' : 'Không cho tải';
+            const cardPermission = button.closest('.album-card')?.querySelector('.permission');
+            if (cardPermission) cardPermission.textContent = isAllowed ? 'Khách được lưu ảnh' : 'Khách không được lưu';
             document.getElementById('allowedAlbums').textContent = String(state.currentAlbums.filter(item => Number(item.allow_save) === 1).length);
             showMessage(album.allow_save ? 'Đã cho phép khách tải ảnh.' : 'Đã khóa quyền tải ảnh của khách.');
         } catch (error) {
             button.disabled = false;
             button.classList.toggle('is-allowed', previousState);
-            button.setAttribute('aria-pressed', String(previousState));
-            button.textContent = previousState ? '✅ Cho khách tải' : '🔒 Không cho tải';
+            button.setAttribute('aria-checked', String(previousState));
+            if (statusLabel) statusLabel.textContent = previousState ? 'Đang cho tải' : 'Không cho tải';
             showMessage(error.message || 'Không thể cập nhật quyền album.', true);
         }
     }
 
-    async function deleteAlbum(button) {
+    let pendingDeleteTarget = null;
+    let isDeletingAlbum = false;
+
+    function closeDeleteAlbumModal(force = false) {
+        if (isDeletingAlbum && !force) return;
+        const modal = document.getElementById('deleteAlbumModal');
+        modal?.classList.remove('is-open');
+        const message = document.getElementById('deleteAlbumMessage');
+        if (message) message.textContent = '';
+        pendingDeleteTarget = null;
+    }
+
+    function bindDeleteModalEvents() {
+        const modal = document.getElementById('deleteAlbumModal');
+        if (!modal || modal.dataset.bound === '1') return;
+        modal.dataset.bound = '1';
+
+        document.getElementById('deleteAlbumClose')?.addEventListener('click', () => closeDeleteAlbumModal());
+        document.getElementById('cancelDeleteAlbumBtn')?.addEventListener('click', () => closeDeleteAlbumModal());
+        modal.addEventListener('click', event => {
+            if (event.target === modal) closeDeleteAlbumModal();
+        });
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape' && modal.classList.contains('is-open')) {
+                closeDeleteAlbumModal();
+            }
+        });
+        document.getElementById('confirmDeleteAlbumBtn')?.addEventListener('click', confirmDeleteAlbum);
+    }
+
+    function deleteAlbum(button) {
         const album = state.currentAlbums[Number(button.dataset.albumIndex)];
         if (!album?.id) return;
-        const confirmed = global.confirm(`Bạn có chắc muốn xóa album "${album.album_name || 'Album này'}" khỏi Album gần đây?\n(Dữ liệu gốc trên Google Drive vẫn được giữ nguyên.)`);
-        if (!confirmed) return;
+        const modal = document.getElementById('deleteAlbumModal');
+        if (!modal) return;
+        bindDeleteModalEvents();
 
-        button.disabled = true;
-        button.textContent = 'Đang xóa...';
+        pendingDeleteTarget = { album, button };
+        const nameEl = document.getElementById('deleteAlbumName');
+        if (nameEl) nameEl.textContent = `"${album.album_name || 'Album này'}"`;
+        const message = document.getElementById('deleteAlbumMessage');
+        if (message) message.textContent = '';
+
+        const settings = button.closest('.album-settings');
+        settings?.classList.remove('is-open');
+        settings?.querySelector('.album-settings-button')?.setAttribute('aria-expanded', 'false');
+
+        modal.classList.add('is-open');
+        document.getElementById('cancelDeleteAlbumBtn')?.focus();
+    }
+
+    async function confirmDeleteAlbum() {
+        if (!pendingDeleteTarget?.album?.id || isDeletingAlbum) return;
+        const { album } = pendingDeleteTarget;
+        const confirmBtn = document.getElementById('confirmDeleteAlbumBtn');
+        const cancelBtn = document.getElementById('cancelDeleteAlbumBtn');
+        const closeBtn = document.getElementById('deleteAlbumClose');
+        const message = document.getElementById('deleteAlbumMessage');
+        const confirmLabel = confirmBtn?.querySelector('span:last-child');
+
+        isDeletingAlbum = true;
+        if (confirmBtn) confirmBtn.disabled = true;
+        if (cancelBtn) cancelBtn.disabled = true;
+        if (closeBtn) closeBtn.disabled = true;
+        if (confirmLabel) confirmLabel.textContent = 'Đang xóa...';
+        if (message) message.textContent = '';
+
         try {
             const { ok, result } = await API.callJson({
                 action: 'delete_album',
@@ -255,14 +329,20 @@
                 state.selectedAlbumId = '';
                 document.getElementById('albumViewer')?.classList.remove('is-visible');
             }
+            closeDeleteAlbumModal(true);
             renderAlbums(state.currentAlbums);
             document.getElementById('totalAlbums').textContent = String(state.currentAlbums.length);
             document.getElementById('allowedAlbums').textContent = String(state.currentAlbums.filter(item => Number(item.allow_save) === 1).length);
             showMessage(`Đã xóa album "${album.album_name || 'Album'}". (${state.currentAlbums.length} album còn lại)`);
         } catch (error) {
-            button.disabled = false;
-            button.textContent = '🗑️ Xóa album';
+            if (message) message.textContent = error.message || 'Không thể xóa album.';
             showMessage(error.message || 'Không thể xóa album.', true);
+        } finally {
+            isDeletingAlbum = false;
+            if (confirmBtn) confirmBtn.disabled = false;
+            if (cancelBtn) cancelBtn.disabled = false;
+            if (closeBtn) closeBtn.disabled = false;
+            if (confirmLabel) confirmLabel.textContent = 'Xóa album';
         }
     }
 
