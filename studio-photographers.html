@@ -219,7 +219,7 @@
         .status { min-height: 1.5rem; margin: 0; color: var(--muted); font-size: var(--text-sm); }
         .status.error { color: var(--danger); }
         .dashboard-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-bottom: 2rem; }
-        .summary-card { padding: 1.15rem 1.25rem; border: 1px solid var(--border); border-top: 3px solid var(--accent); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow); }
+        .summary-card { padding: 1.15rem 1.25rem; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow); }
         .summary-label { display: block; color: var(--muted); font-size: var(--text-xs); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
         .summary-value { display: block; margin-top: 0.35rem; color: var(--text); font-family: var(--font-display); font-size: var(--text-2xl); font-weight: 700; }
         .dashboard-section-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 0.8rem; }
@@ -545,12 +545,14 @@
         .staff-shoot-date { padding: .25rem .45rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface-soft); font-size: var(--text-xs); white-space: nowrap; }
         .staff-no-shoot-dates { color: var(--muted); }
         .staff-status { display: inline-flex; align-items: center; gap: .35rem; flex-wrap: wrap; padding: .3rem .55rem; border-radius: var(--radius-pill); font-size: var(--text-xs); font-weight: 700; }
-        .staff-status::before { width: 6px; height: 6px; border-radius: 50%; background: currentColor; content: ''; }
-        .staff-status.active { color: #237a50; background: rgba(35, 122, 80, .1); }
-        .staff-status.leave { color: #a56812; background: rgba(165, 104, 18, .11); }
+        .staff-status::before { font: normal var(--text-md)/1 var(--font-icon); font-feature-settings: "liga"; content: "info" / ""; }
+        .staff-status.active { color: var(--success); background: var(--success-bg); }
+        .staff-status.active::before { content: "check_circle" / ""; }
+        .staff-status.leave { color: var(--warning); background: var(--warning-bg); }
+        .staff-status.leave::before { content: "pause_circle" / ""; }
         .staff-status.inactive { color: var(--muted); background: var(--surface-soft); }
-        .staff-status.is-warning { color: #b42318; background: rgba(220, 38, 38, .1); }
-        .staff-status.is-warning::before { background: #c5221f; }
+        .staff-status.is-warning { color: var(--danger); background: var(--danger-bg); }
+        .staff-status.is-warning::before { content: "warning" / ""; }
         .staff-status-note { display: inline-block; font-size: var(--text-xs); font-weight: 700; letter-spacing: .01em; }
         .staff-row-actions { display: flex; justify-content: center; gap: .4rem; flex-wrap: wrap; }
         .staff-row-actions .button { min-height: 34px; padding: .4rem .6rem; font-size: var(--text-xs); }

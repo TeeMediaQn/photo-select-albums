@@ -177,7 +177,20 @@ body small { font-size: var(--text-xs); }
 @media (max-width: 640px) {
     :root body :is(h1, .login-brand-copy h1, .setup-page-heading h1, .invoice-page-head h1, .heading h1) { font-size: var(--text-2xl); }
     :root body :is(.tm-hero-title, #customerAlbumTitle) { font-size: var(--text-hero); }
-    body :is(.page-heading, .invoice-page-head, .setup-page-heading) {
+    body :is(.page-heading, .invoice-page-head, .setup-page-heading, main .heading):not([hidden]) {
         align-items: flex-start;
     }
+
+    body.pf-has-shell .pf-brand {
+        display: grid !important;
+        grid-template-columns: auto minmax(0, 1fr);
+        align-content: center;
+        gap: 0 var(--space-2) !important;
+        min-width: 0;
+    }
+
+    .pf-brand .pf-brand-logo { grid-row: 1 / span 2; }
+    .pf-brand :is(.pf-wordmark, .pf-tenant-name) { grid-column: 2; }
+    .pf-brand .pf-wordmark { font-size: var(--text-lg); }
+    .pf-brand .pf-tenant-name { max-inline-size: 100%; }
 }

@@ -1,41 +1,32 @@
-/**
- * TEEMEDIA – Design System 2.0
- * Minimal Luxury · Editorial Photography · Cinematic Visual Storytelling
- *
- * Brand Palette:
- * - Charcoal Black: #171717
- * - Ivory White:    #F3F0E9
- * - Warm Taupe:     #B9A58A
- * - Stone Grey:     #777777
- */
+/* Compatibility aliases for the public Portfolio layout. */
 :root {
     /* Core Brand Palette */
-    --tm-charcoal: #171717;
-    --tm-ivory: #F3F0E9;
-    --tm-taupe: #B9A58A;
-    --tm-stone: var(--pf-text-muted);
+    --tm-charcoal: var(--ink-rail);
+    --tm-ivory: var(--rail-text);
+    --tm-taupe: var(--gold);
+    --tm-stone: var(--text-muted);
 
     /* Semantic Surface & Ink Tokens */
-    --tm-bg: #F3F0E9;
-    --tm-bg-elevated: #F8F6F1;
-    --tm-bg-dark: #171717;
-    --tm-bg-dark-elevated: #202020;
-    --tm-ink: #171717;
-    --tm-ink-muted: var(--pf-text-muted);
-    --tm-ink-on-dark: #F3F0E9;
-    --tm-ink-on-dark-muted: #B9A58A;
-    --tm-border: rgba(23, 23, 23, 0.14);
-    --tm-border-strong: rgba(23, 23, 23, 0.34);
-    --tm-border-dark: rgba(243, 240, 233, 0.16);
-    --tm-accent: #B9A58A;
+    --tm-bg: var(--ivory);
+    --tm-bg-elevated: var(--surface-warm);
+    --tm-bg-dark: var(--ink-rail);
+    --tm-bg-dark-elevated: var(--editorial-dark-surface);
+    --tm-ink: var(--text);
+    --tm-ink-muted: var(--text-muted);
+    --tm-ink-on-dark: var(--rail-text);
+    --tm-ink-on-dark-muted: var(--rail-muted);
+    --tm-border: var(--border);
+    --tm-border-strong: var(--border-input);
+    --tm-border-dark: var(--editorial-dark-border);
+    --tm-accent: var(--gold-ink);
 
     /* Typography */
 
     /* Editorial Type Scale */
-    --tm-text-hero: clamp(2.8rem, 6.2vw, 5.6rem);
-    --tm-text-h1: clamp(2.1rem, 4.2vw, 3.6rem);
-    --tm-text-h2: clamp(1.65rem, 3vw, 2.5rem);
-    --tm-text-h3: clamp(1.25rem, 2vw, 1.65rem);
+    --tm-text-hero: var(--text-hero);
+    --tm-text-h1: var(--text-3xl);
+    --tm-text-h2: var(--text-xl);
+    --tm-text-h3: var(--text-lg);
     --tm-text-body: var(--text-md);
     --tm-text-meta: var(--text-xs);
 
@@ -44,7 +35,7 @@
     --tm-gutter: clamp(1.25rem, 4vw, 3.5rem);
     --tm-section-gap: clamp(4.5rem, 9vw, 8.5rem);
     --tm-radius-none: 0px;
-    --tm-radius-subtle: 2px;
+    --tm-radius-subtle: var(--radius-edit);
 
     /* Motion */
     --tm-ease: cubic-bezier(0.22, 1, 0.36, 1);

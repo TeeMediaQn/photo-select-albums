@@ -75,6 +75,8 @@
   --rail-text:   #F5F2EC;
   --rail-muted:  #A9A396;  /* 7.0:1 */
   --rail-active: rgba(255, 255, 255, 0.07);
+  --editorial-dark-surface: color-mix(in srgb, var(--ink-rail) 94%, var(--rail-text));
+  --editorial-dark-border: color-mix(in srgb, var(--rail-text) 16%, transparent);
 
   /* ── Trạng thái (luôn kèm chữ/icon, không chỉ màu) ───────────────────── */
   --success: #047857;  --success-bg: #E3F4EC;  /* 4.8:1 */
