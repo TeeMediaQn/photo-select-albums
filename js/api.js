@@ -1915,9 +1915,8 @@
             role: role || user.role,
             logo: user.logo_url || '',
             avatar: user.logo_url || '',
-            planId: user.plan_id || 'pro',
-            storageLimitGb: user.storage_limit_mb ? Number(user.storage_limit_mb) / 1024 : 50,
-            storageUsedMb: Number(user.storage_used_bytes || 0) / 1048576
+            planId: user.plan_id || null,
+            planExpiresAt: user.plan_expires_at ?? null
         });
     }
 
@@ -1994,16 +1993,15 @@
         if (String(payload.action || '').startsWith('admin_')) {
             const path='/api/admin/studios';
             if (payload.action==='admin_create_studio') return fetchWorkspaceJson(path,{...payload,plan_id:payload.planId});
-            if (payload.action==='admin_update_studio') return fetchWorkspaceJson(path,{id:payload.studio_id,plan_id:payload.planId},'PUT');
+            if (payload.action==='admin_update_studio') return fetchWorkspaceJson(path,{id:payload.studio_id,plan_id:payload.planId,renew:payload.renew},'PUT');
             if (payload.action==='admin_delete_studio') return fetchWorkspaceJson(path+'?id='+encodeURIComponent(payload.studio_id),null,'DELETE');
-            if (payload.action==='admin_save_plan') return fetchWorkspaceJson('/api/admin/plans',{...payload,features:payload.features||[],storage_limit_mb:payload.storageLimitGb*1024,max_albums:payload.maxAlbums});
             if (payload.action==='admin_exit_studio') {sessionStorage.removeItem('workspaceStudioSlug');return {ok:true,result:{success:true}};}
             const listing=await fetchWorkspaceJson(path);
             if (!listing.ok) return listing;
             if (payload.action==='admin_overview') {
                 const plans=await fetchWorkspaceJson('/api/admin/plans');
                 if (!plans.ok) return plans;
-                return {ok:true,result:{success:true,studios:listing.result.studios.map(s=>({...s,role:'studio',status:s.status==='suspended'?'disabled':s.status,planId:s.plan_id,planName:s.plan_name,storageUsedMb:s.storage_used_bytes/1048576,storageLimitGb:s.storage_limit_mb/1024,albumCount:s.album_count,contractCount:s.contract_count,customerCount:s.customer_count})),plans:plans.result.plans.map(p=>({...p,storageLimitGb:p.storage_limit_mb/1024,maxAlbums:p.max_albums}))}};
+                return {ok:true,result:{success:true,studios:listing.result.studios.map(s=>({...s,role:'studio',status:s.status==='suspended'?'disabled':s.status,planId:s.plan_id,planName:s.plan_name,albumCount:s.album_count,contractCount:s.contract_count,customerCount:s.customer_count})),plans:plans.result.plans}};
             }
             const studio=listing.result.studios.find(s=>s.id===Number(payload.studio_id));
             if (!studio) return {ok:false,result:{message:'Không tìm thấy studio.'}};
@@ -2625,16 +2623,13 @@
                 ? String(user.realAdminLogo || authUser?.logo || authUser?.avatar || '').trim()
                 : studioLogo;
 
-            const plans = state?.plans || [];
-            const plan = plans.find(p => p.id === user.planId);
-            const usedGb = (Number(user.storageUsedMb || 0) / 1024).toFixed(2);
-            const limitGb = Number(user.storageLimitGb || plan?.storageLimitGb || 50);
+            const planName = user.planId === 'trial' ? 'Dùng thử 14 ngày' : user.planId === 'annual' ? 'Gói 1 năm' : 'Không gian làm việc';
 
             const accCopyStrong = document.querySelector('.sidebar-account-copy strong, .studio-sidebar-account-copy strong');
             const accCopySmall = document.querySelector('.sidebar-account-copy small, .studio-sidebar-account-copy small');
             const accMark = document.querySelector('.sidebar-account-mark, .studio-sidebar-mark');
             if (accCopyStrong) accCopyStrong.textContent = studioName;
-            if (accCopySmall) accCopySmall.textContent = `${plan?.name || 'Gói Studio'} · ${usedGb}/${limitGb} GB`;
+            if (accCopySmall) accCopySmall.textContent = planName;
             if (accMark) {
                 if (studioLogo) {
                     accMark.innerHTML = `<img src="${studioLogo.replace(/"/g, '&quot;')}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block;">`;

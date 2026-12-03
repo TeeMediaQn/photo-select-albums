@@ -1,5 +1,6 @@
 // Cloudflare Pages Function: /api/auth
 import {
+    STUDIO_PLAN_EXPIRED,
     getStaffSessionUser,
     buildClearSessionCookie,
     buildSessionCookie,
@@ -106,7 +107,7 @@ export async function onRequest(context) {
 
             // 2. Check Studio user table
             const studio = await env.DB.prepare(
-                'SELECT id, slug, name, email, phone, password_hash, session_version, plan_id, status, storage_used_bytes, storage_limit_mb, logo_url FROM studios WHERE LOWER(email) = ?'
+                'SELECT id, slug, name, email, phone, password_hash, session_version, plan_id, plan_expires_at, status, storage_used_bytes, storage_limit_mb, logo_url FROM studios WHERE LOWER(email) = ?'
             ).bind(email).first();
 
             if (studio) {
@@ -116,6 +117,9 @@ export async function onRequest(context) {
                 }
                 if (studio.status === 'suspended') {
                     return jsonResponse({ success: false, error: 'Tài khoản studio đã bị tạm khóa. Vui lòng liên hệ Admin hệ thống!' }, 403);
+                }
+                if (studio.plan_expires_at != null && studio.plan_expires_at * 1000 <= Date.now()) {
+                    return jsonResponse({ success: false, error: STUDIO_PLAN_EXPIRED }, 403, { 'Set-Cookie': buildClearSessionCookie() });
                 }
                 if (check.needsRehash) {
                     const upgraded = await hashPassword(password);
@@ -146,6 +150,7 @@ export async function onRequest(context) {
                             email: studio.email,
                             phone: studio.phone || '',
                             plan_id: studio.plan_id,
+                            plan_expires_at: studio.plan_expires_at,
                             status: studio.status,
                             storage_used_bytes: studio.storage_used_bytes,
                             storage_limit_mb: studio.storage_limit_mb,
@@ -161,7 +166,7 @@ export async function onRequest(context) {
             if (staff && (await verifyPassword(password,staff.password_hash)).valid) {
                 const claims={role:'studio',staffId:staff.id,sub:'staff:'+staff.id,version:staff.session_version};
                 const user=await getStaffSessionUser(env,staff);
-                if (!user) return jsonResponse({success:false},403);
+                if (!user) return jsonResponse({success:false,error:'Studio đã hết hạn hoặc bị tạm khóa. Vui lòng liên hệ quản trị viên.'},403,{'Set-Cookie':buildClearSessionCookie()});
                 const token=await signJwt(claims,secret);
                 return jsonResponse({success:true,user,role:'studio'},200,{'Set-Cookie':buildSessionCookie(token)});
             }
@@ -223,7 +228,7 @@ export async function onRequest(context) {
 
     if (claims.role === 'studio' && env.DB && claims.studioId) {
         const studio = await env.DB.prepare(
-            'SELECT id, slug, name, email, phone, plan_id, status, storage_used_bytes, storage_limit_mb, logo_url FROM studios WHERE id = ?'
+            'SELECT id, slug, name, email, phone, plan_id, plan_expires_at, status, storage_used_bytes, storage_limit_mb, logo_url FROM studios WHERE id = ?'
         ).bind(claims.studioId).first();
         if (!studio || studio.status === 'suspended') {
             return jsonResponse({ success: false, authenticated: false, user: null }, 403);
@@ -239,6 +244,7 @@ export async function onRequest(context) {
                 phone: studio.phone || '',
                 role: 'studio',
                 plan_id: studio.plan_id,
+                plan_expires_at: studio.plan_expires_at,
                 status: studio.status,
                 storage_used_bytes: studio.storage_used_bytes,
                 storage_limit_mb: studio.storage_limit_mb,

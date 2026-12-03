@@ -157,19 +157,6 @@
             background: rgba(239, 68, 68, .14);
             color: #ef4444;
         }
-        .storage-track {
-            height: 8px;
-            border-radius: 99px;
-            background: var(--surface-soft);
-            overflow: hidden;
-            margin-top: .32rem;
-        }
-        .storage-fill {
-            height: 100%;
-            border-radius: inherit;
-            background: var(--accent);
-            transition: width .3s ease;
-        }
         .plans-list {
             display: grid;
             gap: .65rem;
@@ -318,7 +305,7 @@
                 <div>
                     <p class="eyebrow">Dashboard / Hệ thống Super Admin</p>
                     <h1>Quản trị tất cả Studio &amp; Gói dịch vụ</h1>
-                    <p>Tạo tài khoản studio, khóa/mở tài khoản, quản lý gói dịch vụ, theo dõi dung lượng và truy cập trực tiếp vào không gian làm việc của từng Studio (ví dụ: <code>/studio-a</code>).</p>
+                    <p>Tạo tài khoản Studio, cấp gói dịch vụ và theo dõi ngày hết hạn.</p>
                 </div>
                 <div style="display:flex;gap:.75rem;align-items:center;flex-wrap:wrap;justify-content:flex-end;">
                     <p class="status" id="adminStatusMsg" role="status">Hệ thống sẵn sàng</p>
@@ -337,8 +324,8 @@
                     <strong class="summary-value" id="kpiActiveStudios">0 hoạt động</strong>
                 </article>
                 <article class="summary-card">
-                    <span class="summary-label">Dung lượng đã dùng</span>
-                    <strong class="summary-value" id="kpiTotalStorage">0 GB</strong>
+                    <span class="summary-label">Gói đã hết hạn</span>
+                    <strong class="summary-value" id="kpiExpiredStudios">0 Studio</strong>
                 </article>
                 <article class="summary-card">
                     <span class="summary-label">Tổng Album &amp; Khách hàng</span>
@@ -346,7 +333,7 @@
                 </article>
             </section>
 
-            <!-- 2-Column Grid: Create Studio + Plans & Storage Monitor -->
+            <!-- Create Studio and service plans -->
             <div class="admin-grid">
                 <!-- Panel 1: Create Studio Account -->
                 <section class="admin-panel">
@@ -365,16 +352,15 @@
                             <input type="email" id="stEmail" required placeholder="studio-a@gmail.com">
                         </label>
                         <label>Mật khẩu cấp *
-                            <input type="password" autocomplete="new-password" id="stPassword" required value="" minlength="4">
+                            <input type="password" autocomplete="new-password" id="stPassword" required value="" minlength="6">
                         </label>
                         <label>Số điện thoại
                             <input type="tel" id="stPhone" placeholder="0901 234 567">
                         </label>
                         <label>Gói dịch vụ
                             <select id="stPlan">
-                                <option value="basic">Gói Cơ bản (5 GB · 5 Album)</option>
-                                <option value="pro" selected>Gói Studio Pro (50 GB · 50 Album)</option>
-                                <option value="vip">Gói Studio VIP (500 GB · Không giới hạn)</option>
+                                <option value="annual">Gói 1 năm</option>
+                                <option value="trial">Dùng thử 14 ngày</option>
                             </select>
                         </label>
                         <div class="full-span" style="display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin-top:.25rem;">
@@ -384,15 +370,15 @@
                     </form>
                 </section>
 
-                <!-- Panel 2: Service Plans & Storage Monitor -->
+                <!-- Panel 2: Service plans -->
                 <section class="admin-panel">
                     <div class="admin-panel-head">
-                        <h2>📦 Quản lý gói dịch vụ &amp; Theo dõi dung lượng</h2>
-                        <button class="button" type="button" id="editPlanBtn">+ Tùy chỉnh gói</button>
+                        <h2>Gói dịch vụ</h2>
                     </div>
-                    <div class="plans-list" id="plansListContainer"></div>
-                    <h2 style="margin: .9rem 0 .6rem; font-size: .92rem;">📊 Theo dõi dung lượng từng Studio</h2>
-                    <div id="storageBarsContainer" style="display:grid;gap:.65rem;"></div>
+                    <div class="plans-list">
+                        <div class="plan-row"><div><strong>Gói 1 năm</strong><div class="plan-row-meta">Truy cập trong 1 năm kể từ ngày cấp.</div></div></div>
+                        <div class="plan-row"><div><strong>Dùng thử 14 ngày</strong><div class="plan-row-meta">Truy cập trong 14 ngày kể từ ngày cấp.</div></div></div>
+                    </div>
                 </section>
             </div>
 
@@ -406,6 +392,7 @@
                             <option value="all">Tất cả trạng thái</option>
                             <option value="active">Đang hoạt động</option>
                             <option value="disabled">Đang tạm khóa</option>
+                            <option value="expired">Hết hạn</option>
                         </select>
                     </div>
                 </div>
@@ -417,7 +404,7 @@
                                 <th>Tên Studio &amp; Đường dẫn</th>
                                 <th>Tài khoản đăng nhập</th>
                                 <th>Gói dịch vụ</th>
-                                <th>Theo dõi dung lượng</th>
+                                <th>Hết hạn</th>
                                 <th>Dữ liệu</th>
                                 <th>Trạng thái</th>
                                 <th>Thao tác quản trị</th>
@@ -430,7 +417,7 @@
         </main>
     </div>
 
-    <script src="js/api.js?v=20261202-shared-r3"></script>
+    <script src="js/api.js?v=20261203-studio-terms"></script>
     <script src="js/state.js?v=20261202-shared-r2"></script>
     <script src="js/theme.js?v=20261202-d1-workspace"></script>
     <script src="js/dialog.js?v=20261202-shared-r2"></script>
@@ -442,7 +429,8 @@
             const Theme = global.PhotoSelectTheme;
 
             let cachedStudios = [];
-            let cachedPlans = [];
+            const studioPlans = [{ id: 'annual', name: 'Gói 1 năm' }, { id: 'trial', name: 'Dùng thử 14 ngày' }];
+            const expiryFormatter = new Intl.DateTimeFormat('vi-VN', { dateStyle: 'short', timeStyle: 'short' });
 
             function escapeHtml(text) {
                 const div = document.createElement('div');
@@ -460,9 +448,9 @@
                     .replace(/^-+|-+$/g, '');
             }
 
-            function formatVnd(amount) {
-                if (!Number(amount)) return 'Miễn phí';
-                return new Intl.NumberFormat('vi-VN').format(Number(amount)) + ' đ/tháng';
+            function studioStatus(studio) {
+                if (studio.status === 'disabled') return 'disabled';
+                return studio.plan_expires_at != null && studio.plan_expires_at * 1000 <= Date.now() ? 'expired' : 'active';
             }
 
             async function loadAdminOverview() {
@@ -477,10 +465,7 @@
                     if (!ok || !result?.success) throw new Error(result?.message || 'Không thể tải dữ liệu quản trị.');
 
                     cachedStudios = Array.isArray(result.studios) ? result.studios : [];
-                    cachedPlans = Array.isArray(result.plans) ? result.plans : [];
-
                     renderKpis();
-                    renderPlansAndStorage();
                     renderStudiosTable();
                     statusEl.textContent = `Đã đồng bộ ${cachedStudios.length} Studio`;
                 } catch (err) {
@@ -490,61 +475,16 @@
 
             function renderKpis() {
                 const total = cachedStudios.length;
-                const active = cachedStudios.filter(s => s.status !== 'disabled').length;
-                const locked = total - active;
-                const totalUsedMb = cachedStudios.reduce((sum, s) => sum + Number(s.storageUsedMb || 0), 0);
-                const totalLimitGb = cachedStudios.reduce((sum, s) => sum + Number(s.storageLimitGb || 50), 0);
+                const active = cachedStudios.filter(s => studioStatus(s) === 'active').length;
+                const locked = cachedStudios.filter(s => studioStatus(s) === 'disabled').length;
+                const expired = cachedStudios.filter(s => s.plan_expires_at != null && s.plan_expires_at * 1000 <= Date.now()).length;
                 const totalAlbums = cachedStudios.reduce((sum, s) => sum + Number(s.albumCount || 0), 0);
                 const totalCustomers = cachedStudios.reduce((sum, s) => sum + Number(s.customerCount || 0), 0);
 
                 document.getElementById('kpiTotalStudios').textContent = `${total} Studio`;
                 document.getElementById('kpiActiveStudios').textContent = `${active} mở · ${locked} khóa`;
-                document.getElementById('kpiTotalStorage').textContent = `${(totalUsedMb / 1024).toFixed(2)} / ${totalLimitGb} GB`;
+                document.getElementById('kpiExpiredStudios').textContent = `${expired} Studio`;
                 document.getElementById('kpiTotalAlbums').textContent = `${totalAlbums} album · ${totalCustomers} khách`;
-            }
-
-            function renderPlansAndStorage() {
-                const plansEl = document.getElementById('plansListContainer');
-                const planSelect = document.getElementById('stPlan');
-                if (cachedPlans.length && planSelect) {
-                    const currentVal = planSelect.value || 'pro';
-                    planSelect.innerHTML = cachedPlans.map(p =>
-                        `<option value="${escapeHtml(p.id)}" ${p.id === currentVal ? 'selected' : ''}>${escapeHtml(p.name)} (${p.storageLimitGb} GB · ${formatVnd(p.price)})</option>`
-                    ).join('');
-                }
-
-                plansEl.innerHTML = cachedPlans.map(p => `
-                    <div class="plan-row">
-                        <div>
-                            <strong>${escapeHtml(p.name)}</strong>
-                            <span style="margin-left:.45rem;font-size:.78rem;font-weight:700;color:var(--accent);">${formatVnd(p.price)}</span>
-                            <div class="plan-row-meta">Giới hạn: ${p.storageLimitGb} GB · Tối đa ${p.maxAlbums >= 9000 ? 'Không giới hạn' : p.maxAlbums} album</div>
-                        </div>
-                        <button class="button" type="button" data-edit-plan="${escapeHtml(p.id)}" style="font-size:.78rem;padding:.35rem .65rem;">Sửa gói</button>
-                    </div>
-                `).join('');
-
-                plansEl.querySelectorAll('[data-edit-plan]').forEach(btn => {
-                    btn.addEventListener('click', () => promptEditPlan(btn.dataset.editPlan));
-                });
-
-                const barsEl = document.getElementById('storageBarsContainer');
-                barsEl.innerHTML = cachedStudios.map(s => {
-                    const usedGb = Number(s.storageUsedMb || 0) / 1024;
-                    const limitGb = Math.max(1, Number(s.storageLimitGb || 50));
-                    const pct = Math.min(100, Math.round((usedGb / limitGb) * 100));
-                    return `
-                        <div>
-                            <div style="display:flex;justify-content:space-between;font-size:.78rem;font-weight:700;">
-                                <span>${escapeHtml(s.name)} <code style="color:var(--muted);">/${escapeHtml(s.slug)}</code></span>
-                                <span>${usedGb.toFixed(2)} GB / ${limitGb} GB (${pct}%)</span>
-                            </div>
-                            <div class="storage-track">
-                                <div class="storage-fill" style="width:${Math.max(4, pct)}%;${pct >= 85 ? 'background:#ef4444;' : ''}"></div>
-                            </div>
-                        </div>
-                    `;
-                }).join('');
             }
 
             function renderStudiosTable() {
@@ -557,9 +497,7 @@
                         String(s.slug || '').toLowerCase().includes(q) ||
                         String(s.email || '').toLowerCase().includes(q) ||
                         String(s.phone || '').toLowerCase().includes(q);
-                    const matchStatus = statusFilter === 'all' ||
-                        (statusFilter === 'active' && s.status !== 'disabled') ||
-                        (statusFilter === 'disabled' && s.status === 'disabled');
+                    const matchStatus = statusFilter === 'all' || statusFilter === studioStatus(s);
                     return matchQ && matchStatus;
                 });
 
@@ -571,13 +509,12 @@
 
                 tbody.innerHTML = filtered.map(s => {
                     const isLocked = s.status === 'disabled';
-                    const usedGb = (Number(s.storageUsedMb || 0) / 1024).toFixed(2);
-                    const limitGb = Number(s.storageLimitGb || 50);
-                    const pct = Math.min(100, Math.round(((Number(s.storageUsedMb || 0) / 1024) / Math.max(1, limitGb)) * 100));
+                    const isExpired = studioStatus(s) === 'expired';
+                    const expiry = s.plan_expires_at == null ? 'Chưa cấp thời hạn' : expiryFormatter.format(s.plan_expires_at * 1000);
                     const isRootAdmin = Number(s.id) === 1;
 
-                    const planOptions = cachedPlans.map(p =>
-                        `<option value="${escapeHtml(p.id)}" ${p.id === s.planId ? 'selected' : ''}>${escapeHtml(p.name)} (${p.storageLimitGb}GB)</option>`
+                    const planOptions = studioPlans.map(p =>
+                        `<option value="${p.id}" ${p.id === s.planId ? 'selected' : ''}>${p.name}</option>`
                     ).join('');
 
                     return `
@@ -600,18 +537,13 @@
                                     ${planOptions}
                                 </select>
                             </td>
-                            <td style="min-width:150px;">
-                                <div style="font-size:.78rem;font-weight:600;">${usedGb} / ${limitGb} GB (${pct}%)</div>
-                                <div class="storage-track">
-                                    <div class="storage-fill" style="width:${Math.max(4, pct)}%;"></div>
-                                </div>
-                            </td>
+                            <td>${expiry}</td>
                             <td>
                                 <span style="font-size:.8rem;">${s.albumCount || 0} album · ${s.customerCount || 0} khách</span>
                             </td>
                             <td>
-                                <span class="status-pill ${isLocked ? 'is-locked' : 'is-active'}">
-                                    ${isLocked ? '🔒 Đang khóa' : '🟢 Hoạt động'}
+                                <span class="status-pill ${isLocked || isExpired ? 'is-locked' : 'is-active'}">
+                                    ${isLocked ? 'Đang khóa' : isExpired ? 'Hết hạn' : 'Hoạt động'}
                                 </span>
                             </td>
                             <td>
@@ -619,6 +551,7 @@
                                     <a class="button button-primary" href="/${escapeHtml(s.slug)}" data-open-studio="${s.id}" data-studio-slug="${escapeHtml(s.slug)}" style="font-size:.78rem;padding:.38rem .7rem;">
                                         Mở Studio
                                     </a>
+                                    ${isExpired && s.planId === 'annual' ? `<button class="button" type="button" data-renew-plan="${s.id}">Gia hạn 1 năm</button>` : ''}
                                     ${!isRootAdmin ? `
                                         <button class="button" type="button" data-toggle-studio="${s.id}" style="font-size:.78rem;padding:.38rem .7rem;">
                                             ${isLocked ? '🔓 Mở tài khoản' : '🔒 Khóa tài khoản'}
@@ -659,12 +592,20 @@
                     });
                 });
 
-                tbody.querySelectorAll('[data-change-plan]').forEach(sel => {
-                    sel.addEventListener('change', async () => {
-                        const stId = Number(sel.dataset.changePlan);
-                        await API.callJson({ action: 'admin_update_studio', studio_id: stId, planId: sel.value });
-                        await loadAdminOverview();
-                    });
+                async function updatePlan(control, studioId, planId, renew = false) {
+                    control.disabled = true;
+                    const { ok, result } = await API.callJson({ action: 'admin_update_studio', studio_id: studioId, planId, renew });
+                    await loadAdminOverview();
+                    if (!ok || !result?.success) {
+                        control.disabled = false;
+                        document.getElementById('adminStatusMsg').textContent = result?.message || 'Không thể cập nhật gói.';
+                    }
+                }
+                tbody.querySelectorAll('[data-change-plan]').forEach(select => {
+                    select.addEventListener('change', () => updatePlan(select, Number(select.dataset.changePlan), select.value));
+                });
+                tbody.querySelectorAll('[data-renew-plan]').forEach(button => {
+                    button.addEventListener('click', () => updatePlan(button, Number(button.dataset.renewPlan), 'annual', true));
                 });
 
                 tbody.querySelectorAll('[data-delete-studio]').forEach(btn => {
@@ -676,28 +617,6 @@
                         await loadAdminOverview();
                     });
                 });
-            }
-
-            async function promptEditPlan(planId) {
-                const current = cachedPlans.find(p => p.id === planId) || { id: '', name: 'Gói Studio Mới', price: 299000, storageLimitGb: 50, maxAlbums: 50 };
-                const name = prompt('Tên gói dịch vụ:', current.name);
-                if (!name) return;
-                const price = prompt('Giá gói (VNĐ/tháng, nhập 0 nếu miễn phí):', String(current.price ?? 0));
-                if (price === null) return;
-                const limitGb = prompt('Giới hạn dung lượng lưu trữ (GB):', String(current.storageLimitGb ?? 50));
-                if (limitGb === null) return;
-                const maxAlbums = prompt('Số lượng Album tối đa:', String(current.maxAlbums ?? 50));
-                if (maxAlbums === null) return;
-
-                await API.callJson({
-                    action: 'admin_save_plan',
-                    id: current.id || toSlug(name),
-                    name,
-                    price: Number(price) || 0,
-                    storageLimitGb: Number(limitGb) || 50,
-                    maxAlbums: Number(maxAlbums) || 50
-                });
-                await loadAdminOverview();
             }
 
             document.getElementById('stName').addEventListener('input', event => {
@@ -738,7 +657,6 @@
                 await loadAdminOverview();
             });
 
-            document.getElementById('editPlanBtn').addEventListener('click', () => promptEditPlan(''));
             document.getElementById('searchStudioInput').addEventListener('input', renderStudiosTable);
             document.getElementById('filterStudioStatus').addEventListener('change', renderStudiosTable);
             document.getElementById('adminRefreshBtn').addEventListener('click', loadAdminOverview);
