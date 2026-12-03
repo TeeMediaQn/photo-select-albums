@@ -5,10 +5,8 @@
  */
 (function initPicflowUnifiedShell(global) {
     function isCustomerOrPublicMode() {
-        if (global.location.protocol !== 'file:') {
-            const path = String(global.location.pathname || '/').toLowerCase();
-            if (/^\/(login|portfolio)(\.html)?$/i.test(path)) return true;
-        }
+        const path = String(global.location.pathname || '/');
+        if (/\/(login|portfolio)(\.html)?$/i.test(path)) return true;
         const params = new URLSearchParams(global.location.search || '');
         if (params.has('share') || params.has('a') || params.has('s') || params.has('folder')) return true;
         if (document.body?.classList.contains('customer-view')) return true;
@@ -106,10 +104,111 @@
         }
     }
 
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', applyUnifiedShellClasses);
-    } else {
+    function bindOverlayDismissal() {
+        const dismissHandlers = new Map();
+
+        function addCloseButton(overlayId, panelSelector, dismiss, inline = false) {
+            const overlay = document.getElementById(overlayId);
+            const panel = panelSelector ? overlay?.querySelector(panelSelector) : overlay;
+            if (!panel) return;
+
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = inline ? 'pf-overlay-close pf-overlay-close-inline' : 'pf-overlay-close';
+            button.setAttribute('aria-label', 'Đóng');
+            button.textContent = '×';
+            button.addEventListener('click', dismiss);
+            panel.prepend(button);
+            if (!inline) panel.classList.add('pf-overlay-close-panel');
+            dismissHandlers.set(overlay, dismiss);
+        }
+
+        const closeUsing = id => () => document.getElementById(id)?.click();
+        const quickFilter = document.getElementById('quickFilterCancel');
+        if (quickFilter) addCloseButton('quickFilterModal', '.quick-filter-content', closeUsing('quickFilterCancel'));
+        const dashboardQuickFilterClose = document.getElementById('quickFilterClose');
+        if (dashboardQuickFilterClose) {
+            dashboardQuickFilterClose.textContent = '×';
+            dashboardQuickFilterClose.setAttribute('aria-label', 'Đóng bộ lọc ảnh');
+        }
+        addCloseButton('viewerExportModal', '.viewer-export-dialog', closeUsing('viewerExportCancel'));
+        addCloseButton('exportDialog', '.export-panel', closeUsing('exportDialog'));
+
+        const driveUpload = document.getElementById('driveUploadModal');
+        if (driveUpload) {
+            const closeDriveUpload = () => driveUpload.classList.remove('active');
+            addCloseButton('driveUploadModal', '.drive-upload-content', closeDriveUpload);
+            document.getElementById('driveUploadCancel')?.addEventListener('click', closeDriveUpload);
+            driveUpload.addEventListener('click', event => {
+                if (event.target === driveUpload) closeDriveUpload();
+            });
+        }
+
+        const notices = document.getElementById('dashboardNotificationMenu');
+        if (notices) {
+            addCloseButton('dashboardNotificationMenu', null, () => {
+                const trigger = document.getElementById('dashboardNotificationButton');
+                notices.classList.remove('is-open');
+                trigger?.setAttribute('aria-expanded', 'false');
+                trigger?.focus();
+            }, true);
+        }
+
+        const closeChat = closeUsing('adminChatToggle');
+        addCloseButton('adminChat', '.admin-chat-panel', closeChat, true);
+
+        if (dismissHandlers.size) {
+            const style = document.createElement('style');
+            style.textContent = `
+                .pf-overlay-close-panel { position: relative; }
+                .pf-overlay-close-panel > :is(h2, h3) { padding-inline-end: 2.65rem; }
+                .pf-overlay-close { position: absolute; inset-block-start: .55rem; inset-inline-end: .55rem; z-index: 5;
+                    display: inline-grid; place-items: center; width: 40px; height: 40px; padding: 0;
+                    border: 1px solid var(--border, #d1d5db); border-radius: 50%; background: var(--surface, #fff);
+                    color: var(--text, #171717); font: 700 1.35rem/1 system-ui, sans-serif; cursor: pointer; }
+                .pf-overlay-close:hover { filter: brightness(.93); }
+                .pf-overlay-close:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+                .pf-overlay-close-inline { position: static; float: inline-end; width: 32px; height: 32px; }
+            `;
+            document.head.appendChild(style);
+        }
+
+        document.addEventListener('keydown', event => {
+            if (event.key !== 'Escape' || event.defaultPrevented || document.querySelector('dialog[open]')) return;
+
+            let topOverlay = null;
+            let topLayer = -Infinity;
+            const opened = document.querySelectorAll('[role="dialog"].is-open, .modal.active, #lightbox.active, #exportDialog.is-open');
+            for (const overlay of opened) {
+                if (!overlay.getClientRects().length) continue;
+                const layer = Number(global.getComputedStyle(overlay).zIndex) || 0;
+                if (layer >= topLayer) {
+                    topOverlay = overlay;
+                    topLayer = layer;
+                }
+            }
+
+            topOverlay ??= document.querySelector('#adminChat.open');
+            if (!topOverlay) return;
+            const dismiss = dismissHandlers.get(topOverlay);
+            const closeButton = topOverlay.querySelector('button[aria-label^="Đóng"], #quickFilterClose, #viewerExportCancel');
+            if (!dismiss && !closeButton) return;
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            if (dismiss) dismiss();
+            else closeButton.click();
+        }, true);
+    }
+
+    function initializeShell() {
         applyUnifiedShellClasses();
+        bindOverlayDismissal();
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initializeShell);
+    } else {
+        initializeShell();
     }
 
     global.PicflowShell = { applyUnifiedShellClasses };
