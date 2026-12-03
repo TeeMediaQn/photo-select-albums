@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Danh sách album gần đây trên PicflowPro.">
     <link rel="icon" type="image/svg+xml" href="photowedding/logo/picflowpro-monogram.svg">
-    <title>Album gần đây - PicflowPro</title>
+    <title>Album gần đây - PicFlow Pro</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
@@ -24,13 +24,12 @@
     <link rel="stylesheet" href="css/global-footer.css?v=4">
     <script src="js/global-footer.js?v=3" defer></script>
     <link rel="stylesheet" href="css/brand-accessibility.css">
+    <link rel="stylesheet" href="css/brand-components.css">
 </head>
 <body>
     <header>
         <a class="brand" href="./" aria-label="Về trang chủ">
-            <img class="brand-logo" src="photowedding/logo/picflowpro-monogram.svg" alt="">
-            PicflowPro
-        </a>
+            <img class="brand-logo" src="photowedding/logo/picflowpro-monogram.svg" alt=""> <strong class="pf-wordmark">PicFlow</strong> <span class="pf-tenant-name"></span></a>
         <nav class="header-actions" aria-label="Tài khoản và thông báo">
             <div class="notification-wrapper">
                 <button class="button notification-button" id="dashboardNotificationButton" type="button" title="Thông báo" aria-label="Thông báo" aria-expanded="false">
@@ -125,7 +124,7 @@
             <div class="sidebar-account">
                 <span class="sidebar-account-mark" aria-hidden="true">PF</span>
                 <span class="sidebar-account-copy">
-                    <strong>PicflowPro</strong>
+                    <strong>PicFlow</strong>
                     <small>Không gian làm việc</small>
                 </span>
             </div>
@@ -161,7 +160,7 @@
                     <h2 id="albumsHeading">Danh sách album</h2>
                     <div style="display:flex;gap:.55rem;flex-wrap:wrap;align-items:center;">
                         <button class="button" id="refreshBtn" type="button"><span class="btn-icon" aria-hidden="true">refresh</span>Làm mới</button>
-                        <button class="button button-primary" id="openTxtLocalFilterBtn" type="button">📁 Lọc ảnh + RAW từ .txt</button>
+                        <button class="button button-primary" id="openTxtLocalFilterBtn" type="button"><span class="pf-symbol" aria-hidden="true">folder</span> Lọc ảnh + RAW từ .txt</button>
                     </div>
                 </div>
                 <div class="albums-grid" id="albumsGrid" aria-live="polite"></div>
@@ -178,8 +177,8 @@
                         <div class="viewer-toolbar-group">
                             <input class="viewer-search" id="viewerSearch" type="search" placeholder="Tìm tên ảnh..." aria-label="Tìm tên ảnh">
                             <button class="viewer-filter is-active" type="button" data-viewer-filter="all">Tất cả</button>
-                            <button class="viewer-filter" type="button" data-viewer-filter="selected"><span class="btn-icon" aria-hidden="true" style="color:#dc2626;font-size:.95rem;">favorite</span>Đã chọn <span id="viewerSelectedCount">0</span></button>
-                            <button class="viewer-filter" type="button" data-viewer-filter="unselected"><span class="btn-icon" aria-hidden="true" style="font-size:.95rem;">favorite_border</span>Chưa chọn</button>
+                            <button class="viewer-filter" type="button" data-viewer-filter="selected"><span class="btn-icon" aria-hidden="true" style="color:#dc2626;font-size:var(--text-md);">favorite</span>Đã chọn <span id="viewerSelectedCount">0</span></button>
+                            <button class="viewer-filter" type="button" data-viewer-filter="unselected"><span class="btn-icon" aria-hidden="true" style="font-size:var(--text-md);">favorite_border</span>Chưa chọn</button>
                             <select class="viewer-category" id="viewerCategory" aria-label="Nhóm ảnh">
                                 <option value="all">Tất cả nhóm</option>
                             </select>
@@ -264,8 +263,8 @@
                 </div>
                 <div class="quick-filter-row quick-filter-row-wrap">
                     <input type="file" id="quickFilterTxtInput" accept=".txt,text/plain" hidden>
-                    <button class="button" id="quickFilterTxtBtn" type="button">📄 Chọn file .txt</button>
-                    <button class="button" id="quickFilterUseSelectedBtn" type="button" hidden>❤️ Lấy từ ảnh đã chọn</button>
+                    <button class="button" id="quickFilterTxtBtn" type="button"><span class="pf-symbol" aria-hidden="true">description</span> Chọn file .txt</button>
+                    <button class="button" id="quickFilterUseSelectedBtn" type="button" hidden><span class="pf-symbol" aria-hidden="true">favorite</span> Lấy từ ảnh đã chọn</button>
                     <span class="quick-filter-name" id="quickFilterTxtName">Chưa chọn file .txt</span>
                 </div>
                 <textarea class="quick-filter-textarea" id="quickFilterTxtArea" rows="5" placeholder="Dán danh sách hoặc chọn file .txt, ví dụ:&#10;3376-ATEP3376.jpg&#10;3662-ATEP3366-2.jpg&#10;3367-ATEP3367.jpg" aria-label="Danh sách tên ảnh cần lọc"></textarea>
@@ -274,7 +273,7 @@
             <div class="quick-filter-block">
                 <strong class="quick-filter-block-title">2. Thư mục chứa ảnh &amp; RAW trên máy</strong>
                 <div class="quick-filter-row">
-                    <button class="button" id="quickFilterSourceBtn" type="button">📂 Chọn thư mục chứa</button>
+                    <button class="button" id="quickFilterSourceBtn" type="button"><span class="pf-symbol" aria-hidden="true">folder_open</span> Chọn thư mục chứa</button>
                     <span class="quick-filter-name" id="quickFilterSourceName">Chưa chọn thư mục</span>
                 </div>
             </div>
@@ -301,7 +300,7 @@
 
             <p class="quick-filter-status" id="quickFilterStatus" role="status"></p>
             <div class="quick-filter-missing" id="quickFilterMissingBox" hidden></div>
-            <button class="button button-primary quick-filter-start-btn" id="quickFilterStart" type="button">▶ Tạo thư mục &amp; Copy ảnh + RAW</button>
+            <button class="button button-primary quick-filter-start-btn" id="quickFilterStart" type="button"><span class="pf-symbol" aria-hidden="true">play_arrow</span> Tạo thư mục &amp; Copy ảnh + RAW</button>
         </div>
     </div>
 
@@ -350,7 +349,7 @@
 
     <div class="viewer-lightbox" id="viewerLightbox" role="dialog" aria-modal="true" aria-labelledby="viewerLightboxTitle">
         <div class="viewer-lightbox-content">
-            <button class="viewer-close" id="viewerLightboxClose" type="button" title="Đóng ảnh" aria-label="Đóng">✕</button>
+            <button class="viewer-close" id="viewerLightboxClose" type="button" title="Đóng ảnh" aria-label="Đóng"><span class="pf-symbol" aria-hidden="true">close</span> </button>
             <button class="viewer-lightbox-heart" id="viewerLightboxHeart" type="button" aria-label="Thả tim ảnh">🤍</button>
             <button class="viewer-lightbox-nav viewer-lightbox-prev" id="viewerLightboxPrev" type="button" aria-label="Ảnh trước">‹</button>
             <img class="viewer-lightbox-image" id="viewerLightboxImage" alt="">
@@ -374,7 +373,6 @@
                 <path fill="#62afe7" d="M30 57c13 0 23-3 29-9 4-4 7-9 8-15 1 2 2 5 2 8 0 8-4 15-10 20-7 6-17 9-29 9H17c-2 0-3-1-4-2l12-11h5Z"/>
                 <path fill="white" stroke="white" stroke-linecap="round" stroke-width="4" d="M20 24h24M20 34h15"/>
             </svg>
-            <span>Chat admin</span>
         </button>
         <form class="admin-chat-panel" id="adminChatForm">
             <h3>Góp ý với admin</h3>
@@ -385,7 +383,7 @@
             <div class="admin-chat-typing" id="adminChatTyping" aria-live="polite"></div>
             <textarea id="adminChatInput" maxlength="2000" placeholder="Nhập nội dung bạn muốn gửi..."></textarea>
             <div class="admin-chat-actions">
-                <button class="admin-chat-report-toggle" id="adminChatReportToggle" type="button" aria-pressed="false">⚠️ Báo lỗi</button>
+                <button class="admin-chat-report-toggle" id="adminChatReportToggle" type="button" aria-pressed="false"><span class="pf-symbol" aria-hidden="true">warning</span> Báo lỗi</button>
                 <button class="admin-chat-submit" id="adminChatSubmit" type="submit">Gửi góp ý</button>
             </div>
             <div class="admin-chat-message" id="adminChatMessage" role="status"></div>

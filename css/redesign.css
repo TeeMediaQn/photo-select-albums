@@ -43,40 +43,40 @@ h1 {
 }
 
 .brand {
-    font-size: 1.6rem;
+    font-size: var(--text-xl);
     font-weight: 600;
 }
 
 .eyebrow {
-    font-size: 0.85rem;
+    font-size: var(--text-base);
     font-weight: 600;
     letter-spacing: 0.02em;
     text-transform: none;
 }
 
 .summary-label {
-    font-size: 0.85rem;
+    font-size: var(--text-base);
     font-weight: 500;
     letter-spacing: 0;
     text-transform: none;
 }
 
 .summary-value {
-    font-size: 2.5rem;
+    font-size: var(--text-3xl);
     font-weight: 600;
     line-height: 1.1;
 }
 
 .sidebar-caption {
     color: #A9A396;
-    font-size: 0.8rem;
+    font-size: var(--text-sm);
     font-weight: 600;
     letter-spacing: 0.02em;
     text-transform: none;
 }
 
 .status {
-    font-size: 0.9rem;
+    font-size: var(--text-base);
 }
 
 
@@ -94,7 +94,7 @@ header {
 .button {
     min-height: 44px;
     padding: 0.55rem 1.1rem;
-    font-size: 0.9rem;
+    font-size: var(--text-base);
     box-shadow: none;
 }
 
@@ -132,7 +132,7 @@ header {
 
 .sidebar-link {
     min-height: 44px;
-    font-size: 0.92rem;
+    font-size: var(--text-base);
 }
 
 .sidebar-link[aria-current="page"] {
@@ -146,7 +146,7 @@ header {
 }
 
 .summary-card {
-    border-radius: 14px;
+    border-radius: var(--radius-lg);
     box-shadow: none;
 }
 
@@ -161,7 +161,7 @@ header {
    --------------------------------------------------------------------- */
 .album-card {
     padding: 1.25rem;
-    border-radius: 14px;
+    border-radius: var(--radius-lg);
     box-shadow: none;
 }
 
@@ -178,7 +178,7 @@ header {
 }
 
 .album-name {
-    font-size: 1.65rem;
+    font-size: var(--text-xl);
     font-weight: 600;
     line-height: 1.15;
 }
@@ -186,7 +186,7 @@ header {
 .album-date,
 .album-selection-meta,
 .permission {
-    font-size: 0.82rem;
+    font-size: var(--text-sm);
 }
 
 .permission {
@@ -195,7 +195,7 @@ header {
 
 .album-selection-badge {
     padding: 0.35rem 0.75rem;
-    font-size: 0.82rem;
+    font-size: var(--text-sm);
     font-weight: 700;
 }
 
@@ -235,14 +235,14 @@ header {
     --accent-soft: rgba(215, 176, 99, 0.16);
 
     border-color: rgba(255, 255, 255, 0.08);
-    border-radius: 14px;
+    border-radius: var(--radius-lg);
     color: var(--text);
     background: var(--photo-bg);
     box-shadow: none;
 }
 
 .album-viewer-title {
-    font-size: 1.9rem;
+    font-size: var(--text-2xl);
     font-weight: 600;
 }
 
@@ -250,7 +250,7 @@ header {
 .viewer-filter,
 .viewer-category {
     min-height: 44px;
-    font-size: 0.88rem;
+    font-size: var(--text-base);
 }
 
 .viewer-filter.is-active,
@@ -268,7 +268,7 @@ header {
 
 .viewer-photo {
     border: 0;
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
     background: #0D0D0D;
     box-shadow: none;
 }
@@ -296,7 +296,7 @@ header {
 
 .viewer-photo-name {
     font-family: var(--font-mono);
-    font-size: 0.78rem;
+    font-size: var(--text-xs);
 }
 
 /* Nút tim: 44×44px, ảnh đã chọn thì tim nằm trên nền vàng */
@@ -305,7 +305,7 @@ header {
     right: 0.4rem;
     width: 44px;
     height: 44px;
-    font-size: 1.2rem;
+    font-size: var(--text-lg);
     border-color: rgba(255, 255, 255, 0.25);
 }
 
@@ -369,12 +369,12 @@ header {
    7. TRANG QUẢN TRỊ (admin.html)
    --------------------------------------------------------------------- */
 .admin-panel {
-    border-radius: 14px;
+    border-radius: var(--radius-lg);
     box-shadow: none;
 }
 
 .admin-form label {
-    font-size: 0.88rem;
+    font-size: var(--text-base);
     font-weight: 600;
 }
 
@@ -383,21 +383,21 @@ header {
 .admin-toolbar input,
 .admin-toolbar select {
     min-height: 44px;
-    font-size: 0.95rem;
+    font-size: var(--text-md);
 }
 
 .admin-table {
-    font-size: 0.9rem;
+    font-size: var(--text-base);
 }
 
 .admin-table th {
-    font-size: 0.82rem;
+    font-size: var(--text-sm);
     letter-spacing: 0;
     text-transform: none;
 }
 
 .status-pill {
-    font-size: 0.82rem;
+    font-size: var(--text-sm);
     white-space: nowrap;           /* tránh "Hoạt / động" bị ngắt dòng */
 }
 
@@ -428,7 +428,7 @@ header {
 .login-shell {
     width: min(100%, 1040px);
     min-height: 600px;
-    border-radius: 20px;
+    border-radius: var(--radius-lg);
 }
 
 /* Bên trái: nền ảnh ấm có lớp phủ tối để chữ dễ đọc, bỏ lưới chấm và vòng tròn */
@@ -447,44 +447,44 @@ header {
 }
 
 .login-brand-top {
-    font-size: 1.8rem;
+    font-size: var(--text-2xl);
     font-weight: 600;
 }
 
 .login-brand-copy h1 {
-    font-size: clamp(2.3rem, 3.6vw, 3.2rem);
+    font-size: var(--text-3xl);
     font-weight: 500;
     line-height: 1.08;
 }
 
 .login-brand-copy p {
     color: rgba(247, 243, 235, 0.92);
-    font-size: 1rem;
+    font-size: var(--text-md);
 }
 
 .login-highlight {
     display: flex;
     align-items: flex-start;
     gap: 0.75rem;
-    font-size: 0.9rem;
+    font-size: var(--text-base);
 }
 
 .login-highlight .btn-icon {
     margin-top: 1px;
     color: var(--gold);
-    font-size: 1.3rem;
+    font-size: var(--text-lg);
 }
 
 .login-brand-side > p[style] {
     color: rgba(247, 243, 235, 0.85) !important;
-    font-size: 0.85rem !important;
+    font-size: var(--text-base) !important;
 }
 
 /* Bên phải: tiêu đề, ô nhập lớn, nút vàng */
 .login-title {
     margin: 0 0 0.35rem;
     font-family: var(--font-display);
-    font-size: 3rem;
+    font-size: var(--text-3xl);
     font-weight: 600;
     line-height: 1.05;
 }
@@ -492,7 +492,7 @@ header {
 .login-subtitle {
     margin: 0 0 1.5rem;
     color: var(--muted);
-    font-size: 0.95rem;
+    font-size: var(--text-md);
     line-height: 1.55;
 }
 
@@ -507,7 +507,7 @@ header {
 
 .login-form label {
     gap: 0.45rem;
-    font-size: 0.92rem;
+    font-size: var(--text-base);
     font-weight: 500;
 }
 
@@ -516,7 +516,7 @@ header {
 .login-form input[type="tel"],
 .login-form input[type="password"] {
     min-height: 50px;
-    font-size: 1rem;               /* 16px: iOS không tự phóng to khi bấm vào ô */
+    font-size: var(--text-md);               /* 16px: iOS không tự phóng to khi bấm vào ô */
     background: var(--surface);
 }
 
@@ -527,7 +527,7 @@ header {
 }
 
 .login-row {
-    font-size: 0.92rem;
+    font-size: var(--text-base);
 }
 
 .login-remember {
@@ -544,11 +544,11 @@ header {
 
 .login-form .button-primary {
     min-height: 54px;
-    font-size: 1rem;
+    font-size: var(--text-md);
 }
 
 .login-status {
-    font-size: 0.9rem;
+    font-size: var(--text-base);
 }
 
 .login-status.is-success {
@@ -558,7 +558,7 @@ header {
 .login-support {
     margin: 1rem 0 0;
     color: var(--muted);
-    font-size: 0.9rem;
+    font-size: var(--text-base);
     line-height: 1.55;
 }
 
@@ -584,7 +584,7 @@ header {
 
     .login-brand-copy h1 {
         margin: 0.9rem 0 0;
-        font-size: 2rem;
+        font-size: var(--text-2xl);
     }
 
     .login-brand-copy p,
@@ -599,7 +599,7 @@ header {
     }
 
     .login-title {
-        font-size: 2.4rem;
+        font-size: var(--text-3xl);
     }
 }
 
@@ -640,7 +640,7 @@ header {
     }
 
     .summary-value {
-        font-size: 2rem;
+        font-size: var(--text-2xl);
     }
 
     .summary-card:last-child:nth-child(odd) {
@@ -655,7 +655,7 @@ header {
 
     .header-actions > .button {
         min-height: 44px;
-        font-size: 0.82rem;
+        font-size: var(--text-sm);
     }
 
     .sidebar-link {
@@ -665,7 +665,7 @@ header {
     .album-viewer-header .button,
     .viewer-toolbar .button {
         min-height: 44px;
-        font-size: 0.8rem;
+        font-size: var(--text-sm);
     }
 
     .album-viewer-grid {

@@ -12,6 +12,6 @@ body {
 }
 
 /* The standalone album access form renders its button with inline styles. */
-button:is([style*="font-weight:800"], [style*="font-weight:900"]) {
+button:is([style*="font-weight:var(--fw-bold)"], [style*="font-weight:var(--fw-bold)"]) {
     font-weight: 700 !important;
 }

@@ -8,7 +8,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#161310">
     <link rel="icon" type="image/svg+xml" href="photowedding/logo/picflowpro-monogram.svg">
-    <title>Hóa đơn in ảnh - PicflowPro</title>
+    <title>Hóa đơn in ảnh - PicFlow Pro</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <script src="js/theme-init.js?v=20261201qa1"></script>
@@ -23,7 +23,7 @@
     <style>
         .btn-icon {
             font-family: var(--font-icon);
-            font-size: 1.05rem;
+            font-size: var(--text-md);
             line-height: 1;
             font-weight: normal;
             font-style: normal;
@@ -41,7 +41,7 @@
         .invoice-page-head h1 {
             margin: 0.2rem 0 0;
             font-family: var(--font-display);
-            font-size: clamp(1.85rem, 3vw, 2.4rem);
+            font-size: var(--text-3xl);
             line-height: 1.1;
             color: var(--ink);
         }
@@ -54,13 +54,13 @@
         .inv-studio-details {
             margin-top: 0.85rem;
             border: 1px solid var(--border);
-            border-radius: 12px;
+            border-radius: var(--radius-md);
             background: var(--surface-soft);
             padding: 0.65rem 0.9rem;
         }
         .inv-studio-details summary {
             cursor: pointer;
-            font-size: 0.8rem;
+            font-size: var(--text-sm);
             font-weight: 600;
             color: var(--muted);
             display: flex;
@@ -109,7 +109,7 @@
         .invoice-card {
             background: var(--surface);
             border: 1px solid var(--border);
-            border-radius: 18px;
+            border-radius: var(--radius-lg);
             padding: 1.25rem 1.35rem;
             box-shadow: var(--shadow);
             min-width: 0;
@@ -127,7 +127,7 @@
         }
         .invoice-section-head:first-child { margin-top: 0; }
         .invoice-section-title {
-            font-size: 0.82rem;
+            font-size: var(--text-sm);
             font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 0.08em;
@@ -136,7 +136,7 @@
         }
         .invoice-section-sub {
             margin: 0.2rem 0 0;
-            font-size: 0.78rem;
+            font-size: var(--text-xs);
             color: var(--muted);
             font-weight: 500;
         }
@@ -155,7 +155,7 @@
             display: flex;
             flex-direction: column;
             gap: 0.3rem;
-            font-size: 0.8rem;
+            font-size: var(--text-sm);
             font-weight: 600;
             color: var(--ink);
         }
@@ -166,11 +166,11 @@
             min-height: 42px;
             padding: 0.52rem 0.75rem;
             border: 1px solid var(--border);
-            border-radius: 10px;
+            border-radius: var(--radius-md);
             background: var(--bg);
             color: var(--ink);
             font: inherit;
-            font-size: 0.86rem;
+            font-size: var(--text-base);
         }
         .inv-grid input.is-invalid,
         .inv-items-table input.is-invalid,
@@ -180,7 +180,7 @@
         }
         .inv-field-error {
             margin-top: 0.26rem;
-            font-size: 0.74rem;
+            font-size: var(--text-xs);
             font-weight: 600;
             color: #b42318;
             line-height: 1.3;
@@ -199,11 +199,11 @@
             min-height: 40px;
             padding: 0.45rem 0.65rem;
             border: 1px solid var(--border);
-            border-radius: 9px;
+            border-radius: var(--radius-md);
             background: var(--bg);
             color: var(--ink);
             font: inherit;
-            font-size: 0.83rem;
+            font-size: var(--text-sm);
         }
         .catalog-list {
             display: flex;
@@ -218,7 +218,7 @@
             gap: 0.45rem;
             align-items: center;
             padding: 0.48rem 0.6rem;
-            border-radius: 10px;
+            border-radius: var(--radius-md);
             border: 1px solid var(--border);
             background: var(--bg);
         }
@@ -227,18 +227,18 @@
             min-height: 36px;
             padding: 0.36rem 0.55rem;
             border: 1px solid var(--border);
-            border-radius: 7px;
+            border-radius: var(--radius-sm);
             background: var(--surface);
             color: var(--ink);
             font: inherit;
-            font-size: 0.81rem;
+            font-size: var(--text-sm);
         }
 
         /* Product List Table (Desktop >= 768px) */
         .inv-items-table-wrap {
             width: 100%;
             border: 1px solid var(--border);
-            border-radius: 14px;
+            border-radius: var(--radius-lg);
             overflow-x: auto;
             overflow-y: hidden;
             -webkit-overflow-scrolling: touch;
@@ -250,7 +250,7 @@
             min-width: 780px;
             border-collapse: collapse;
             table-layout: fixed;
-            font-size: 0.84rem;
+            font-size: var(--text-sm);
         }
         .inv-items-table col.col-stt { width: 46px; }
         .inv-items-table col.col-product { width: 27%; }
@@ -265,7 +265,7 @@
             padding: 0.72rem 0.6rem;
             background: var(--surface-soft);
             color: var(--muted);
-            font-size: 0.73rem;
+            font-size: var(--text-xs);
             font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 0.05em;
@@ -320,8 +320,8 @@
             align-items: center;
             gap: 0.22rem;
             padding: 0.14rem 0.5rem;
-            border-radius: 999px;
-            font-size: 0.7rem;
+            border-radius: var(--radius-pill);
+            font-size: var(--text-xs);
             font-weight: 700;
         }
         .inv-source-badge.is-preset {
@@ -339,7 +339,7 @@
             background: transparent;
             color: var(--accent);
             font: inherit;
-            font-size: 0.73rem;
+            font-size: var(--text-xs);
             font-weight: 700;
             cursor: pointer;
             padding: 0.1rem 0.25rem;
@@ -354,11 +354,11 @@
             min-height: 40px;
             padding: 0.45rem 0.6rem;
             border: 1px solid var(--border);
-            border-radius: 9px;
+            border-radius: var(--radius-md);
             background: var(--bg);
             color: var(--ink);
             font: inherit;
-            font-size: 0.84rem;
+            font-size: var(--text-sm);
         }
         .inv-items-table input[data-field="qty"] {
             text-align: center;
@@ -384,12 +384,12 @@
         .inv-delete-row-btn {
             min-height: 40px;
             padding: 0.4rem 0.72rem;
-            border-radius: 9px;
+            border-radius: var(--radius-md);
             border: 1px solid rgba(180, 35, 24, 0.28);
             background: rgba(180, 35, 24, 0.08);
             color: #b42318;
             font: inherit;
-            font-size: 0.78rem;
+            font-size: var(--text-xs);
             font-weight: 700;
             cursor: pointer;
             white-space: nowrap;
@@ -402,7 +402,7 @@
             padding: 2rem 1rem;
             text-align: center;
             color: var(--muted);
-            font-size: 0.88rem;
+            font-size: var(--text-base);
             background: var(--surface);
         }
         .inv-empty-products p {
@@ -417,7 +417,7 @@
             gap: 1rem;
             flex-wrap: wrap;
             padding: 0.9rem 1.05rem;
-            border-radius: 14px;
+            border-radius: var(--radius-lg);
             background: var(--surface-soft);
             border: 1px solid var(--border);
         }
@@ -428,13 +428,13 @@
             flex-wrap: wrap;
         }
         .inv-total-label {
-            font-size: 0.92rem;
+            font-size: var(--text-base);
             font-weight: 700;
             color: var(--muted);
         }
         .inv-total-amount {
             font-family: var(--font-mono);
-            font-size: 1.32rem;
+            font-size: var(--text-lg);
             font-weight: 700;
             color: var(--accent);
         }
@@ -445,7 +445,7 @@
             flex-wrap: wrap;
         }
         .inv-status-banner {
-            font-size: 0.82rem;
+            font-size: var(--text-sm);
             min-height: 1.25rem;
             color: var(--accent);
             font-weight: 600;
@@ -453,14 +453,14 @@
         }
         .inv-status-banner.is-success {
             padding: 0.55rem 0.8rem;
-            border-radius: 10px;
+            border-radius: var(--radius-md);
             background: rgba(47, 94, 70, 0.12);
             border: 1px solid rgba(47, 94, 70, 0.28);
             color: #2f5e46;
         }
         .inv-status-banner.is-error {
             padding: 0.55rem 0.8rem;
-            border-radius: 10px;
+            border-radius: var(--radius-md);
             background: rgba(180, 35, 24, 0.1);
             border: 1px solid rgba(180, 35, 24, 0.26);
             color: #b42318;
@@ -479,17 +479,17 @@
         }
         .inv-delivery-head h2 {
             margin: 0;
-            font-size: 1.05rem;
+            font-size: var(--text-md);
             color: var(--ink);
         }
         .inv-count-pill {
             display: inline-flex;
             align-items: center;
             padding: 0.22rem 0.68rem;
-            border-radius: 999px;
+            border-radius: var(--radius-pill);
             background: var(--surface-soft);
             border: 1px solid var(--border);
-            font-size: 0.78rem;
+            font-size: var(--text-xs);
             font-weight: 700;
             color: var(--muted);
         }
@@ -502,8 +502,8 @@
             padding: 1.15rem 0.85rem;
             text-align: center;
             color: var(--muted);
-            font-size: 0.86rem;
-            border-radius: 12px;
+            font-size: var(--text-base);
+            border-radius: var(--radius-md);
             border: 1px dashed var(--border);
             background: var(--bg);
         }
@@ -514,7 +514,7 @@
             gap: 0.75rem;
             padding: 0.72rem 0.85rem;
             border: 1px solid var(--border);
-            border-radius: 12px;
+            border-radius: var(--radius-md);
             background: var(--bg);
             flex-wrap: wrap;
         }
@@ -528,10 +528,10 @@
             background: #ffffff;
             color: #161310;
             border: 1px solid #e3dbd0;
-            border-radius: 14px;
+            border-radius: var(--radius-lg);
             padding: 1.8rem 1.9rem;
             box-shadow: 0 18px 42px rgba(22, 19, 16, 0.08);
-            font-size: 0.86rem;
+            font-size: var(--text-base);
             line-height: 1.5;
             max-width: 100%;
             overflow-x: auto;
@@ -552,16 +552,16 @@
         .sheet-brand img {
             width: 38px;
             height: 38px;
-            border-radius: 9px;
+            border-radius: var(--radius-md);
         }
         .sheet-brand h2 {
             margin: 0;
             font-family: var(--font-display);
-            font-size: 1.45rem;
+            font-size: var(--text-xl);
             color: #161310;
         }
         .sheet-studio-meta {
-            font-size: 0.78rem;
+            font-size: var(--text-xs);
             color: #4a4037;
             margin-top: 0.15rem;
         }
@@ -569,10 +569,10 @@
         .sheet-doc-type {
             display: inline-block;
             padding: 0.28rem 0.85rem;
-            border-radius: 6px;
+            border-radius: var(--radius-sm);
             background: #161310;
             color: #f6f1ea;
-            font-size: 0.82rem;
+            font-size: var(--text-sm);
             font-weight: 700;
             letter-spacing: 0.08em;
             text-transform: uppercase;
@@ -580,13 +580,13 @@
         .sheet-doc-no {
             margin-top: 0.35rem;
             font-family: var(--font-mono);
-            font-size: 0.78rem;
+            font-size: var(--text-xs);
             color: #3a322b;
         }
         .sheet-customer-box {
             margin: 1rem 0 1.1rem;
             padding: 0.85rem 1rem;
-            border-radius: 10px;
+            border-radius: var(--radius-md);
             background: #faf7f2;
             border: 1px solid #ece3d7;
             display: grid;
@@ -594,7 +594,7 @@
         }
         .sheet-customer-box h4 {
             margin: 0 0 0.2rem;
-            font-size: 0.74rem;
+            font-size: var(--text-xs);
             text-transform: uppercase;
             letter-spacing: 0.08em;
             color: #8a5526;
@@ -610,7 +610,7 @@
             background: #f3ece2;
             border-top: 1px solid #d7cbbd;
             border-bottom: 1px solid #d7cbbd;
-            font-size: 0.75rem;
+            font-size: var(--text-xs);
             color: #2f2822;
             white-space: nowrap;
         }
@@ -625,7 +625,7 @@
             border-top: 2px solid #161310;
             border-bottom: 0;
             font-weight: 700;
-            font-size: 0.96rem;
+            font-size: var(--text-md);
             background: #faf7f2;
         }
 
@@ -636,7 +636,7 @@
                 flex: 1 1 calc(50% - 0.5rem);
                 min-height: 42px;
                 padding: 0.5rem 0.65rem;
-                font-size: 0.8rem;
+                font-size: var(--text-sm);
                 text-align: center;
                 justify-content: center;
             }
@@ -675,7 +675,7 @@
                 padding: 0.9rem;
                 margin-bottom: 0.75rem;
                 border: 1px solid var(--border);
-                border-radius: 14px;
+                border-radius: var(--radius-lg);
                 background: var(--bg);
             }
             .inv-items-table tbody tr.inv-item-row td {
@@ -697,7 +697,7 @@
             .inv-stt-pill {
                 height: auto;
                 min-width: 0;
-                font-size: 0.78rem;
+                font-size: var(--text-xs);
             }
             .inv-items-table tbody tr.inv-item-row td.inv-col-product,
             .inv-items-table tbody tr.inv-item-row td.inv-col-total,
@@ -712,14 +712,14 @@
             .inv-cell-label {
                 display: block;
                 margin-bottom: 0.25rem;
-                font-size: 0.74rem;
+                font-size: var(--text-xs);
                 font-weight: 700;
                 color: var(--muted);
             }
             .inv-items-table input,
             .inv-items-table select {
                 min-height: 44px;
-                font-size: 0.88rem;
+                font-size: var(--text-base);
             }
             .inv-items-table input[data-field="qty"] {
                 text-align: left;
@@ -727,7 +727,7 @@
             .inv-line-total {
                 min-height: 36px;
                 justify-content: flex-start;
-                font-size: 1rem;
+                font-size: var(--text-md);
                 color: var(--accent);
             }
             .inv-delete-row-btn {
@@ -753,7 +753,7 @@
             .invoice-sheet { padding: 1rem; }
             .sheet-head { flex-direction: column; }
             .sheet-doc-meta { text-align: left; }
-            .sheet-table { font-size: 0.76rem; }
+            .sheet-table { font-size: var(--text-xs); }
         }
         @media print {
             header, .dashboard-sidebar, .invoice-page-head, .catalog-setup-panel, #invoiceEditorCard, #deliveryNotesSection {
@@ -778,13 +778,12 @@
     <link rel="stylesheet" href="css/global-footer.css?v=4">
     <script src="js/global-footer.js?v=3" defer></script>
     <link rel="stylesheet" href="css/brand-accessibility.css">
+    <link rel="stylesheet" href="css/brand-components.css">
 </head>
 <body>
     <header>
         <a class="brand" href="./" aria-label="Về trang chủ">
-            <img class="brand-logo" src="photowedding/logo/picflowpro-monogram.svg" alt="">
-            PicflowPro
-        </a>
+            <img class="brand-logo" src="photowedding/logo/picflowpro-monogram.svg" alt=""> <strong class="pf-wordmark">PicFlow</strong> <span class="pf-tenant-name"></span></a>
         <nav class="header-actions" aria-label="Tài khoản và thông báo">
             <div class="notification-wrapper">
                 <button class="button notification-button" id="dashboardNotificationButton" type="button" title="Thông báo" aria-label="Thông báo" aria-expanded="false">
@@ -846,7 +845,7 @@
             </nav>
             <div class="sidebar-account">
                 <span class="sidebar-account-mark" aria-hidden="true">PF</span>
-                <span class="sidebar-account-copy"><strong>PicflowPro</strong><small>Hóa đơn in ảnh</small></span>
+                <span class="sidebar-account-copy"><strong>PicFlow</strong><small>Hóa đơn in ảnh</small></span>
             </div>
         </aside>
 
@@ -862,7 +861,7 @@
                     <button class="button" id="newInvoiceBtn" type="button"><span class="btn-icon" aria-hidden="true">add</span>Tạo phiếu mới</button>
                     <button class="button" id="printInvoiceBtn" type="button"><span class="btn-icon" aria-hidden="true">print</span>In phiếu</button>
                     <button class="button" id="exportInvoicePngBtn" type="button"><span class="btn-icon" aria-hidden="true">image</span>Xuất PNG</button>
-                    <button class="button button-primary" id="exportInvoicePdfBtn" type="button"><span class="btn-icon" aria-hidden="true">picture_as_pdf</span>Xuất PDF</button>
+                    <button class="button pf-secondary" id="exportInvoicePdfBtn" type="button"><span class="btn-icon" aria-hidden="true">picture_as_pdf</span>Xuất PDF</button>
                 </div>
             </section>
 
@@ -878,7 +877,7 @@
                     <input id="newCatName" type="text" placeholder="Tên sản phẩm (VD: Ảnh ép gỗ 20×30)">
                     <input id="newCatPrice" type="number" min="0" step="1000" placeholder="Đơn giá (VNĐ)">
                     <input id="newCatNote" type="text" placeholder="Ghi chú mặc định (tùy chọn)">
-                    <button class="button button-primary" id="addCatalogProductBtn" type="button">＋ Thêm</button>
+                    <button class="button pf-secondary" id="addCatalogProductBtn" type="button"><span class="pf-symbol" aria-hidden="true">add</span> Thêm</button>
                 </div>
                 <div class="catalog-list" id="catalogItemsList"></div>
                 <p class="inv-status-banner" id="catalogStatusMsg" role="status"></p>
@@ -902,12 +901,12 @@
                     </div>
                     <details class="inv-studio-details">
                         <summary>
-                            <span>Thông tin cửa hàng in trên phiếu (PicflowPro Studio)</span>
+                            <span>Thông tin cửa hàng in trên phiếu (PicFlow Studio)</span>
                             <span class="btn-icon" aria-hidden="true">expand_more</span>
                         </summary>
                         <div class="inv-grid">
                             <label class="wide">Tên cửa hàng
-                                <input id="invStudioName" type="text" value="PicflowPro Studio">
+                                <input id="invStudioName" type="text" value="PicFlow Studio">
                             </label>
                             <label class="wide">Địa chỉ cửa hàng
                                 <input id="invStudioAddress" type="text" value="12 Nguyễn Huệ, Quận 1, TP.HCM">
@@ -950,8 +949,8 @@
                             <p class="invoice-section-sub">Chọn sản phẩm đã thiết lập trong từng dòng hoặc chọn “＋ Tạo sản phẩm mới” / bấm “Thêm dòng trống”.</p>
                         </div>
                         <div class="invoice-section-actions">
-                            <button class="button button-primary" type="button" id="addProductRowBtn">＋ Thêm sản phẩm</button>
-                            <button class="button" type="button" id="addBlankRowBtn">＋ Thêm dòng trống</button>
+                            <button class="button pf-secondary" type="button" id="addProductRowBtn"><span class="pf-symbol" aria-hidden="true">add</span> Thêm sản phẩm</button>
+                            <button class="button" type="button" id="addBlankRowBtn"><span class="pf-symbol" aria-hidden="true">add</span> Thêm dòng trống</button>
                         </div>
                     </div>
 
@@ -990,8 +989,8 @@
                             <span class="inv-total-amount" id="formGrandTotalText">0đ</span>
                         </div>
                         <div class="inv-save-actions">
-                            <button class="button" id="deleteCurrentInvoiceBtn" type="button" hidden>🗑️ Xóa phiếu này</button>
-                            <button class="button button-primary" id="saveInvoiceBtn" type="submit">💾 Lưu phiếu</button>
+                            <button class="button" id="deleteCurrentInvoiceBtn" type="button" hidden><span class="pf-symbol" aria-hidden="true">delete</span> Xóa phiếu này</button>
+                            <button class="button button-primary" id="saveInvoiceBtn" type="submit"><span class="pf-symbol" aria-hidden="true">save</span> Lưu phiếu</button>
                         </div>
                     </div>
                     <p class="inv-status-banner" id="invoiceStatusMsg" role="status" aria-live="polite"></p>

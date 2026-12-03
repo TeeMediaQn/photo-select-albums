@@ -17,7 +17,7 @@
 
         const copyright = document.createElement('span');
         copyright.className = 'pf-global-footer-copy';
-        copyright.textContent = `© ${new Date().getFullYear()} PicFlow. Designed & Developed by Thông Trong. All Rights Reserved.`;
+        copyright.textContent = `© ${new Date().getFullYear()} PicFlow Pro. Designed & Developed by Thông Trong. All Rights Reserved.`;
 
         const contact = document.createElement('span');
         contact.className = 'pf-global-footer-contact';

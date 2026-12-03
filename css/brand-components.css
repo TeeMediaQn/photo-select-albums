@@ -1,0 +1,183 @@
+/* Shared presentation for the existing dashboard and form markup. */
+:root body :is(h1, .login-brand-copy h1, .setup-page-heading h1, .invoice-page-head h1, .heading h1) {
+    font: var(--fw-semibold) var(--text-3xl)/var(--lh-tight) var(--font-display);
+    letter-spacing: -.01em;
+}
+
+:root body :is(h2, h3) {
+    font-family: var(--font-sans);
+    font-weight: var(--fw-semibold);
+}
+
+:root body :is(.tm-hero-title, #customerAlbumTitle) {
+    font-size: var(--text-hero);
+}
+
+.pf-wordmark {
+    font: var(--fw-semibold) var(--text-xl)/1 var(--font-display);
+}
+
+.pf-tenant-name {
+    max-inline-size: min(24vw, 12rem);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font: var(--fw-medium) var(--text-xs)/var(--lh-base) var(--font-sans);
+    color: var(--text-muted);
+}
+
+.pf-tenant-name:empty { display: none; }
+
+.pf-symbol,
+.status-pill::before,
+.setup-status-pill::before {
+    display: inline-block;
+    flex: 0 0 auto;
+    font: normal var(--text-md)/1 var(--font-icon);
+    font-feature-settings: "liga";
+    letter-spacing: normal;
+    text-transform: none;
+    white-space: nowrap;
+    vertical-align: -.12em;
+}
+
+body :is(.page-heading, .invoice-page-head, .setup-page-heading, main .heading):not([hidden]) {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+}
+
+body :is(.eyebrow, .setup-eyebrow) {
+    margin-block: 0 var(--space-1);
+    color: var(--gold-ink);
+    font: var(--fw-semibold) var(--text-xs)/var(--lh-base) var(--font-sans);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+
+:root body :is(.summary-label, .setup-summary-label, .stat-label, .kpi-label) {
+    font: var(--fw-medium) var(--text-sm)/var(--lh-base) var(--font-sans);
+    color: var(--text-muted);
+}
+
+:root body :is(.summary-value, .setup-summary-value, .stat-value, .kpi-value) {
+    font: var(--fw-semibold) var(--text-2xl)/1.05 var(--font-display);
+    white-space: normal;
+    font-variant-numeric: lining-nums tabular-nums;
+}
+
+.summary-card::before { display: none; }
+:root body .setup-summary-card { border-top-width: 1px; }
+:root body .setup-summary-value.is-small {
+    font: var(--fw-semibold) var(--text-md)/var(--lh-base) var(--font-sans);
+}
+
+:root body :is(.button, .btn, .setup-btn):not([hidden]) {
+    box-sizing: border-box;
+    min-height: var(--control-h);
+    border-radius: var(--radius-md);
+    font: var(--fw-semibold) var(--text-base)/1.2 var(--font-sans);
+    box-shadow: none;
+}
+
+:root body :is(.button, .btn, .setup-btn):is(:hover, :focus-visible, :active) {
+    box-shadow: none;
+}
+
+html:root body :is(.button-primary, .btn-primary, .setup-btn.is-primary):not(:disabled, .pf-secondary, [data-open-studio]) {
+    color: var(--on-gold);
+    background: var(--gold);
+    border-color: var(--gold);
+}
+
+html:root body :is(.button-primary, .btn-primary, .setup-btn.is-primary):hover:not(:disabled, .pf-secondary, [data-open-studio]) {
+    color: var(--on-gold);
+    background: var(--gold-hover);
+    border-color: var(--gold-hover);
+}
+
+html:root body :is(.pf-secondary, [data-open-studio], .button:not(.button-primary, .button-ghost, .button-danger), .btn-secondary, .setup-btn:not(.is-primary, .is-danger)):not(:disabled) {
+    color: var(--text);
+    background: var(--surface);
+    border-color: var(--border-input);
+}
+
+html:root body :is(.pf-secondary, [data-open-studio], .button:not(.button-primary, .button-ghost, .button-danger), .btn-secondary, .setup-btn:not(.is-primary, .is-danger)):hover:not(:disabled) {
+    background: var(--surface-soft);
+}
+
+:root body :is(button, input, select, textarea):disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+:root body :is(input:not([type]), input:is([type="text"], [type="email"], [type="password"], [type="search"], [type="tel"], [type="url"], [type="number"], [type="date"], [type="time"]), select, textarea) {
+    box-sizing: border-box;
+    min-height: var(--control-h);
+    border-radius: var(--radius-md);
+    color: var(--text);
+    background-color: var(--surface);
+    font: var(--fw-regular) var(--text-base)/var(--lh-base) var(--font-sans);
+}
+
+:root body :is(input, textarea)::placeholder {
+    color: var(--text-subtle);
+    opacity: 1;
+}
+
+:root body :is(.status-pill, .setup-status-pill) {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    border-radius: var(--radius-pill);
+    font: var(--fw-semibold) var(--text-xs)/var(--lh-base) var(--font-sans);
+    color: var(--text-muted);
+    background: var(--surface-soft);
+}
+
+:root body :is(.status-pill.is-active, .setup-status-pill.is-saved) {
+    color: var(--success);
+    background: var(--success-bg);
+}
+
+:root body .status-pill.is-locked {
+    color: var(--danger);
+    background: var(--danger-bg);
+}
+
+:root body .setup-status-pill.is-dirty {
+    color: var(--warning);
+    background: var(--warning-bg);
+}
+
+.status-pill::before, .setup-status-pill::before { content: "info" / ""; }
+:is(.status-pill.is-active, .setup-status-pill.is-saved)::before { content: "check_circle" / ""; }
+.status-pill.is-locked::before { content: "lock" / ""; }
+.setup-status-pill.is-dirty::before { content: "pending" / ""; }
+
+/* The browser preview keeps payment amounts and table numbers in the body face. */
+:root body :is(.sheet-table .num, .inv-stt-pill, .inv-line-total, .inv-total-amount, .inv-items-table input[data-field="qty"], .inv-items-table input[data-field="price"], table td.num) {
+    font-family: var(--font-sans);
+    font-weight: var(--fw-semibold);
+}
+
+/* A nested strong element otherwise uses the browser's relative bolder weight. */
+body :is(strong, b) { font-weight: var(--fw-bold); }
+body small { font-size: var(--text-xs); }
+
+.report-chart text { font-size: var(--text-xs); }
+
+@media (min-width: 960px) {
+    .setup-page-heading > :first-child { flex: 1 1 20rem; }
+    .setup-heading-actions { flex: 0 1 auto; }
+}
+
+@media (max-width: 640px) {
+    :root body :is(h1, .login-brand-copy h1, .setup-page-heading h1, .invoice-page-head h1, .heading h1) { font-size: var(--text-2xl); }
+    :root body :is(.tm-hero-title, #customerAlbumTitle) { font-size: var(--text-hero); }
+    body :is(.page-heading, .invoice-page-head, .setup-page-heading) {
+        align-items: flex-start;
+    }
+}

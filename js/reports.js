@@ -57,7 +57,7 @@
             const y = padTop + chartH * (1 - ratio);
             const valLabel = `${Math.round((maxVal * ratio) / 1000000)}tr`;
             return `<line x1="${padLeft}" y1="${y}" x2="${width - padRight}" y2="${y}" stroke="var(--border)" stroke-dasharray="${ratio === 0 ? '0' : '3 4'}" />
-                    <text x="${padLeft - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="var(--muted)">${valLabel}</text>`;
+                    <text x="${padLeft - 8}" y="${y + 4}" text-anchor="end" style="font-size:var(--text-xs)" fill="var(--muted)">${valLabel}</text>`;
         }).join('');
 
         const barsSvg = buckets.map((b, idx) => {
@@ -69,7 +69,7 @@
             return `<g class="report-chart-group" data-idx="${idx}">
                 <rect class="report-chart-bar" x="${cx - barW - 3}" y="${revY}" width="${barW}" height="${revH}" rx="4" fill="var(--text)" />
                 <rect class="report-chart-bar" x="${cx + 3}" y="${depY}" width="${barW}" height="${depH}" rx="4" fill="var(--accent)" />
-                <text x="${cx}" y="${height - 10}" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--muted)">${b.label}</text>
+                <text x="${cx}" y="${height - 10}" text-anchor="middle" style="font-size:var(--text-xs)" font-weight="600" fill="var(--muted)">${b.label}</text>
             </g>`;
         }).join('');
 

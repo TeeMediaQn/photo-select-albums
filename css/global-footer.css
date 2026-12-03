@@ -8,7 +8,7 @@
     border-top: 1px solid #eaeaea;
     background: #fff;
     color: #656565;
-    font: 400 11px/1.4 system-ui, sans-serif;
+    font: 400 var(--text-xs)/1.4 var(--font-sans);
     text-align: right;
 }
 

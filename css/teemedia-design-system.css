@@ -36,8 +36,8 @@
     --tm-text-h1: clamp(2.1rem, 4.2vw, 3.6rem);
     --tm-text-h2: clamp(1.65rem, 3vw, 2.5rem);
     --tm-text-h3: clamp(1.25rem, 2vw, 1.65rem);
-    --tm-text-body: 0.98rem;
-    --tm-text-meta: 0.72rem;
+    --tm-text-body: var(--text-md);
+    --tm-text-meta: var(--text-xs);
 
     /* Spacing & Rhythm */
     --tm-container-max: 1420px;

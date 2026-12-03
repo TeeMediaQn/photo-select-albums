@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Đăng nhập hệ thống quản lý album và chọn ảnh PicflowPro.">
     <link rel="icon" type="image/svg+xml" href="photowedding/logo/picflowpro-monogram.svg">
-    <title>Đăng nhập - PicflowPro</title>
+    <title>Đăng nhập - PicFlow Pro</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <script src="js/theme-init.js?v=20261201fix2"></script>
@@ -26,7 +26,7 @@
             grid-template-columns: 1.08fr 1fr;
             overflow: hidden;
             border: 1px solid var(--border);
-            border-radius: 24px;
+            border-radius: var(--radius-lg);
             background: var(--surface);
             box-shadow: var(--shadow-lg);
         }
@@ -71,7 +71,7 @@
             align-items: center;
             gap: .7rem;
             font-family: var(--font-display);
-            font-size: 1.45rem;
+            font-size: var(--text-xl);
             font-weight: 700;
             letter-spacing: -.01em;
             text-decoration: none;
@@ -81,7 +81,7 @@
             width: 36px;
             height: 36px;
             object-fit: contain;
-            border-radius: 9px;
+            border-radius: var(--radius-md);
             box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
         }
         .login-brand-copy {
@@ -91,7 +91,7 @@
         .login-brand-copy h1 {
             margin: 1.4rem 0 .8rem;
             font-family: var(--font-display);
-            font-size: clamp(2.05rem, 3.4vw, 2.8rem);
+            font-size: var(--text-3xl);
             font-weight: 700;
             line-height: 1.08;
             letter-spacing: -0.02em;
@@ -100,7 +100,7 @@
         .login-brand-copy p {
             margin: 0;
             color: rgba(245, 245, 247, 0.72);
-            font-size: .88rem;
+            font-size: var(--text-base);
             line-height: 1.65;
         }
         .login-highlights {
@@ -112,12 +112,12 @@
         }
         .login-highlight {
             padding: .78rem 1rem;
-            border-radius: 12px;
+            border-radius: var(--radius-md);
             border: 1px solid rgba(255, 255, 255, 0.09);
             background: rgba(255, 255, 255, 0.04);
             backdrop-filter: blur(8px);
             color: #ECEAE4;
-            font-size: .8rem;
+            font-size: var(--text-sm);
             line-height: 1.45;
         }
         .login-form-side {
@@ -130,7 +130,7 @@
             display: flex;
             gap: .35rem;
             padding: .3rem;
-            border-radius: 12px;
+            border-radius: var(--radius-md);
             background: var(--surface-soft);
             border: 1px solid var(--border);
             margin-bottom: 1.35rem;
@@ -139,11 +139,11 @@
             flex: 1;
             min-height: 38px;
             border: 0;
-            border-radius: 9px;
+            border-radius: var(--radius-md);
             background: transparent;
             color: var(--muted);
             font-weight: 600;
-            font-size: .82rem;
+            font-size: var(--text-sm);
             cursor: pointer;
             transition: background-color .18s ease, color .18s ease, box-shadow .18s ease;
         }
@@ -163,7 +163,7 @@
             display: grid;
             gap: .35rem;
             color: var(--text);
-            font-size: .78rem;
+            font-size: var(--text-xs);
             font-weight: 600;
         }
         .login-form input[type="text"],
@@ -174,11 +174,11 @@
             min-height: 44px;
             padding: .65rem .85rem;
             border: 1px solid var(--border-strong);
-            border-radius: 10px;
+            border-radius: var(--radius-md);
             color: var(--text);
             background: var(--bg);
             font: inherit;
-            font-size: .88rem;
+            font-size: var(--text-base);
             outline: none;
             transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease;
         }
@@ -192,7 +192,7 @@
             align-items: center;
             justify-content: space-between;
             gap: .5rem;
-            font-size: .78rem;
+            font-size: var(--text-xs);
         }
         .login-remember {
             display: inline-flex !important;
@@ -216,7 +216,7 @@
             align-items: center;
             gap: .65rem;
             color: var(--muted);
-            font-size: .75rem;
+            font-size: var(--text-xs);
             margin: .2rem 0;
         }
         .login-divider::before,
@@ -229,7 +229,7 @@
         .login-status {
             min-height: 1.3rem;
             margin: .8rem 0 0;
-            font-size: .82rem;
+            font-size: var(--text-sm);
             line-height: 1.45;
             color: var(--muted);
         }
@@ -238,7 +238,7 @@
         .login-active-session {
             padding: 1rem;
             border: 1px solid var(--border);
-            border-radius: 14px;
+            border-radius: var(--radius-lg);
             background: var(--surface-soft);
             margin-bottom: 1rem;
             display: none;
@@ -259,16 +259,17 @@
     <link rel="stylesheet" href="css/global-footer.css?v=4">
     <script src="js/global-footer.js?v=3" defer></script>
     <link rel="stylesheet" href="css/brand-accessibility.css">
+    <link rel="stylesheet" href="css/brand-components.css">
 </head>
 <body class="pf-centered-page">
     <main class="login-shell">
         <section class="login-brand-side">
             <a class="login-brand-top" href="./">
                 <img src="photowedding/logo/picflowpro-monogram.svg" alt="">
-                <span>PicflowPro</span>
+                <span>PicFlow Pro</span>
             </a>
             <div class="login-brand-copy">
-                <h1>Nền tảng Quản trị PicflowPro</h1>
+                <h1>Nền tảng Quản trị PicFlow Pro</h1>
                 <p>Không gian làm việc chuyên nghiệp dành cho Studio và Quản trị viên để quản lý album ảnh cưới, đồng bộ danh sách ảnh khách chọn và vận hành studio.</p>
                 <div class="login-highlights">
                     <div class="login-highlight"><span class="btn-icon" aria-hidden="true">lock</span><span>Phân quyền độc lập, an toàn giữa các Studio</span></div>
@@ -276,14 +277,14 @@
                     <div class="login-highlight"><span class="btn-icon" aria-hidden="true">receipt_long</span><span>Quản lý hợp đồng, hóa đơn in ảnh, báo cáo &amp; lọc file từ máy tính</span></div>
                 </div>
             </div>
-            <p style="margin:1.5rem 0 0;font-size:.76rem;color:rgba(247,243,234,.68);">Hệ thống hỗ trợ đa Studio. Liên hệ quản trị viên PicflowPro nếu cần cấp tài khoản hoặc hỗ trợ kỹ thuật.</p>
+            <p style="margin:1.5rem 0 0;font-size:var(--text-xs);color:rgba(247,243,234,.68);">Hệ thống hỗ trợ đa Studio. Liên hệ quản trị viên PicFlow Pro nếu cần cấp tài khoản hoặc hỗ trợ kỹ thuật.</p>
         </section>
 
         <section class="login-form-side">
             <div class="login-active-session" id="activeSessionBox">
                 <div>
                     <strong id="activeSessionName">Đang đăng nhập</strong>
-                    <div id="activeSessionEmail" style="font-size:.8rem;color:var(--muted);"></div>
+                    <div id="activeSessionEmail" style="font-size:var(--text-sm);color:var(--muted);"></div>
                 </div>
                 <div style="display:flex;gap:.5rem;flex-wrap:wrap;">
                     <a class="button button-primary" id="continueDashboardBtn" href="albums">Vào Album gần đây →</a>
@@ -306,7 +307,7 @@
                 <label>Mật khẩu
                     <div style="position:relative;display:flex;align-items:center;">
                         <input id="loginPassword" name="password" type="password" required autocomplete="current-password" placeholder="Nhập mật khẩu" style="padding-right:2.75rem;">
-                        <button type="button" id="toggleLoginPasswordBtn" aria-label="Hiện hoặc ẩn mật khẩu" style="position:absolute;right:.45rem;border:0;background:transparent;color:var(--muted);cursor:pointer;display:grid;place-items:center;width:34px;height:34px;border-radius:8px;">
+                        <button type="button" id="toggleLoginPasswordBtn" aria-label="Hiện hoặc ẩn mật khẩu" style="position:absolute;right:.45rem;border:0;background:transparent;color:var(--muted);cursor:pointer;display:grid;place-items:center;width:34px;height:34px;border-radius:var(--radius-sm);">
                             <span class="btn-icon" aria-hidden="true">visibility</span>
                         </button>
                     </div>

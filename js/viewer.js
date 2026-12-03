@@ -319,7 +319,7 @@
                         <div style="font-size: 2.2rem; margin-bottom: .6rem;">📂</div>
                         <h3 style="margin: 0 0 .5rem; font-size: 1.12rem; font-weight: 700; color: var(--text);">Thư mục Google Drive chưa có ảnh</h3>
                         <p style="margin: 0 0 1.2rem; font-size: .88rem; line-height: 1.6; color: var(--muted);">Thư mục này hiện đang trống hoặc toàn bộ ảnh đã bị xóa khỏi Google Drive. Hãy thêm ảnh mới vào Drive rồi bấm <strong>Đồng bộ Drive</strong>.</p>
-                        <button type="button" class="button button-primary" id="viewerRetrySyncEmptyBtn" style="padding: .6rem 1.2rem;">🔄 Đồng bộ Drive ngay</button>
+                        <button type="button" class="button button-primary" id="viewerRetrySyncEmptyBtn" style="padding: .6rem 1.2rem;"><span class="pf-symbol" aria-hidden="true">sync</span> Đồng bộ Drive ngay</button>
                     </div>
                 `;
                 document.getElementById('viewerRetrySyncEmptyBtn')?.addEventListener('click', () => {
@@ -368,7 +368,7 @@
                         <button type="button" class="button button-primary" id="viewerRetrySyncBtn" style="padding: .65rem 1.25rem; font-weight: 700;">
                             🔄 Kiểm tra & Đồng bộ lại
                         </button>
-                        ${isNotFound ? `<button type="button" class="button" id="viewerDeleteBrokenAlbumBtn" style="padding: .65rem 1.25rem; color: #dc2626; border-color: rgba(220,38,38,.35);">🗑️ Xóa album này</button>` : ''}
+                        ${isNotFound ? `<button type="button" class="button" id="viewerDeleteBrokenAlbumBtn" style="padding: .65rem 1.25rem; color: #dc2626; border-color: rgba(220,38,38,.35);"><span class="pf-symbol" aria-hidden="true">delete</span> Xóa album này</button>` : ''}
                         <button type="button" class="button" id="viewerOpenSettingsBtn" style="padding: .65rem 1.25rem;">
                             ⚙️ Cài đặt Google Drive API Key
                         </button>

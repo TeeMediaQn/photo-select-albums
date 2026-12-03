@@ -37,9 +37,9 @@
                 <div class="album-settings">
                     <button class="button album-settings-button" type="button" aria-label="Cài đặt album" aria-expanded="false">⚙</button>
                     <div class="album-settings-menu" role="menu">
-                        <button class="button album-action share-album-button" type="button" data-album-index="${index}" role="menuitem">🔗 Chia sẻ</button>
-                        <button class="button album-action permission-toggle ${isAllowed ? 'is-allowed' : ''}" type="button" data-album-index="${index}" aria-pressed="${isAllowed}" role="menuitem">${isAllowed ? '✅ Cho khách tải' : '🔒 Không cho tải'}</button>
-                        <button class="button album-action delete-album-button" type="button" data-album-index="${index}" role="menuitem">🗑️ Xóa album</button>
+                        <button class="button album-action share-album-button" type="button" data-album-index="${index}" role="menuitem"><span class="pf-symbol" aria-hidden="true">link</span> Chia sẻ</button>
+                        <button class="button album-action permission-toggle ${isAllowed ? 'is-allowed' : ''}" type="button" data-album-index="${index}" aria-pressed="${isAllowed}" role="menuitem">${isAllowed ? '<span class="pf-symbol" aria-hidden="true">check_circle</span> Cho khách tải' : '<span class="pf-symbol" aria-hidden="true">lock</span> Không cho tải'}</button>
+                        <button class="button album-action delete-album-button" type="button" data-album-index="${index}" role="menuitem"><span class="pf-symbol" aria-hidden="true">delete</span> Xóa album</button>
                     </div>
                 </div>
                 <div>

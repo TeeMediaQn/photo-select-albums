@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, ">
     <meta name="description" content="Báo cáo tổng hợp doanh thu, album và hoạt động studio PicflowPro.">
     <link rel="icon" type="image/svg+xml" href="photowedding/logo/picflowpro-monogram.svg">
-    <title>Báo cáo studio - PicflowPro</title>
+    <title>Báo cáo studio - PicFlow Pro</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <script src="js/theme-init.js?v=20261201qa1"></script>
@@ -17,30 +17,30 @@
     <link rel="stylesheet" href="css/responsive.css?v=20261130a">
     <style>
         .reports-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem; margin-top: 1.25rem; }
-        .report-panel { min-width: 0; overflow-x: auto; padding: 1.35rem; border: 1px solid var(--border); border-radius: 18px; background: var(--surface); box-shadow: var(--shadow); }
+        .report-panel { min-width: 0; overflow-x: auto; padding: 1.35rem; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow); }
         .report-panel.is-full { grid-column: 1 / -1; }
         .report-panel-head { display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap; margin-bottom: 1rem; }
-        .report-panel h2 { margin: 0; font-size: 1rem; font-weight: 700; }
-        .report-legend { display: inline-flex; align-items: center; gap: 1rem; font-size: .76rem; color: var(--muted); font-weight: 600; }
+        .report-panel h2 { margin: 0; font-size: var(--text-md); font-weight: 700; }
+        .report-legend { display: inline-flex; align-items: center; gap: 1rem; font-size: var(--text-xs); color: var(--muted); font-weight: 600; }
         .report-legend-item { display: inline-flex; align-items: center; gap: .38rem; }
-        .report-legend-dot { width: 10px; height: 10px; border-radius: 3px; }
+        .report-legend-dot { width: 10px; height: 10px; border-radius: var(--radius-sm); }
         .report-chart-wrap { position: relative; width: 100%; min-height: 220px; }
         .report-chart-svg { width: 100%; height: 220px; display: block; overflow: visible; }
         .report-chart-bar { transition: opacity .18s ease, transform .18s ease; cursor: pointer; }
         .report-chart-bar:hover { opacity: .82; }
-        .report-chart-tooltip { position: absolute; pointer-events: none; padding: .5rem .7rem; border-radius: 10px; background: #141417; color: #FFFFFF; font-size: .74rem; line-height: 1.45; box-shadow: 0 10px 26px rgba(0,0,0,.28); opacity: 0; transform: translate(-50%, -8px); transition: opacity .15s ease; z-index: 10; white-space: nowrap; }
+        .report-chart-tooltip { position: absolute; pointer-events: none; padding: .5rem .7rem; border-radius: var(--radius-md); background: #141417; color: #FFFFFF; font-size: var(--text-xs); line-height: 1.45; box-shadow: 0 10px 26px rgba(0,0,0,.28); opacity: 0; transform: translate(-50%, -8px); transition: opacity .15s ease; z-index: 10; white-space: nowrap; }
         .report-chart-tooltip.is-visible { opacity: 1; }
         .report-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .95rem; margin-bottom: 1.4rem; }
         .report-kpis .summary-card { min-width: 0; overflow: hidden; padding: 1.05rem 1.1rem; }
-        .report-kpis .summary-value { font-size: clamp(1.15rem, 1.5vw, 1.55rem); line-height: 1.25; white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; }
+        .report-kpis .summary-value { font-size: var(--text-xl); line-height: 1.25; white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; }
         .report-bars { display: grid; gap: .75rem; }
         .report-bar-row { display: grid; gap: .3rem; }
-        .report-bar-head { display: flex; justify-content: space-between; font-size: .8rem; font-weight: 700; }
-        .report-bar-track { height: 10px; border-radius: 99px; background: var(--surface-soft); overflow: hidden; }
+        .report-bar-head { display: flex; justify-content: space-between; font-size: var(--text-sm); font-weight: 700; }
+        .report-bar-track { height: 10px; border-radius: var(--radius-pill); background: var(--surface-soft); overflow: hidden; }
         .report-bar-fill { height: 100%; border-radius: inherit; background: var(--accent); transition: width .3s ease; }
-        .report-table { width: 100%; border-collapse: collapse; font-size: .79rem; }
+        .report-table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
         .report-table th, .report-table td { padding: .58rem .38rem; border-bottom: 1px solid var(--border); text-align: left; }
-        .report-table th { color: var(--muted); font-size: .7rem; text-transform: uppercase; white-space: nowrap; }
+        .report-table th { color: var(--muted); font-size: var(--text-xs); text-transform: uppercase; white-space: nowrap; }
         .report-table th:nth-child(3), .report-table th:nth-child(4),
         .report-table td:nth-child(3), .report-table td:nth-child(4) { text-align: right; white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; }
         .report-table td:first-child { white-space: nowrap; }
@@ -55,13 +55,12 @@
     <link rel="stylesheet" href="css/global-footer.css?v=4">
     <script src="js/global-footer.js?v=3" defer></script>
     <link rel="stylesheet" href="css/brand-accessibility.css">
+    <link rel="stylesheet" href="css/brand-components.css">
 </head>
 <body>
     <header>
         <a class="brand" href="./" aria-label="Về trang chủ">
-            <img class="brand-logo" src="photowedding/logo/picflowpro-monogram.svg" alt="">
-            PicflowPro
-        </a>
+            <img class="brand-logo" src="photowedding/logo/picflowpro-monogram.svg" alt=""> <strong class="pf-wordmark">PicFlow</strong> <span class="pf-tenant-name"></span></a>
         <nav class="header-actions" aria-label="Tài khoản và thông báo">
             <div class="notification-wrapper">
                 <button class="button notification-button" id="dashboardNotificationButton" type="button" title="Thông báo" aria-label="Thông báo" aria-expanded="false">
@@ -123,7 +122,7 @@
             </nav>
             <div class="sidebar-account">
                 <span class="sidebar-account-mark" aria-hidden="true">PF</span>
-                <span class="sidebar-account-copy"><strong>PicflowPro</strong><small>Không gian làm việc</small></span>
+                <span class="sidebar-account-copy"><strong>PicFlow</strong><small>Không gian làm việc</small></span>
             </div>
         </aside>
 

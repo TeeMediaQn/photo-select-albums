@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, ">
     <meta name="description" content="Quản lý danh sách khách hàng studio trên PicflowPro.">
     <link rel="icon" type="image/svg+xml" href="photowedding/logo/picflowpro-monogram.svg">
-    <title>Quản lý khách hàng - PicflowPro</title>
+    <title>Quản lý khách hàng - PicFlow Pro</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <script src="js/theme-init.js?v=20261201qa1"></script>
@@ -17,37 +17,37 @@
     <link rel="stylesheet" href="css/responsive.css?v=20261130a">
     <style>
         .crm-toolbar { display: flex; align-items: center; justify-content: space-between; gap: .8rem; margin: 0 0 1rem; flex-wrap: wrap; }
-        .crm-toolbar h2 { margin: 0; font-size: 1.05rem; }
+        .crm-toolbar h2 { margin: 0; font-size: var(--text-md); }
         .crm-filters { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
         .crm-search, .crm-filter, .crm-form input, .crm-form select, .crm-form textarea {
-            min-height: 42px; padding: .65rem .8rem; border: 1px solid var(--border); border-radius: 10px;
-            color: var(--text); background: var(--surface); font: inherit; font-size: .85rem; outline: none;
+            min-height: 42px; padding: .65rem .8rem; border: 1px solid var(--border); border-radius: var(--radius-md);
+            color: var(--text); background: var(--surface); font: inherit; font-size: var(--text-base); outline: none;
         }
         .crm-search { width: min(300px, 60vw); }
         .crm-form textarea { min-height: 76px; resize: vertical; }
         .crm-search:focus, .crm-filter:focus, .crm-form input:focus, .crm-form select:focus, .crm-form textarea:focus {
             border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 14%, transparent);
         }
-        .crm-table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 15px; background: var(--surface); box-shadow: 0 10px 24px rgba(63, 80, 69, .05); }
+        .crm-table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); box-shadow: 0 10px 24px rgba(63, 80, 69, .05); }
         .crm-table { width: 100%; border-collapse: collapse; text-align: left; }
-        .crm-table th { padding: .85rem 1rem; color: var(--muted); background: var(--surface-soft); font-size: .73rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; white-space: nowrap; }
-        .crm-table td { padding: .85rem 1rem; border-top: 1px solid var(--border); color: var(--text); font-size: .84rem; vertical-align: middle; }
+        .crm-table th { padding: .85rem 1rem; color: var(--muted); background: var(--surface-soft); font-size: var(--text-xs); font-weight: 700; letter-spacing: .07em; text-transform: uppercase; white-space: nowrap; }
+        .crm-table td { padding: .85rem 1rem; border-top: 1px solid var(--border); color: var(--text); font-size: var(--text-sm); vertical-align: middle; }
         .crm-table tbody tr:hover { background: color-mix(in srgb, var(--surface-soft) 55%, transparent); }
-        .crm-badge { display: inline-flex; align-items: center; gap: .35rem; padding: .28rem .6rem; border-radius: 99px; font-size: .73rem; font-weight: 700; white-space: nowrap; }
+        .crm-badge { display: inline-flex; align-items: center; gap: .35rem; padding: .28rem .6rem; border-radius: var(--radius-pill); font-size: var(--text-xs); font-weight: 700; white-space: nowrap; }
         .crm-badge.lead { color: #1d4ed8; background: rgba(59, 130, 246, .12); }
         .crm-badge.confirmed { color: #8a5a00; background: rgba(245, 158, 11, .14); }
         .crm-badge.shooting { color: #7e22ce; background: rgba(147, 51, 234, .12); }
         .crm-badge.completed { color: #237a50; background: rgba(35, 122, 80, .12); }
         .crm-actions { display: flex; gap: .4rem; flex-wrap: wrap; }
-        .crm-actions .button { min-height: 34px; padding: .38rem .62rem; font-size: .71rem; }
+        .crm-actions .button { min-height: 34px; padding: .38rem .62rem; font-size: var(--text-xs); }
         .crm-empty { padding: 2.5rem 1rem !important; text-align: center; color: var(--muted); }
-        .crm-dialog { width: min(540px, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); padding: 0; overflow: auto; border: 1px solid var(--border); border-radius: 18px; color: var(--text); background: var(--surface); box-shadow: var(--shadow); }
+        .crm-dialog { width: min(540px, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); padding: 0; overflow: auto; border: 1px solid var(--border); border-radius: var(--radius-lg); color: var(--text); background: var(--surface); box-shadow: var(--shadow); }
         .crm-dialog::backdrop { background: rgba(15, 23, 42, .5); backdrop-filter: blur(5px); }
         .crm-dialog-inner { padding: 1.35rem; }
         .crm-dialog-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
-        .crm-dialog-header h2 { margin: 0; font-size: 1.15rem; }
+        .crm-dialog-header h2 { margin: 0; font-size: var(--text-lg); }
         .crm-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
-        .crm-form label { display: grid; gap: .32rem; color: var(--muted); font-size: .72rem; font-weight: 700; }
+        .crm-form label { display: grid; gap: .32rem; color: var(--muted); font-size: var(--text-xs); font-weight: 700; }
         .crm-form label.wide { grid-column: 1 / -1; }
         .crm-form-actions { display: flex; justify-content: flex-end; gap: .5rem; margin-top: 1rem; }
         @media (max-width: 640px) {
@@ -63,13 +63,12 @@
     <link rel="stylesheet" href="css/global-footer.css?v=4">
     <script src="js/global-footer.js?v=3" defer></script>
     <link rel="stylesheet" href="css/brand-accessibility.css">
+    <link rel="stylesheet" href="css/brand-components.css">
 </head>
 <body>
     <header>
         <a class="brand" href="./" aria-label="Về trang chủ">
-            <img class="brand-logo" src="photowedding/logo/picflowpro-monogram.svg" alt="">
-            PicflowPro
-        </a>
+            <img class="brand-logo" src="photowedding/logo/picflowpro-monogram.svg" alt=""> <strong class="pf-wordmark">PicFlow</strong> <span class="pf-tenant-name"></span></a>
         <nav class="header-actions" aria-label="Tài khoản và thông báo">
             <div class="notification-wrapper">
                 <button class="button notification-button" id="dashboardNotificationButton" type="button" title="Thông báo" aria-label="Thông báo" aria-expanded="false">
@@ -131,7 +130,7 @@
             </nav>
             <div class="sidebar-account">
                 <span class="sidebar-account-mark" aria-hidden="true">PF</span>
-                <span class="sidebar-account-copy"><strong>PicflowPro</strong><small>Không gian làm việc</small></span>
+                <span class="sidebar-account-copy"><strong>PicFlow</strong><small>Không gian làm việc</small></span>
             </div>
         </aside>
 
@@ -142,7 +141,7 @@
                     <h1>Quản lý khách hàng</h1>
                     <p>Theo dõi thông tin cặp đôi, lịch chụp dự kiến, giá trị gói dịch vụ và tạo nhanh hợp đồng.</p>
                 </div>
-                <button class="button button-primary" id="addCustomerBtn" type="button">＋ Thêm khách hàng</button>
+                <button class="button button-primary" id="addCustomerBtn" type="button"><span class="pf-symbol" aria-hidden="true">add</span> Thêm khách hàng</button>
             </section>
 
             <section class="dashboard-summary" aria-label="Tổng quan khách hàng">

@@ -25,7 +25,7 @@ html:has(body.pf-has-shell)::-webkit-scrollbar-track {
 
 html:has(body.pf-has-shell)::-webkit-scrollbar-thumb {
     background: rgba(20, 20, 23, 0.18);
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
 }
 
 html:has(body.pf-has-shell)::-webkit-scrollbar-thumb:hover {
@@ -94,7 +94,7 @@ body.pf-has-shell .pf-brand {
     padding: 0 !important;
     color: var(--text, #1A1915) !important;
     font-family: var(--font-display) !important;
-    font-size: 1.58rem !important;
+    font-size: var(--text-xl) !important;
     font-weight: 600 !important;
     letter-spacing: -0.01em !important;
     line-height: 1.1 !important;
@@ -119,7 +119,7 @@ body.pf-has-shell .pf-brand-logo {
     margin: 0 !important;
     padding: 0 !important;
     object-fit: contain !important;
-    border-radius: 9px !important;
+    border-radius: var(--radius-md) !important;
     background: #141417 !important;
     box-shadow: 0 4px 12px rgba(20, 20, 23, 0.16) !important;
 }
@@ -175,7 +175,7 @@ body[data-theme="dark"].pf-has-shell .pf-notif-btn {
 
 body.pf-has-shell .pf-notif-btn .btn-icon {
     font-family: var(--font-icon) !important;
-    font-size: 1.15rem !important;
+    font-size: var(--text-lg) !important;
     line-height: 1 !important;
 }
 
@@ -188,7 +188,7 @@ body.pf-has-shell .pf-user-panel {
     margin: 0 !important;
     padding: 0.3rem 0.85rem 0.3rem 0.42rem !important;
     border: 1px solid rgba(26, 25, 21, 0.14) !important;
-    border-radius: 999px !important;
+    border-radius: var(--radius-pill) !important;
     background: var(--surface, #FFFFFF) !important;
     box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06) !important;
     cursor: pointer !important;
@@ -219,7 +219,7 @@ body.pf-has-shell .pf-user-panel .account-avatar {
 body.pf-has-shell .pf-user-panel .user-meta strong {
     color: var(--text, #1A1915) !important;
     font-family: var(--font-sans) !important;
-    font-size: 0.78rem !important;
+    font-size: var(--text-xs) !important;
     font-weight: 700 !important;
     line-height: 1.2 !important;
 }
@@ -227,7 +227,7 @@ body.pf-has-shell .pf-user-panel .user-meta strong {
 body.pf-has-shell .pf-user-panel .user-meta small {
     color: var(--muted, #5F594F) !important;
     font-family: var(--font-sans) !important;
-    font-size: 0.68rem !important;
+    font-size: var(--text-xs) !important;
     line-height: 1.2 !important;
 }
 
@@ -285,7 +285,7 @@ body.pf-has-shell .pf-sidebar-caption {
     padding: 0 !important;
     color: #A9A396 !important;
     font-family: var(--font-sans) !important;
-    font-size: 0.78rem !important;
+    font-size: var(--text-xs) !important;
     font-weight: 600 !important;
     letter-spacing: 0.02em !important;
     line-height: 1.3 !important;
@@ -314,12 +314,12 @@ body.pf-has-shell .pf-sidebar .pf-nav-item {
     margin: 0 !important;
     padding: 0.56rem 0.85rem !important;
     border: 1px solid transparent !important;
-    border-radius: 10px !important;
+    border-radius: var(--radius-md) !important;
     color: #CFC9BD !important;
     background: transparent !important;
     background-image: none !important;
     font-family: var(--font-sans) !important;
-    font-size: 0.9rem !important;
+    font-size: var(--text-base) !important;
     font-weight: 500 !important;
     letter-spacing: 0 !important;
     line-height: 1.28 !important;
@@ -333,7 +333,7 @@ body.pf-has-shell .pf-sidebar .pf-nav-item {
 
 body.pf-has-shell .pf-sidebar .pf-nav-item span:not(.pf-nav-icon) {
     font-family: var(--font-sans) !important;
-    font-size: 0.9rem !important;
+    font-size: var(--text-base) !important;
     font-weight: inherit !important;
     line-height: 1.28 !important;
     letter-spacing: 0 !important;
@@ -371,7 +371,7 @@ body.pf-has-shell .pf-sidebar .pf-nav-icon {
     justify-content: center !important;
     color: #CFC9BD !important;
     font-family: var(--font-icon) !important;
-    font-size: 1.25rem !important;
+    font-size: var(--text-lg) !important;
     font-weight: normal !important;
     font-style: normal !important;
     line-height: 1 !important;
@@ -414,7 +414,7 @@ body.pf-has-shell .pf-sidebar-card {
     margin-bottom: 0 !important;
     padding: 0.8rem !important;
     border: 1px solid rgba(185, 165, 138, 0.18) !important;
-    border-radius: 14px !important;
+    border-radius: var(--radius-lg) !important;
     background: rgba(255, 250, 242, 0.04) !important;
 }
 
@@ -429,11 +429,11 @@ body.pf-has-shell .pf-sidebar-mark {
     overflow: hidden !important;
     margin: 0 !important;
     padding: 0 !important;
-    border-radius: 10px !important;
+    border-radius: var(--radius-md) !important;
     color: #171717 !important;
     background: linear-gradient(135deg, #D7B063, #E3C27A) !important;
     font-family: var(--font-display) !important;
-    font-size: 0.92rem !important;
+    font-size: var(--text-base) !important;
     font-weight: 700 !important;
     line-height: 1 !important;
 }
@@ -450,7 +450,7 @@ body.pf-has-shell .pf-sidebar-card-copy strong {
     overflow: hidden !important;
     color: #F5F2EC !important;
     font-family: var(--font-display) !important;
-    font-size: 0.96rem !important;
+    font-size: var(--text-md) !important;
     font-weight: 600 !important;
     line-height: 1.25 !important;
     text-overflow: ellipsis !important;
@@ -460,7 +460,7 @@ body.pf-has-shell .pf-sidebar-card-copy strong {
 body.pf-has-shell .pf-sidebar-card-copy small {
     color: #A9A396 !important;
     font-family: var(--font-sans) !important;
-    font-size: 0.72rem !important;
+    font-size: var(--text-xs) !important;
     font-weight: 400 !important;
     line-height: 1.3 !important;
 }

@@ -9,10 +9,10 @@
 <meta http-equiv="Expires" content="0">
 
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="PicflowPro - Chọn ảnh yêu thích từ album và lưu danh sách nhanh chóng.">
+    <meta name="description" content="PicFlow Pro - Chọn ảnh yêu thích từ album và lưu danh sách nhanh chóng.">
     <meta name="theme-color" content="#161310">
     <link rel="icon" type="image/svg+xml" href="photowedding/logo/picflowpro-monogram.svg">
-    <title>PicflowPro - Lựa chọn ảnh</title>
+    <title>PicFlow Pro - Lựa chọn ảnh</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -23,7 +23,7 @@
     <link rel="stylesheet" href="css/home.css?v=20261202lightbox1">
     <script src="js/theme-init.js?v=20261201qa1"></script>
     <style>
-        .btn-icon { font-family: var(--font-icon); font-size: 1.05rem; line-height: 1; font-weight: normal; font-style: normal; font-feature-settings: "liga"; vertical-align: middle; }
+        .btn-icon { font-family: var(--font-icon); font-size: var(--text-md); line-height: 1; font-weight: normal; font-style: normal; font-feature-settings: "liga"; vertical-align: middle; }
         body { font-family: var(--font-sans); }
         .header-left, h1, h2 { font-family: var(--font-display); }
     </style>
@@ -33,6 +33,7 @@
     <link rel="stylesheet" href="css/global-footer.css?v=4">
     <script src="js/global-footer.js?v=3" defer></script>
     <link rel="stylesheet" href="css/brand-accessibility.css">
+    <link rel="stylesheet" href="css/brand-components.css">
 </head>
 <body class="studio-auth-pending">
     <script>
@@ -48,9 +49,7 @@
     <header>
         <div class="header-container">
             <a class="header-left" href="./" style="text-decoration: none; color: inherit;">
-                <img class="header-logo" src="photowedding/logo/picflowpro-monogram.svg" alt="">
-                PicflowPro
-            </a>
+                <img class="header-logo" src="photowedding/logo/picflowpro-monogram.svg" alt=""> <strong class="pf-wordmark">PicFlow</strong> <span class="pf-tenant-name"></span></a>
             <div class="header-right">
                 <button class="header-btn" id="loginBtnHeader" type="button" title="Đăng nhập" style="display: none;">Đăng nhập</button>
                 <button class="header-btn notification-btn" id="notificationBtn" type="button" title="Thông báo" aria-label="Thông báo" aria-expanded="false" style="display: none;"><span class="btn-icon" aria-hidden="true">notifications</span><span class="notification-badge" id="notificationBadge" hidden>0</span></button>
@@ -150,7 +149,7 @@
                 <div class="studio-sidebar-account">
                     <span class="studio-sidebar-mark" aria-hidden="true">PF</span>
                     <span class="studio-sidebar-account-copy">
-                        <strong>PicflowPro</strong>
+                        <strong>PicFlow</strong>
                         <small>Setup Portfolio</small>
                     </span>
                 </div>
@@ -159,9 +158,9 @@
             <main class="studio-setup-main">
                 <section class="setup-page-heading">
                     <div>
-                        <p class="setup-eyebrow">PicflowPro / Thiết lập Portfolio</p>
+                        <p class="setup-eyebrow eyebrow">PicFlow / Thiết lập Portfolio</p>
                         <h1>Quản Lý Bộ Sưu Tập Portfolio</h1>
-                        <p>Tạo các bộ sưu tập theo nhu cầu khách hàng (Chân dung, Phóng sự cưới, Kỷ yếu, Sự kiện, Du lịch...), chọn thể loại, ảnh bìa, mô tả và đồng bộ lên trang Portfolio PicflowPro.</p>
+                        <p>Tạo các bộ sưu tập theo nhu cầu khách hàng (Chân dung, Phóng sự cưới, Kỷ yếu, Sự kiện, Du lịch...), chọn thể loại, ảnh bìa, mô tả và đồng bộ lên trang Portfolio PicFlow.</p>
                     </div>
                     <div class="setup-heading-actions">
                         <span id="setupStatusText" class="setup-status-pill">Đang tải cấu hình...</span>
@@ -201,7 +200,7 @@
                         </div>
                         <div class="setup-cta-row">
                             <a class="setup-btn" href="albums">+ Kho Google Drive</a>
-                            <button id="setupCreateAlbumBtn" type="button" class="setup-btn is-primary">＋ Tạo album mới</button>
+                            <button id="setupCreateAlbumBtn" type="button" class="setup-btn is-primary pf-secondary"><span class="pf-symbol" aria-hidden="true">add</span> Tạo album mới</button>
                         </div>
                     </div>
 
@@ -250,9 +249,9 @@
                             </label>
                         </div>
                         <div class="setup-editor-actions">
-                            <button id="setupApplyAlbumMetaBtn" type="submit" class="setup-btn is-primary is-sm">✓ Cập nhật thông tin album</button>
+                            <button id="setupApplyAlbumMetaBtn" type="submit" class="setup-btn is-primary is-sm"><span class="pf-symbol" aria-hidden="true">check</span> Cập nhật thông tin album</button>
                             <button id="setupCancelCreateBtn" type="button" class="setup-btn is-sm" hidden>Hủy tạo mới</button>
-                            <button id="setupDeleteAlbumBtn" type="button" class="setup-btn is-sm is-danger">🗑️ Xóa album này</button>
+                            <button id="setupDeleteAlbumBtn" type="button" class="setup-btn is-sm is-danger"><span class="pf-symbol" aria-hidden="true">delete</span> Xóa album này</button>
                         </div>
                     </form>
                 </section>
@@ -279,10 +278,10 @@
                             </select>
                             <input id="setupPhotoSearch" type="search" placeholder="Tìm ảnh trong kho..." aria-label="Tìm ảnh trong kho">
                             <button type="button" class="setup-filter-chip is-active" data-setup-filter="all">Tất cả</button>
-                            <button type="button" class="setup-filter-chip" data-setup-filter="selected">✓ Đã đưa vào album</button>
+                            <button type="button" class="setup-filter-chip" data-setup-filter="selected"><span class="pf-symbol" aria-hidden="true">check</span> Đã đưa vào album</button>
                             <button type="button" class="setup-filter-chip" data-setup-filter="unselected">Chưa thêm</button>
-                            <button type="button" id="setupSelectTop6Btn" class="setup-btn is-sm">✨ Thêm 6 ảnh đầu</button>
-                            <button type="button" id="setupSelectAllBtn" class="setup-btn is-sm">＋ Thêm tất cả</button>
+                            <button type="button" id="setupSelectTop6Btn" class="setup-btn is-sm"><span class="pf-symbol" aria-hidden="true">auto_awesome</span> Thêm 6 ảnh đầu</button>
+                            <button type="button" id="setupSelectAllBtn" class="setup-btn is-sm"><span class="pf-symbol" aria-hidden="true">add</span> Thêm tất cả</button>
                             <button type="button" id="setupClearAlbumBtn" class="setup-btn is-sm">Bỏ hết ảnh album</button>
                         </div>
                     </div>
@@ -299,8 +298,8 @@
                 <span id="setupStickyCount">0 album · 0 ảnh ❤️</span>
             </div>
             <div class="setup-sticky-actions">
-                <button type="button" id="setupStickyPreviewBtn" class="setup-btn">👁️ Preview</button>
-                <button type="button" id="setupStickySaveBtn" class="setup-btn is-primary">💾 Lưu &amp; Xuất bản</button>
+                <button type="button" id="setupStickyPreviewBtn" class="setup-btn"><span class="pf-symbol" aria-hidden="true">visibility</span> Preview</button>
+                <button type="button" id="setupStickySaveBtn" class="setup-btn is-primary"><span class="pf-symbol" aria-hidden="true">save</span> Lưu &amp; Xuất bản</button>
             </div>
         </div>
 
@@ -310,10 +309,10 @@
                 <div class="guest-hero-scrim" aria-hidden="true"></div>
                 <div class="guest-hero-topbar">
                     <div class="guest-hero-topbar-left">
-                        <a class="guest-back-portfolio-btn" id="guestBackPortfolioBtn" href="portfolio" hidden>← Portfolio PicflowPro</a>
-                        <span class="guest-hero-studio-pill" id="guestHeroStudioPill">✨ PICFLOWPRO GALLERY</span>
+                        <a class="guest-back-portfolio-btn" id="guestBackPortfolioBtn" href="portfolio" hidden>← Portfolio PicFlow</a>
+                        <span class="guest-hero-studio-pill" id="guestHeroStudioPill">✨ PicFlow GALLERY</span>
                     </div>
-                    <button class="guest-hero-zoom-btn" id="guestHeroOpenLightboxBtn" type="button">🔍 Xem ảnh lớn</button>
+                    <button class="guest-hero-zoom-btn" id="guestHeroOpenLightboxBtn" type="button"><span class="pf-symbol" aria-hidden="true">search</span> Xem ảnh lớn</button>
                 </div>
                 <div class="guest-hero-footer">
                     <div class="guest-hero-info">
@@ -334,8 +333,8 @@
                     <button id="confirmGuestSelectionBtn" type="button" class="guest-confirm-btn">✅ Gửi danh sách đã chọn cho Studio</button>
                 </div>
                 <div id="guestDownloadActions" class="guest-download-actions" style="display:none;gap:.45rem;flex-wrap:wrap;justify-content:center;align-items:center;">
-                    <button id="guestDownloadSelectedBtn" class="guest-download-btn" type="button">⬇️ Tải ảnh đã chọn (Chất lượng gốc)</button>
-                    <button id="guestDownloadAllBtn" class="guest-download-btn is-secondary" type="button">📦 Tải toàn bộ album (Gốc)</button>
+                    <button id="guestDownloadSelectedBtn" class="guest-download-btn" type="button"><span class="pf-symbol" aria-hidden="true">download</span> Tải ảnh đã chọn (Chất lượng gốc)</button>
+                    <button id="guestDownloadAllBtn" class="guest-download-btn is-secondary" type="button"><span class="pf-symbol" aria-hidden="true">inventory_2</span> Tải toàn bộ album (Gốc)</button>
                 </div>
             </div>
         </section>
@@ -352,15 +351,15 @@
             </div>
             <div class="stat-item" data-filter="selected">
                 <div class="stat-value" id="statSelected">0</div>
-                <div class="stat-label">Đã chọn ❤️</div>
+                <div class="stat-label">Đã chọn <span class="pf-symbol" aria-hidden="true">favorite</span></div>
             </div>
             <div class="stat-item" data-filter="unselected">
                 <div class="stat-value" id="statUnselected">0</div>
-                <div class="stat-label">Chưa chọn 🤍</div>
+                <div class="stat-label">Chưa chọn <span class="pf-symbol" aria-hidden="true">favorite_border</span></div>
             </div>
             <div class="stat-item" id="commentStatBtn" role="button" tabindex="0" aria-expanded="false">
                 <div class="stat-value" id="statComments">0</div>
-                <div class="stat-label">Bình luận 💬</div>
+                <div class="stat-label">Bình luận <span class="pf-symbol" aria-hidden="true">chat</span></div>
             </div>
         </div>
 
@@ -373,13 +372,13 @@
         <div class="toolbar" id="toolbar" style="display: none;">
             <div class="search-box">
                 <input type="search" id="searchInput" inputmode="search" placeholder="Tìm số thứ tự (#5, 12) hoặc tên ảnh..." aria-label="Tìm theo số thứ tự hoặc tên ảnh">
-                <button type="button" class="search-clear-btn" id="clearSearchBtn" hidden aria-label="Xóa tìm kiếm">✕</button>
+                <button type="button" class="search-clear-btn" id="clearSearchBtn" hidden aria-label="Xóa tìm kiếm"><span class="pf-symbol" aria-hidden="true">close</span> </button>
             </div>
             <div class="filter-controls">
                 <div class="filter-status-pills" role="group" aria-label="Lọc trạng thái chọn ảnh">
                     <button class="filter-btn active" data-filter="all" type="button">Tất cả (<span id="allFilterCount">0</span>)</button>
-                    <button class="filter-btn" data-filter="selected" id="selectedFilterBtn" type="button">❤️ Đã chọn (<span id="selectedFilterCount">0</span>)</button>
-                    <button class="filter-btn" data-filter="unselected" type="button">🤍 Chưa chọn (<span id="unselectedFilterCount">0</span>)</button>
+                    <button class="filter-btn" data-filter="selected" id="selectedFilterBtn" type="button"><span class="pf-symbol" aria-hidden="true">favorite</span> Đã chọn (<span id="selectedFilterCount">0</span>)</button>
+                    <button class="filter-btn" data-filter="unselected" type="button"><span class="pf-symbol" aria-hidden="true">favorite_border</span> Chưa chọn (<span id="unselectedFilterCount">0</span>)</button>
                 </div>
                 <select id="categorySelect" aria-label="Nhóm ảnh">
                     <option value="all">Tất cả nhóm</option>
@@ -390,8 +389,8 @@
                     <option value="name-desc">Tên Z → A</option>
                 </select>
                 <button class="export-btn" id="toolbarZipBtn" type="button"><svg class="download-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m-5-5 5 5 5-5M4 15v4h16v-4"/></svg> Tải ảnh yêu thích</button>
-                <button class="export-btn" id="toolbarCopyBtn" type="button">🖼️ Lọc ảnh nhanh: <span id="copiedCount">0</span></button>
-                <button class="export-btn" id="toolbarExportBtn" type="button">⬇️ Xuất .txt</button>
+                <button class="export-btn" id="toolbarCopyBtn" type="button"><span class="pf-symbol" aria-hidden="true">image</span> Lọc ảnh nhanh: <span id="copiedCount">0</span></button>
+                <button class="export-btn" id="toolbarExportBtn" type="button"><span class="pf-symbol" aria-hidden="true">download</span> Xuất .txt</button>
             </div>
         </div>
 
@@ -400,7 +399,7 @@
 
         <!-- EMPTY STATE -->
         <div id="emptyState" class="album-empty-state" style="display: none; text-align: center; padding: 3.2rem 1rem;">
-            <div class="empty-state-icon" style="font-size: 3rem; margin-bottom: 0.5rem;">📷</div>
+            <div class="empty-state-icon" style="font-size: var(--text-3xl); margin-bottom: 0.5rem;">📷</div>
             <h3 id="emptyStateTitle">Không có bức ảnh nào để hiển thị</h3>
             <p id="emptyStateDesc" style="color: var(--secondary); margin-top: 0.35rem;">Vui lòng kết nối thư mục hoặc chọn bộ lọc khác</p>
             <button type="button" class="empty-reset-btn" id="resetAllFiltersBtn" hidden>↩️ Quay lại xem tất cả ảnh</button>
@@ -415,7 +414,7 @@
 
     <div class="modal" id="recentAlbumsModal" role="dialog" aria-modal="true" aria-labelledby="recentAlbumsTitle">
         <div class="modal-content">
-            <button class="auth-close" id="recentAlbumsClose" type="button" aria-label="Đóng">✕</button>
+            <button class="auth-close" id="recentAlbumsClose" type="button" aria-label="Đóng"><span class="pf-symbol" aria-hidden="true">close</span> </button>
             <div class="saved-albums">
                 <div class="saved-albums-heading">
                     <h4 id="recentAlbumsTitle">📁 Album đã lưu gần đây</h4>
@@ -472,7 +471,7 @@
             <div class="admin-chat-typing" id="adminChatTyping" aria-live="polite"></div>
             <textarea id="adminChatInput" maxlength="2000" placeholder="Ví dụ: Tôi muốn góp ý về cách hiển thị ảnh..."></textarea>
             <div class="admin-chat-actions">
-                <button class="admin-chat-report-toggle" id="adminChatReportToggle" type="button" aria-pressed="false">⚠️ Báo lỗi</button>
+                <button class="admin-chat-report-toggle" id="adminChatReportToggle" type="button" aria-pressed="false"><span class="pf-symbol" aria-hidden="true">warning</span> Báo lỗi</button>
                 <button class="admin-chat-submit" id="adminChatSubmit" type="submit">Gửi góp ý</button>
             </div>
             <div class="admin-chat-message" id="adminChatMessage" role="status"></div>
@@ -482,7 +481,7 @@
     <!-- LIGHTBOX -->
     <div class="lightbox" id="lightbox">
         <div class="lightbox-content">
-            <button class="lightbox-close" id="lightboxClose" type="button" title="Đóng ảnh" aria-label="Đóng ảnh">✕</button>
+            <button class="lightbox-close" id="lightboxClose" type="button" title="Đóng ảnh" aria-label="Đóng ảnh"><span class="pf-symbol" aria-hidden="true">close</span> </button>
             <img class="lightbox-image" id="lightboxImage" src="" alt="">
             <div class="lightbox-photo-number" id="lightboxPhotoNumber" aria-live="polite"></div>
             <div class="lightbox-caption" id="lightboxCaption"></div>
@@ -506,7 +505,7 @@
 
     <div class="modal" id="shareModal" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
         <div class="modal-content share-modal-content">
-            <button class="auth-close" id="shareClose" type="button" aria-label="Đóng">✕</button>
+            <button class="auth-close" id="shareClose" type="button" aria-label="Đóng"><span class="pf-symbol" aria-hidden="true">close</span> </button>
             <h3 id="shareTitle">Chia sẻ album</h3>
             <div id="shareSecurityQuestion">
                 <p class="share-security-question">Bạn có muốn đặt mã bảo mật cho link gửi khách không?</p>
@@ -545,7 +544,7 @@
         <div class="modal-content">
             <div class="auth-layout">
                 <section class="auth-welcome">
-                    <span class="brand-tag">✨ PICFLOWPRO</span>
+                    <span class="brand-tag"><span class="pf-symbol" aria-hidden="true">auto_awesome</span> PicFlow</span>
                     <h2 id="authTitle">CHỌN ẢNH YÊU THÍCH DỄ DÀNG</h2>
                     <p>Chạm tim để lưu lại những khoảnh khắc ưng ý nhất và tải trọn bộ album đã chọn về máy chỉ trong một thao tác.</p>
                     <div class="auth-features">
@@ -555,7 +554,7 @@
                     </div>
                 </section>
                 <section class="auth-form-panel">
-                    <button class="auth-close" id="authClose" type="button" aria-label="Đóng">✕</button>
+                    <button class="auth-close" id="authClose" type="button" aria-label="Đóng"><span class="pf-symbol" aria-hidden="true">close</span> </button>
                     <div class="auth-tabs">
                         <button class="auth-tab active" type="button" data-auth-tab="login">Đăng nhập nội bộ</button>
                     </div>
@@ -577,16 +576,16 @@
     <!-- PROFILE MODAL -->
     <div class="modal" id="profileModal" role="dialog" aria-modal="true" aria-labelledby="profileTitle">
         <div class="modal-content">
-            <button class="auth-close" id="profileClose" type="button" aria-label="Đóng">✕</button>
+            <button class="auth-close" id="profileClose" type="button" aria-label="Đóng"><span class="pf-symbol" aria-hidden="true">close</span> </button>
             <h3 id="profileTitle" style="margin-bottom: 1.1rem; color: var(--primary);">Hồ sơ &amp; Thương hiệu Studio</h3>
             <div class="password-form">
-                <div style="display:flex;align-items:center;gap:.9rem;padding:.75rem;border:1px solid var(--border);border-radius:12px;background:var(--bg-secondary, rgba(0,0,0,0.03));flex-wrap:wrap;">
-                    <img id="profileLogoPreview" src="photowedding/logo/picflowpro-monogram.svg" alt="Logo Studio" style="width:60px;height:60px;border-radius:12px;object-fit:contain;background:#141417;border:1px solid var(--border);flex:0 0 60px;">
+                <div style="display:flex;align-items:center;gap:.9rem;padding:.75rem;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--bg-secondary, rgba(0,0,0,0.03));flex-wrap:wrap;">
+                    <img id="profileLogoPreview" src="photowedding/logo/picflowpro-monogram.svg" alt="Logo Studio" style="width:60px;height:60px;border-radius:var(--radius-md);object-fit:contain;background:#141417;border:1px solid var(--border);flex:0 0 60px;">
                     <div style="flex:1 1 170px;display:grid;gap:.4rem;">
-                        <strong style="font-size:.84rem;color:var(--text);">Logo Studio</strong>
+                        <strong style="font-size:var(--text-sm);color:var(--text);">Logo Studio</strong>
                         <div style="display:flex;gap:.4rem;flex-wrap:wrap;">
-                            <button type="button" class="btn btn-secondary" id="profileLogoUploadBtn" style="padding:.4rem .75rem;font-size:.78rem;">Tải Logo lên</button>
-                            <button type="button" class="btn btn-secondary" id="profileLogoResetBtn" style="padding:.4rem .75rem;font-size:.78rem;">Mặc định</button>
+                            <button type="button" class="btn btn-secondary" id="profileLogoUploadBtn" style="padding:.4rem .75rem;font-size:var(--text-xs);">Tải Logo lên</button>
+                            <button type="button" class="btn btn-secondary" id="profileLogoResetBtn" style="padding:.4rem .75rem;font-size:var(--text-xs);">Mặc định</button>
                         </div>
                         <input id="profileLogoFileInput" type="file" accept="image/*" hidden>
                         <input id="profileLogoValue" type="hidden" value="">
@@ -612,7 +611,7 @@
 
     <div class="modal" id="notificationModal" role="dialog" aria-modal="true" aria-labelledby="notificationTitle">
         <div class="modal-content">
-            <button class="auth-close" id="notificationClose" type="button" aria-label="Đóng">✕</button>
+            <button class="auth-close" id="notificationClose" type="button" aria-label="Đóng"><span class="pf-symbol" aria-hidden="true">close</span> </button>
             <h3 id="notificationTitle" style="margin-bottom:1.2rem;color:var(--primary);">Thông báo</h3>
             <div id="notificationList" class="notification-list"><p class="hint">Chưa có thông báo mới.</p></div>
         </div>
@@ -621,7 +620,7 @@
     <!-- CHANGE PASSWORD MODAL -->
     <div class="modal" id="passwordModal" role="dialog" aria-modal="true" aria-labelledby="passwordTitle">
         <div class="modal-content">
-            <button class="auth-close" id="passwordClose" type="button" aria-label="Đóng">✕</button>
+            <button class="auth-close" id="passwordClose" type="button" aria-label="Đóng"><span class="pf-symbol" aria-hidden="true">close</span> </button>
             <h3 id="passwordTitle" style="margin-bottom: 1.2rem; color: var(--primary);">Đổi mật khẩu</h3>
             <form class="password-form" id="passwordForm">
                 <label>Mật khẩu hiện tại<input name="old_password" type="password" required></label>
@@ -635,7 +634,7 @@
 
     <div class="modal settings-modal" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
         <div class="modal-content">
-            <button class="auth-close" id="settingsClose" type="button" aria-label="Đóng">✕</button>
+            <button class="auth-close" id="settingsClose" type="button" aria-label="Đóng"><span class="pf-symbol" aria-hidden="true">close</span> </button>
             <h3 id="settingsTitle">Cài đặt giao diện</h3>
             <div class="dashboard-theme-options" role="group" aria-label="Chọn giao diện">
                 <button class="dashboard-theme-option" type="button" data-settings-theme="sage" aria-pressed="false">
@@ -656,7 +655,7 @@
     <!-- EXPORT MODAL -->
     <div class="modal" id="exportModal" role="dialog" aria-modal="true" aria-labelledby="exportModalTitle">
         <div class="modal-content">
-            <button class="auth-close" id="exportClose" type="button" aria-label="Đóng">✕</button>
+            <button class="auth-close" id="exportClose" type="button" aria-label="Đóng"><span class="pf-symbol" aria-hidden="true">close</span> </button>
             <h3 id="exportModalTitle" style="margin-bottom: 1rem;">Xuất danh sách ảnh đã chọn</h3>
             <label class="export-include-name" for="exportIncludeName">
                 <input id="exportIncludeName" type="checkbox">
@@ -693,7 +692,7 @@
             </div>
             <div class="modal-buttons">
                 <button class="modal-btn-cancel" id="exportCancel">Hủy</button>
-                <button class="modal-btn-confirm" id="exportCopyBtn" type="button">📋 Copy nhanh</button>
+                <button class="modal-btn-confirm" id="exportCopyBtn" type="button"><span class="pf-symbol" aria-hidden="true">content_copy</span> Copy nhanh</button>
                 <button class="modal-btn-confirm" id="exportDownloadBtn">Tải File .txt</button>
             </div>
         </div>
@@ -701,7 +700,7 @@
 
     <div class="modal" id="downloadConfirmModal" role="dialog" aria-modal="true" aria-labelledby="downloadConfirmTitle">
         <div class="modal-content zip-setup-content">
-            <button class="auth-close" id="downloadConfirmClose" type="button" aria-label="Đóng">✕</button>
+            <button class="auth-close" id="downloadConfirmClose" type="button" aria-label="Đóng"><span class="pf-symbol" aria-hidden="true">close</span> </button>
             <h3 id="downloadConfirmTitle">Xác nhận tải ảnh</h3>
             <p class="zip-setup-note" id="downloadConfirmMessage">Bạn có chắc chắn muốn tải ảnh chất lượng gốc về máy không?</p>
             <div class="modal-buttons">
@@ -713,7 +712,7 @@
 
     <div class="modal" id="zipProgressModal" role="dialog" aria-modal="true" aria-labelledby="zipProgressTitle">
         <div class="modal-content zip-progress-content">
-            <button class="auth-close" id="zipProgressClose" type="button" aria-label="Đóng">✕</button>
+            <button class="auth-close" id="zipProgressClose" type="button" aria-label="Đóng"><span class="pf-symbol" aria-hidden="true">close</span> </button>
             <div class="zip-progress-icon">📁</div>
             <h3 id="zipProgressTitle">Đang đóng gói ảnh yêu thích</h3>
             <p class="zip-progress-status" id="zipProgressStatus">Đang bắt đầu...</p>
@@ -730,7 +729,7 @@
 
     <div class="modal" id="mobileDownloadNoticeModal" role="dialog" aria-modal="true" aria-labelledby="mobileDownloadNoticeTitle">
         <div class="modal-content">
-            <button class="auth-close" id="mobileDownloadNoticeTopClose" type="button" aria-label="Đóng">✕</button>
+            <button class="auth-close" id="mobileDownloadNoticeTopClose" type="button" aria-label="Đóng"><span class="pf-symbol" aria-hidden="true">close</span> </button>
             <h3 id="mobileDownloadNoticeTitle" style="margin-bottom:0.7rem;color:var(--primary);">Tải toàn album trên máy tính</h3>
             <p style="color:var(--secondary);line-height:1.55;">Trên điện thoại, bạn vẫn có thể tải từng ảnh đang xem. Tải toàn bộ album hiện chỉ hỗ trợ trên máy tính.</p>
             <div class="modal-buttons">
@@ -741,7 +740,7 @@
 
     <div class="modal" id="albumFolderDownloadModal" role="dialog" aria-modal="true" aria-labelledby="albumFolderDownloadTitle">
         <div class="modal-content zip-setup-content">
-            <button class="auth-close" id="albumFolderDownloadClose" type="button" aria-label="Đóng">✕</button>
+            <button class="auth-close" id="albumFolderDownloadClose" type="button" aria-label="Đóng"><span class="pf-symbol" aria-hidden="true">close</span> </button>
             <h3 id="albumFolderDownloadTitle">Chọn thư mục con cần tải</h3>
             <p class="zip-setup-note">Ảnh ở thư mục album luôn được thêm vào ZIP. Chọn một thư mục cha để bao gồm cả các thư mục con bên trong.</p>
             <label class="album-folder-select-all">
@@ -759,7 +758,7 @@
 
     <div class="modal" id="zipSetupModal" role="dialog" aria-modal="true" aria-labelledby="zipSetupTitle">
         <div class="modal-content zip-setup-content">
-            <button class="auth-close" id="zipSetupClose" type="button" aria-label="Đóng">✕</button>
+            <button class="auth-close" id="zipSetupClose" type="button" aria-label="Đóng"><span class="pf-symbol" aria-hidden="true">close</span> </button>
             <h3 id="zipSetupTitle">Xác nhận tải ảnh yêu thích</h3>
             
             <p class="zip-setup-note">Hệ thống sẽ đóng gói toàn bộ ảnh đã chọn thành một file ZIP rồi tải vào Downloads mặc định của trình duyệt.</p>
@@ -782,14 +781,14 @@
             <p class="drive-upload-status" id="driveUploadStatus" role="status"></p>
             <div class="modal-buttons">
                 <button class="modal-btn-cancel" id="driveUploadCancel" type="button">Hủy</button>
-                <button class="modal-btn-confirm" id="driveUploadStart" type="button">🚀 Bắt đầu sao chép</button>
+                <button class="modal-btn-confirm" id="driveUploadStart" type="button"><span class="pf-symbol" aria-hidden="true">play_arrow</span> Bắt đầu sao chép</button>
             </div>
         </div>
     </div>
 
     <div class="modal" id="drivePermissionGuideModal" role="dialog" aria-modal="true" aria-labelledby="drivePermissionGuideTitle">
         <div class="modal-content drive-guide-content">
-            <button class="auth-close" id="drivePermissionGuideClose" type="button" aria-label="Đóng">✕</button>
+            <button class="auth-close" id="drivePermissionGuideClose" type="button" aria-label="Đóng"><span class="pf-symbol" aria-hidden="true">close</span> </button>
             <h3 id="drivePermissionGuideTitle">Cấp quyền thư mục Google Drive</h3>
             <ol>
                 <li>Mở thư mục Google Drive muốn nhận ảnh.</li>
@@ -812,13 +811,13 @@
             <div class="quick-filter-block">
                 <div class="quick-filter-folder-row">
                     <input type="file" id="quickFilterTxtInput" accept=".txt,text/plain" hidden>
-                    <button class="btn btn-secondary" id="quickFilterTxtBtn" type="button">📄 Chọn file .txt</button>
+                    <button class="btn btn-secondary" id="quickFilterTxtBtn" type="button"><span class="pf-symbol" aria-hidden="true">description</span> Chọn file .txt</button>
                     <span class="quick-filter-folder-name" id="quickFilterTxtName">Mặc định dùng ảnh đã chọn</span>
                 </div>
                 <textarea class="quick-filter-textarea" id="quickFilterTxtArea" rows="4" placeholder="Danh sách tên ảnh (.txt), ví dụ:&#10;3376-ATEP3376.jpg&#10;3662-ATEP3366-2.jpg" aria-label="Danh sách tên ảnh cần lọc"></textarea>
             </div>
             <div class="quick-filter-folder-row">
-                <button class="btn btn-secondary" id="quickFilterSourceBtn" type="button">📂 Chọn thư mục chứa</button>
+                <button class="btn btn-secondary" id="quickFilterSourceBtn" type="button"><span class="pf-symbol" aria-hidden="true">folder_open</span> Chọn thư mục chứa</button>
                 <span class="quick-filter-folder-name" id="quickFilterSourceName">Chưa chọn thư mục chứa</span>
             </div>
             <label class="quick-filter-option">
@@ -840,7 +839,7 @@
             <p class="quick-filter-status" id="quickFilterStatus" role="status"></p>
             <div class="modal-buttons">
                 <button class="modal-btn-cancel" id="quickFilterCancel" type="button">Hủy</button>
-                <button class="modal-btn-confirm" id="quickFilterStart" type="button">▶ Tạo thư mục &amp; Copy ảnh + RAW</button>
+                <button class="modal-btn-confirm" id="quickFilterStart" type="button"><span class="pf-symbol" aria-hidden="true">play_arrow</span> Tạo thư mục &amp; Copy ảnh + RAW</button>
             </div>
         </div>
     </div>

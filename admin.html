@@ -10,7 +10,7 @@
         }
     </script>
     <link rel="icon" type="image/svg+xml" href="photowedding/logo/picflowpro-monogram.svg">
-    <title>Quản trị hệ thống &amp; Studio - PicflowPro</title>
+    <title>Quản trị hệ thống &amp; Studio - PicFlow Pro</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <script src="js/theme-init.js?v=20261201qa1"></script>
@@ -37,7 +37,7 @@
             min-width: 0;
             padding: 1.35rem;
             border: 1px solid var(--border);
-            border-radius: 16px;
+            border-radius: var(--radius-lg);
             background: var(--surface);
             box-shadow: 0 10px 24px rgba(63, 80, 69, .05);
         }
@@ -51,7 +51,7 @@
         }
         .admin-panel h2 {
             margin: 0;
-            font-size: 1.02rem;
+            font-size: var(--text-md);
             font-weight: 700;
         }
         .admin-form {
@@ -65,7 +65,7 @@
         .admin-form label {
             display: grid;
             gap: .32rem;
-            font-size: .78rem;
+            font-size: var(--text-xs);
             font-weight: 700;
             color: var(--muted);
         }
@@ -77,11 +77,11 @@
             min-height: 40px;
             padding: .55rem .75rem;
             border: 1px solid var(--border);
-            border-radius: 10px;
+            border-radius: var(--radius-md);
             background: var(--bg);
             color: var(--text);
             font: inherit;
-            font-size: .85rem;
+            font-size: var(--text-base);
             outline: none;
         }
         .admin-form input:focus,
@@ -91,7 +91,7 @@
             border-color: var(--accent);
         }
         .admin-slug-hint {
-            font-size: .75rem;
+            font-size: var(--text-xs);
             color: var(--muted);
             font-family: var(--font-mono);
         }
@@ -113,7 +113,7 @@
         .admin-table {
             width: 100%;
             border-collapse: collapse;
-            font-size: .84rem;
+            font-size: var(--text-sm);
         }
         .admin-table th,
         .admin-table td {
@@ -124,7 +124,7 @@
         }
         .admin-table th {
             color: var(--muted);
-            font-size: .72rem;
+            font-size: var(--text-xs);
             text-transform: uppercase;
             letter-spacing: .04em;
         }
@@ -133,7 +133,7 @@
             align-items: center;
             gap: .25rem;
             font-family: var(--font-mono);
-            font-size: .76rem;
+            font-size: var(--text-xs);
             color: var(--accent);
             text-decoration: none;
         }
@@ -145,8 +145,8 @@
             align-items: center;
             gap: .3rem;
             padding: .22rem .6rem;
-            border-radius: 99px;
-            font-size: .74rem;
+            border-radius: var(--radius-pill);
+            font-size: var(--text-xs);
             font-weight: 700;
         }
         .status-pill.is-active {
@@ -169,11 +169,11 @@
             gap: .75rem;
             padding: .7rem .85rem;
             border: 1px solid var(--border);
-            border-radius: 12px;
+            border-radius: var(--radius-md);
             background: var(--bg);
         }
         .plan-row-meta {
-            font-size: .78rem;
+            font-size: var(--text-xs);
             color: var(--muted);
         }
         .row-actions {
@@ -197,13 +197,12 @@
     <link rel="stylesheet" href="css/global-footer.css?v=4">
     <script src="js/global-footer.js?v=3" defer></script>
     <link rel="stylesheet" href="css/brand-accessibility.css">
+    <link rel="stylesheet" href="css/brand-components.css">
 </head>
 <body>
     <header>
         <a class="brand" href="./" aria-label="Về trang chủ">
-            <img class="brand-logo" src="photowedding/logo/picflowpro-monogram.svg" alt="">
-            PicflowPro
-        </a>
+            <img class="brand-logo" src="photowedding/logo/picflowpro-monogram.svg" alt=""> <strong class="pf-wordmark">PicFlow</strong> <span class="pf-tenant-name"></span></a>
         <nav class="header-actions" aria-label="Tài khoản và thông báo">
             <div class="notification-wrapper">
                 <button class="button notification-button" id="dashboardNotificationButton" type="button" title="Thông báo" aria-label="Thông báo" aria-expanded="false">
@@ -295,7 +294,7 @@
             <div class="sidebar-account">
                 <span class="sidebar-account-mark" aria-hidden="true">PF</span>
                 <span class="sidebar-account-copy">
-                    <strong>PicflowPro</strong>
+                    <strong>PicFlow</strong>
                     <small>Quản trị hệ thống</small>
                 </span>
             </div>
@@ -310,7 +309,7 @@
                 </div>
                 <div style="display:flex;gap:.75rem;align-items:center;flex-wrap:wrap;justify-content:flex-end;">
                     <p class="status" id="adminStatusMsg" role="status">Hệ thống sẵn sàng</p>
-                    <button class="button button-primary" id="adminRefreshBtn" type="button"><span class="btn-icon" aria-hidden="true">refresh</span>Làm mới</button>
+                    <button class="button pf-secondary" id="adminRefreshBtn" type="button"><span class="btn-icon" aria-hidden="true">refresh</span>Làm mới</button>
                 </div>
             </section>
 
@@ -339,7 +338,7 @@
                 <!-- Panel 1: Create Studio Account -->
                 <section class="admin-panel">
                     <div class="admin-panel-head">
-                        <h2>➕ Tạo tài khoản Studio mới</h2>
+                        <h2><span class="pf-symbol" aria-hidden="true">add</span> Tạo tài khoản Studio mới</h2>
                         <span class="admin-slug-hint" id="slugPreviewBadge">URL: /studio-a</span>
                     </div>
                     <form class="admin-form" id="createStudioForm">
@@ -386,7 +385,7 @@
             <!-- Full-Width Studio Management Table -->
             <section class="admin-panel">
                 <div class="admin-panel-head">
-                    <h2>🏢 Danh sách tất cả Studio trong hệ thống</h2>
+                    <h2><span class="pf-symbol" aria-hidden="true">domain</span> Danh sách tất cả Studio trong hệ thống</h2>
                     <div class="admin-toolbar">
                         <input type="search" id="searchStudioInput" placeholder="Tìm tên studio, slug, email, SĐT...">
                         <select id="filterStudioStatus">
@@ -522,7 +521,7 @@
                         <tr>
                             <td>
                                 <strong>${escapeHtml(s.name)}</strong>
-                                ${isRootAdmin ? '<span style="font-size:.7rem;margin-left:.35rem;padding:.12rem .4rem;border-radius:6px;background:var(--surface-soft);">Hệ thống</span>' : ''}
+                                ${isRootAdmin ? '<span style="font-size:var(--text-xs);margin-left:.35rem;padding:.12rem .4rem;border-radius:6px;background:var(--surface-soft);">Hệ thống</span>' : ''}
                                 <div>
                                     <a class="studio-path-link" href="/${escapeHtml(s.slug)}" data-open-studio="${s.id}" data-studio-slug="${escapeHtml(s.slug)}">
                                         /${escapeHtml(s.slug)} ↗
@@ -534,13 +533,13 @@
                                 <small style="color:var(--muted);">${escapeHtml(s.phone || 'Chưa cập nhật SĐT')}</small>
                             </td>
                             <td>
-                                <select data-change-plan="${s.id}" style="padding:.35rem .55rem;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:.78rem;">
+                                <select data-change-plan="${s.id}" style="padding:.35rem .55rem;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:var(--text-sm);">
                                     ${planOptions}
                                 </select>
                             </td>
                             <td>${expiry}</td>
                             <td>
-                                <span style="font-size:.8rem;">${s.albumCount || 0} album · ${s.customerCount || 0} khách</span>
+                                <span style="font-size:var(--text-sm);">${s.albumCount || 0} album · ${s.customerCount || 0} khách</span>
                             </td>
                             <td>
                                 <span class="status-pill ${isLocked || isExpired ? 'is-locked' : 'is-active'}">
@@ -549,15 +548,15 @@
                             </td>
                             <td>
                                 <div class="row-actions">
-                                    <a class="button button-primary" href="/${escapeHtml(s.slug)}" data-open-studio="${s.id}" data-studio-slug="${escapeHtml(s.slug)}" style="font-size:.78rem;padding:.38rem .7rem;">
+                                    <a class="button button-primary" href="/${escapeHtml(s.slug)}" data-open-studio="${s.id}" data-studio-slug="${escapeHtml(s.slug)}" style="font-size:var(--text-sm);padding:.38rem .7rem;">
                                         Mở Studio
                                     </a>
                                     ${isExpired && s.planId === 'annual' ? `<button class="button" type="button" data-renew-plan="${s.id}">Gia hạn 1 năm</button>` : ''}
                                     ${!isRootAdmin ? `
-                                        <button class="button" type="button" data-toggle-studio="${s.id}" style="font-size:.78rem;padding:.38rem .7rem;">
+                                        <button class="button" type="button" data-toggle-studio="${s.id}" style="font-size:var(--text-sm);padding:.38rem .7rem;">
                                             ${isLocked ? '🔓 Mở tài khoản' : '🔒 Khóa tài khoản'}
                                         </button>
-                                        <button class="button" type="button" data-delete-studio="${s.id}" data-studio-name="${escapeHtml(s.name)}" style="font-size:.78rem;padding:.38rem .6rem;">
+                                        <button class="button" type="button" data-delete-studio="${s.id}" data-studio-name="${escapeHtml(s.name)}" style="font-size:var(--text-sm);padding:.38rem .6rem;">
                                             🗑️
                                         </button>
                                     ` : ''}
