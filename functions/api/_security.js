@@ -161,12 +161,14 @@ export async function verifyJwt(token, secret) {
     }
 }
 
+export const STUDIO_PLAN_EXPIRED = 'Gói Studio đã hết hạn. Vui lòng liên hệ quản trị viên để gia hạn.';
+
 export async function getStaffSessionUser(env, staff) {
     if (!staff) return null;
     const [kind,id]=staff.owner_key.split(':');
-    const owner=await env.DB.prepare(kind==='studio' ? "SELECT slug FROM studios WHERE id=? AND status='active'" : "SELECT 'albums' AS slug FROM admin_users WHERE id=?").bind(id).first();
+    const owner=await env.DB.prepare(kind==='studio' ? "SELECT slug, plan_id, plan_expires_at FROM studios WHERE id=? AND status='active' AND (plan_expires_at IS NULL OR plan_expires_at > unixepoch('now'))" : "SELECT 'albums' AS slug FROM admin_users WHERE id=?").bind(id).first();
     if (!owner) return null;
-    return {id:staff.id,slug:owner.slug,role:'studio',staff:true,name:staff.name,email:staff.email,phone:staff.phone,logo_url:staff.logo_url};
+    return {id:staff.id,slug:owner.slug,role:'studio',staff:true,name:staff.name,email:staff.email,phone:staff.phone,logo_url:staff.logo_url,plan_id:owner.plan_id,plan_expires_at:owner.plan_expires_at};
 }
 
 export async function verifyAccountSession(token, env) {
@@ -180,7 +182,7 @@ export async function verifyAccountSession(token, env) {
     const admin = claims.role === 'superadmin';
     const row = await env.DB.prepare(admin
         ? 'SELECT session_version FROM admin_users WHERE id = ?'
-        : "SELECT session_version FROM studios WHERE id = ? AND status <> 'suspended'")
+        : "SELECT session_version FROM studios WHERE id = ? AND status <> 'suspended' AND (plan_expires_at IS NULL OR plan_expires_at > unixepoch('now'))")
         .bind(admin ? claims.userId : claims.studioId).first();
     return row && Number(claims.version ?? 0) === row.session_version ? claims : null;
 }
