@@ -19,22 +19,22 @@
     <link rel="stylesheet" href="css/modals.css?v=20261130a">
     <link rel="stylesheet" href="css/responsive.css?v=20261202lightbox1">
     <link rel="stylesheet" href="css/redesign.css?v=20261201a">
-    <link rel="stylesheet" href="css/shell.css?v=20261201shell5">
-    <script src="js/shell.js?v=20261201shell5"></script>
+    <link rel="stylesheet" href="css/shell.css?v=stable-header">
+    <script src="js/shell.js?v=stable-header"></script>
     <link rel="stylesheet" href="css/global-footer.css?v=4">
     <script src="js/global-footer.js?v=3" defer></script>
     <link rel="stylesheet" href="css/brand-accessibility.css">
-    <link rel="stylesheet" href="css/brand-components.css?v=studio-brand">
+    <link rel="stylesheet" href="css/brand-components.css?v=stable-header">
 </head>
-<body>
-    <header>
-        <a class="brand" href="./" aria-label="Về trang chủ">
-            <img class="brand-logo" src="photowedding/logo/picflowpro-monogram.svg" alt="">
+<body class="pf-has-shell">
+    <header class="pf-topbar">
+        <a class="brand pf-brand" href="./" aria-label="Về trang chủ">
+            <img class="brand-logo pf-brand-logo" src="photowedding/logo/picflowpro-monogram.svg" alt="">
             <span class="pf-studio-name">PicflowPro</span>
         </a>
-        <nav class="header-actions" aria-label="Tài khoản và thông báo">
+        <nav class="header-actions pf-topbar-actions" aria-label="Tài khoản và thông báo">
             <div class="notification-wrapper">
-                <button class="button notification-button" id="dashboardNotificationButton" type="button" title="Thông báo" aria-label="Thông báo" aria-expanded="false">
+                <button class="button notification-button pf-notif-btn" id="dashboardNotificationButton" type="button" title="Thông báo" aria-label="Thông báo" aria-expanded="false">
                     <span class="btn-icon" aria-hidden="true">notifications</span><span class="notification-badge" id="dashboardNotificationBadge" hidden>0</span>
                 </button>
                 <div class="notification-menu" id="dashboardNotificationMenu" role="dialog" aria-label="Thông báo">
@@ -44,7 +44,7 @@
                     </div>
                 </div>
             </div>
-            <div class="user-panel" id="userPanel" aria-expanded="false" aria-haspopup="true">
+            <div class="user-panel pf-user-panel" id="userPanel" aria-expanded="false" aria-haspopup="true">
                 <div class="user-avatar" id="userAvatar">U</div>
                 <div class="user-meta">
                     <strong id="userNameText">Người dùng</strong>
@@ -81,51 +81,51 @@
         </section>
     </div>
 
-    <div class="dashboard-shell">
-        <aside class="dashboard-sidebar" aria-label="Menu chính">
-            <p class="sidebar-caption">Không gian làm việc</p>
-            <nav class="sidebar-nav" aria-label="Điều hướng chính">
-                <a class="sidebar-link" href="./">
-                    <span class="sidebar-icon" aria-hidden="true">home</span>
+    <div class="dashboard-shell pf-shell-grid">
+        <aside class="dashboard-sidebar pf-sidebar" aria-label="Menu chính">
+            <p class="sidebar-caption pf-sidebar-caption">Không gian làm việc</p>
+            <nav class="sidebar-nav pf-sidebar-nav" aria-label="Điều hướng chính">
+                <a class="sidebar-link pf-nav-item" href="./">
+                    <span class="sidebar-icon pf-nav-icon" aria-hidden="true">home</span>
                     <span>Trang chủ</span>
                 </a>
-                <a class="sidebar-link" href="albums" aria-current="page">
-                    <span class="sidebar-icon" aria-hidden="true">photo_library</span>
+                <a class="sidebar-link pf-nav-item" href="albums" aria-current="page">
+                    <span class="sidebar-icon pf-nav-icon" aria-hidden="true">photo_library</span>
                     <span>Album gần đây</span>
                 </a>
-                <a class="sidebar-link" href="studio-contracts">
-                    <span class="sidebar-icon" aria-hidden="true">description</span>
+                <a class="sidebar-link pf-nav-item" href="studio-contracts">
+                    <span class="sidebar-icon pf-nav-icon" aria-hidden="true">description</span>
                     <span>Hợp đồng</span>
                 </a>
-                <a class="sidebar-link" href="studio-invoices">
-                    <span class="sidebar-icon" aria-hidden="true">receipt_long</span>
+                <a class="sidebar-link pf-nav-item" href="studio-invoices">
+                    <span class="sidebar-icon pf-nav-icon" aria-hidden="true">receipt_long</span>
                     <span>Hóa đơn in ảnh</span>
                 </a>
-                <a class="sidebar-link" href="studio-photographers">
-                    <span class="sidebar-icon" aria-hidden="true">groups</span>
+                <a class="sidebar-link pf-nav-item" href="studio-photographers">
+                    <span class="sidebar-icon pf-nav-icon" aria-hidden="true">groups</span>
                     <span>Quản lý thợ</span>
                 </a>
-                <a class="sidebar-link" href="studio-customers">
-                    <span class="sidebar-icon" aria-hidden="true">group</span>
+                <a class="sidebar-link pf-nav-item" href="studio-customers">
+                    <span class="sidebar-icon pf-nav-icon" aria-hidden="true">group</span>
                     <span>Khách hàng</span>
                 </a>
-                <a class="sidebar-link" href="studio-reports">
-                    <span class="sidebar-icon" aria-hidden="true">insights</span>
+                <a class="sidebar-link pf-nav-item" href="studio-reports">
+                    <span class="sidebar-icon pf-nav-icon" aria-hidden="true">insights</span>
                     <span>Báo cáo</span>
                 </a>
-                <div class="sidebar-divider" aria-hidden="true"></div>
-                <a class="sidebar-link" href="portfolio" target="_blank" rel="noopener">
-                    <span class="sidebar-icon" aria-hidden="true">auto_awesome_mosaic</span>
+                <div class="sidebar-divider pf-sidebar-divider" aria-hidden="true"></div>
+                <a class="sidebar-link pf-nav-item" href="portfolio" target="_blank" rel="noopener">
+                    <span class="sidebar-icon pf-nav-icon" aria-hidden="true">auto_awesome_mosaic</span>
                     <span>Xem Portfolio</span>
                 </a>
-                <button class="sidebar-link" type="button" data-dashboard-dialog="settings-menu">
-                    <span class="sidebar-icon" aria-hidden="true">settings</span>
+                <button class="sidebar-link pf-nav-item" type="button" data-dashboard-dialog="settings-menu">
+                    <span class="sidebar-icon pf-nav-icon" aria-hidden="true">settings</span>
                     <span>Cài đặt</span>
                 </button>
             </nav>
-            <div class="sidebar-account">
-                <span class="sidebar-account-mark" aria-hidden="true">PF</span>
-                <span class="sidebar-account-copy">
+            <div class="sidebar-account pf-sidebar-card">
+                <span class="sidebar-account-mark pf-sidebar-mark" aria-hidden="true">PF</span>
+                <span class="sidebar-account-copy pf-sidebar-card-copy">
                     <strong>PicFlow</strong>
                     <small>Không gian làm việc</small>
                 </span>
@@ -392,7 +392,7 @@
         </form>
     </aside>
 
-    <script src="js/api.js?v=20261202-shared-r3"></script>
+    <script src="js/api.js?v=stable-header2"></script>
     <script src="js/state.js?v=20261202-shared-r2"></script>
     <script src="js/theme.js?v=20261202-d1-workspace"></script>
     <script src="js/notifications.js?v=20261201sync3"></script>

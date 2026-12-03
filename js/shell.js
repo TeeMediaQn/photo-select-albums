@@ -13,6 +13,11 @@
         return false;
     }
 
+    if (!isCustomerOrPublicMode()) {
+        document.documentElement.classList.add('pf-brand-loading');
+        global.setTimeout(() => document.documentElement.classList.remove('pf-brand-loading'), 2500);
+    }
+
     function detectPageKey() {
         const path = String(global.location.pathname || '/').toLowerCase().replace(/\/+$/, '') || '/';
         if (path === '/' || path === '/index' || path === '/index.html') return 'home';

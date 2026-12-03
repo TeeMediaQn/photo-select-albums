@@ -176,7 +176,7 @@ body small { font-size: var(--text-xs); }
     }
 
     body.pf-has-shell .pf-brand { gap: var(--space-2) !important; }
-    .pf-brand .pf-studio-name { font-size: var(--text-lg); }
+    body.pf-has-shell .pf-brand .pf-studio-name { font-size: var(--text-lg); }
     body.pf-has-shell .pf-topbar-actions { flex-shrink: 0; }
     body.pf-has-shell .pf-user-panel:has(> .user-meta) { padding-inline: var(--space-2) !important; }
     body.pf-has-shell .pf-user-panel > .user-meta { display: none !important; }

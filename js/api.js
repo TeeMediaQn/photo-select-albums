@@ -2641,7 +2641,8 @@
 
             const brandLogoEl = document.querySelector('header .brand-logo, header .header-logo');
             if (brandLogoEl) {
-                brandLogoEl.src = studioLogo || DEFAULT_BRAND_LOGO;
+                const logoSource = studioLogo || DEFAULT_BRAND_LOGO;
+                if (brandLogoEl.getAttribute('src') !== logoSource) brandLogoEl.src = logoSource;
                 brandLogoEl.style.objectFit = studioLogo ? 'cover' : 'contain';
             }
 
@@ -2674,6 +2675,11 @@
                 av.style.backgroundImage = accountLogo ? `url('${accountLogo}')` : '';
                 av.style.backgroundSize = accountLogo ? 'cover' : '';
             });
+            if (document.documentElement.classList.contains('pf-brand-loading')) {
+                const showBrand = () => document.documentElement.classList.remove('pf-brand-loading');
+                if (brandLogoEl?.decode) brandLogoEl.decode().then(showBrand, showBrand);
+                else showBrand();
+            }
 
             // Show clear non-intrusive exit banner inside <main> when Admin is inspecting another Studio
             const adminPath = /^\/admin(\.html|\/)?$/i.test(global.location.pathname);

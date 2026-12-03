@@ -51,6 +51,7 @@ body.pf-has-shell > header.pf-topbar {
     top: 0 !important;
     z-index: 100 !important;
     display: flex !important;
+    flex-flow: row nowrap !important;
     align-items: center !important;
     justify-content: space-between !important;
     gap: 1rem !important;
@@ -80,6 +81,7 @@ body.pf-has-shell > header.pf-topbar .header-container {
     margin: 0 !important;
     padding: 0 !important;
     display: flex !important;
+    flex-flow: row nowrap !important;
     align-items: center !important;
     justify-content: space-between !important;
     gap: 1rem !important;
@@ -126,12 +128,18 @@ body.pf-has-shell .pf-brand-logo {
 
 body.pf-has-shell .pf-topbar-actions {
     display: flex !important;
+    width: auto !important;
+    flex-wrap: nowrap !important;
     align-items: center !important;
     justify-content: flex-end !important;
     gap: 0.55rem !important;
     min-width: 0 !important;
     margin: 0 !important;
     padding: 0 !important;
+}
+
+.pf-brand-loading body.pf-has-shell .pf-topbar :is(.pf-brand, .pf-user-panel) {
+    visibility: hidden;
 }
 
 body.pf-has-shell .pf-notif-btn {
