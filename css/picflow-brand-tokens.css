@@ -1,0 +1,159 @@
+/**
+ * PicFlowPro — Brand & Design Tokens v1 (đề xuất)
+ * Nguồn duy nhất cho font, màu, cỡ chữ, bo góc, bóng. Thay thế các khai báo rải rác trong:
+ *   tokens.css, redesign.css, shell.css, <style> inline ở <head>, home.css (--atelier-*), teemedia-design-system.css
+ * Mọi giá trị màu đều được tính contrast (WCAG AA) — xem chú thích bên cạnh.
+ */
+
+:root {
+  /* Compatibility aliases for legacy components. New styles use the brand names. */
+  --bg: var(--ivory);
+  --soft: var(--surface-soft);
+  --surface-soft: color-mix(in srgb, var(--ivory) 94%, var(--ink));
+  --muted: var(--text-muted);
+  --accent: var(--gold-ink);
+  --accent-light: var(--gold-hover);
+  --accent-soft: color-mix(in srgb, var(--gold-ink) 12%, transparent);
+  --accent-ink: var(--rail-text);
+  --rail-bg: var(--ink-rail);
+  --rail-surface: var(--rail-active);
+  --border-strong: var(--border-input);
+  --shadow-sm: var(--shadow-card);
+  --shadow: var(--shadow-card);
+  --shadow-lg: var(--shadow-float);
+  --photo-bg: var(--ink-rail);
+  --ring: var(--gold-ink);
+  --on-gold: #1A1915;
+  --pf-on-gold: var(--on-gold);
+  --pf-gold-ink: var(--gold-ink);
+  --pf-gold-on-dark: var(--gold);
+  --pf-text-muted: var(--text-muted);
+  --pf-border-input: var(--border-input);
+
+  /* ── Typography: 2 họ chữ chính + 1 mono hạn chế + icon ─────────────── */
+  --font-display: 'Cormorant Garamond', Georgia, serif;          /* H1, KPI, thương hiệu, trang public */
+  --font-sans:    'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', sans-serif; /* mọi thứ còn lại */
+  --font-mono:    'JetBrains Mono', ui-monospace, monospace;      /* CHỈ: mã hợp đồng, slug, tên file */
+  --font-icon:    'Material Symbols Rounded';                     /* CHỈ icon này, không dùng emoji */
+
+  /* Thang cỡ chữ: 8 bậc, tối thiểu 12px (hiện có 48 cỡ, 29% chữ < 12px) */
+  --text-xs:   0.75rem;   /* 12  caption, eyebrow, badge */
+  --text-sm:   0.8125rem; /* 13  nhãn, helper, header bảng */
+  --text-base: 0.875rem;  /* 14  nội dung bảng, form */
+  --text-md:   1rem;      /* 16  body, tiêu đề card (H2) */
+  --text-lg:   1.25rem;   /* 20  H3 */
+  --text-xl:   1.5rem;    /* 24  tiêu đề section lớn */
+  --text-2xl:  2rem;      /* 32  số KPI */
+  --text-3xl:  2.5rem;    /* 40  H1 trang quản trị */
+  --text-hero: clamp(2.8rem, 6vw, 5.5rem); /* trang public / portfolio */
+
+  /* Chỉ nạp 4 weight: 400 / 500 / 600 / 700 (hiện đang gọi 800 nhưng chỉ nạp tới 700) */
+  --fw-regular: 400; --fw-medium: 500; --fw-semibold: 600; --fw-bold: 700;
+  --lh-tight: 1.15;  --lh-base: 1.5;
+
+  /* ── Màu thương hiệu ─────────────────────────────────────────────────── */
+  --ink:        var(--on-gold);  /* chữ chính, nền sidebar        — 15.7:1 trên ivory */
+  --ink-rail:   #161310;  /* nền rail / theme-color         */
+  --ivory:      #F5F2EC;  /* nền trang                      */
+  --surface:    #FFFFFF;  /* card, input                    */
+  --surface-warm: #FFFDF9;
+
+  --gold:       #D7B063;  /* NỀN nút chính + icon trên nền tối. LUÔN đi với chữ --ink (8.6:1)   */
+  --gold-hover: #E3C27A;
+  --gold-soft:  #F6ECD6;  /* nền chip/hightlight nhẹ        */
+  --gold-ink:   #86602F;  /* gold dùng làm CHỮ / viền trên nền sáng (5.0:1)                    */
+  /* CẤM: chữ trắng trên --gold (2.0:1); --gold làm chữ/đường kẻ trên nền sáng (1.8:1)         */
+
+  /* ── Chữ phụ & viền ──────────────────────────────────────────────────── */
+  --text:         var(--ink);
+  --text-muted:   #5F594F; /* 6.2:1 — thay #777/#777777 (4.0:1, trượt AA) */
+  --text-subtle:  #6F685C; /* placeholder, 4.9:1                           */
+  --border:       rgba(26, 25, 21, 0.12);   /* viền card / phân cách      */
+  --border-input: #8F8778;                  /* viền input — 3.2:1 (WCAG 1.4.11); hiện ~1.1:1 */
+
+  /* ── Rail (sidebar) ──────────────────────────────────────────────────── */
+  --rail-text:   #F5F2EC;
+  --rail-muted:  #A9A396;  /* 7.0:1 */
+  --rail-active: rgba(255, 255, 255, 0.07);
+
+  /* ── Trạng thái (luôn kèm chữ/icon, không chỉ màu) ───────────────────── */
+  --success: #047857;  --success-bg: #E3F4EC;  /* 4.8:1 */
+  --warning: #92400E;  --warning-bg: #FEF3C7;  /* 6.4:1 */
+  --danger:  #B42318;  --danger-bg:  #FDE8E6;  /* 5.6:1 */
+
+  /* ── Hình khối ───────────────────────────────────────────────────────── */
+  --radius-sm:   6px;    /* chip, tag                       */
+  --radius-md:   10px;   /* input, button  (đang là giá trị phổ biến nhất: 135 lần) */
+  --radius-lg:   14px;   /* card, panel                     */
+  --radius-pill: 999px;  /* badge, filter chip              */
+  --radius-edit: 2px;    /* chỉ cho trang public/portfolio  */
+
+  --shadow-card:   0 1px 2px rgba(26, 25, 21, 0.04), 0 8px 24px -12px rgba(26, 25, 21, 0.10);
+  --shadow-float:  0 4px 12px rgba(26, 25, 21, 0.06), 0 24px 56px -16px rgba(26, 25, 21, 0.16); /* modal/drawer */
+  /* Không đổ bóng cho nút. */
+
+  --control-h: 40px;           /* input, button, select cùng chiều cao */
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+  --space-5: 24px; --space-6: 32px; --space-7: 48px;
+}
+
+:root:is([data-theme="dark"], [data-dashboard-theme="dark"]) {
+  color-scheme: dark;
+  --accent-ink: var(--on-gold);
+  --ink: #F5F2EC;  --ivory: #0B0B0D;  --surface: #141418;  --surface-warm: #18181D;
+  --gold-ink: #D7B063;                       /* trên nền tối, gold dùng được làm chữ */
+  --text-muted: #A9A396;  --text-subtle: #8D877B;
+  --border: rgba(255, 255, 255, 0.10);  --border-input: #6F6A60;
+  --success: #4ADE80; --warning: #FBBF24; --danger: #F87171;
+  --success-bg: rgba(74,222,128,.12); --warning-bg: rgba(251,191,36,.12); --danger-bg: rgba(248,113,113,.12);
+}
+
+/* ── Quy tắc chữ dùng chung ──────────────────────────────────────────── */
+body { font-family: var(--font-sans); font-size: var(--text-base); line-height: var(--lh-base);
+       color: var(--text); background: var(--ivory); -webkit-font-smoothing: antialiased;
+       font-variant-numeric: lining-nums tabular-nums; /* Cormorant mặc định old-style → áp lining toàn site, kế thừa xuống mọi tiêu đề */ }
+
+h1 { font-family: var(--font-display); font-size: var(--text-3xl); font-weight: var(--fw-semibold);
+     line-height: var(--lh-tight); letter-spacing: -0.01em; margin: 0; }
+h2 { font-family: var(--font-sans); font-size: var(--text-md); font-weight: var(--fw-semibold); margin: 0; }
+h3 { font-family: var(--font-sans); font-size: var(--text-base); font-weight: var(--fw-semibold); margin: 0; }
+
+/* Eyebrow / breadcrumb: MỘT kiểu duy nhất cho mọi trang */
+.eyebrow { font-size: var(--text-xs); font-weight: var(--fw-semibold); text-transform: uppercase;
+           letter-spacing: 0.08em; color: var(--gold-ink); }
+
+/* Số liệu: serif của Cormorant mặc định dùng chữ số old-style (0 giống "o", 1 giống "ı").
+   BẮT BUỘC lining-nums cho mọi số KPI / tiền / ngày. */
+.kpi-value, .num { font-family: var(--font-display); font-weight: var(--fw-semibold);
+                   font-size: var(--text-2xl); line-height: 1;
+                   font-variant-numeric: lining-nums tabular-nums; }
+.kpi-label { font-size: var(--text-sm); color: var(--text-muted); }
+table td, table th { font-variant-numeric: lining-nums tabular-nums; }
+.code { font-family: var(--font-mono); font-size: var(--text-sm); }
+
+/* ── Component cốt lõi ───────────────────────────────────────────────── */
+.btn { display: inline-flex; align-items: center; gap: var(--space-2); height: var(--control-h);
+       padding: 0 var(--space-4); border-radius: var(--radius-md); border: 1px solid transparent;
+       font: var(--fw-semibold) var(--text-base)/1 var(--font-sans); cursor: pointer; box-shadow: none; }
+.btn-primary   { background: var(--gold); color: var(--on-gold); }
+.btn-primary:hover { background: var(--gold-hover); }
+.btn-secondary { background: var(--surface); color: var(--ink); border-color: var(--border-input); }
+.btn-ghost     { background: transparent; color: var(--ink); }
+.btn-danger    { background: var(--surface); color: var(--danger); border-color: var(--danger); }
+.btn:focus-visible, .input:focus-visible { outline: 2px solid var(--gold-ink); outline-offset: 2px; }
+
+.input, .btn { box-sizing: border-box; }
+.input { height: var(--control-h); padding: 0 var(--space-3); width: 100%;
+         background: var(--surface); color: var(--text); border: 1px solid var(--border-input);
+         border-radius: var(--radius-md); font: var(--fw-regular) var(--text-base)/1 var(--font-sans); }
+.input::placeholder { color: var(--text-subtle); }
+
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-card); }
+
+.badge { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px;
+         border-radius: var(--radius-pill); font-size: var(--text-xs); font-weight: var(--fw-semibold); }
+.badge-success { color: var(--success); background: var(--success-bg); }
+.badge-warning { color: var(--warning); background: var(--warning-bg); }
+.badge-danger  { color: var(--danger);  background: var(--danger-bg); }
+.badge-neutral { color: var(--text-muted); background: rgba(26,25,21,.06); }

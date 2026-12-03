@@ -94,7 +94,7 @@ body[data-theme="sage"] {
 body {
     min-height: 100vh;
     min-height: 100dvh;
-    font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+    font-family: var(--font-sans);
     background:
         radial-gradient(circle at top left, rgba(212, 175, 55, 0.12), transparent 28%),
         radial-gradient(circle at top right, rgba(240, 203, 95, 0.05), transparent 25%),
@@ -3201,7 +3201,7 @@ body.customer-view .lightbox-download-wrap {
         radial-gradient(ellipse at 100% 0%, rgba(113, 139, 115, .11), transparent 35%),
         linear-gradient(125deg, #fbf8f1 0%, #f3eee3 56%, #e8ece5 100%);
     box-shadow: 0 26px 60px -34px rgba(36, 45, 36, 0.42);
-    font-family: Manrope, system-ui, sans-serif;
+    font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
 }
 #staffTeamPromo * { box-sizing: border-box; }
@@ -3729,7 +3729,7 @@ body.customer-view .photo-ad-section { display: none !important; }
     border-radius: 6px;
     background: var(--bg-secondary);
     color: var(--text);
-    font: 0.8rem/1.5 monospace;
+    font: 0.8rem/1.5 var(--font-mono);
     white-space: pre-wrap;
     overflow-wrap: anywhere;
 }
@@ -3975,7 +3975,7 @@ body.customer-view .photo-ad-section { display: none !important; }
     border-radius: 10px;
     background: var(--bg);
     color: var(--primary);
-    font-family: 'JetBrains Mono', monospace;
+    font-family: var(--font-mono);
     font-size: 0.78rem;
     line-height: 1.45;
     resize: vertical;
@@ -5535,7 +5535,7 @@ body.studio-home-view .container {
 }
 
 .studio-sidebar-icon {
-    font-family: 'Material Symbols Rounded', sans-serif;
+    font-family: var(--font-icon);
     font-size: 20px;
     line-height: 1;
     font-variation-settings: 'FILL' 0, 'wght' 450, 'GRAD' 0, 'opsz' 20;
@@ -6297,9 +6297,6 @@ body.studio-home-view .container {
    TEEMEDIA — BESPOKE EDITORIAL BRAND SYSTEM
    ===================================================== */
 :root {
-    --atelier-display: 'Cormorant Garamond', Georgia, serif;
-    --atelier-sans: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
-    --atelier-mono: 'JetBrains Mono', ui-monospace, monospace;
     --atelier-ivory: #F6F1EA;
     --atelier-paper: #FFFDF9;
     --atelier-linen: #EDE5D9;
@@ -6317,7 +6314,7 @@ body.studio-home-view {
         radial-gradient(circle at 12% 0%, rgba(184, 118, 60, 0.08), transparent 36%),
         linear-gradient(180deg, #FBF8F3 0%, var(--atelier-ivory) 100%);
     color: var(--atelier-espresso);
-    font-family: var(--atelier-sans);
+    font-family: var(--font-sans);
 }
 
 body.studio-home-view header {
@@ -6327,7 +6324,7 @@ body.studio-home-view header {
 }
 
 body.studio-home-view .header-left {
-    font-family: var(--atelier-display);
+    font-family: var(--font-display);
     font-size: 1.4rem;
     font-weight: 700;
     color: var(--atelier-espresso);
@@ -6414,12 +6411,12 @@ body.studio-home-view .header-btn.is-primary {
 .studio-sidebar-mark {
     background: linear-gradient(135deg, #B9A58A, #D4C5AF);
     color: #161310;
-    font-family: var(--atelier-display);
+    font-family: var(--font-display);
     font-size: 0.9rem;
 }
 
 .studio-sidebar-account-copy strong {
-    font-family: var(--atelier-display);
+    font-family: var(--font-display);
     font-size: 0.95rem;
     color: #F4EDE2;
 }
@@ -6434,7 +6431,7 @@ body.studio-home-view .header-btn.is-primary {
 }
 
 .setup-page-heading h1 {
-    font-family: var(--atelier-display);
+    font-family: var(--font-display);
     font-size: clamp(1.95rem, 3.2vw, 2.75rem);
     font-weight: 700;
     letter-spacing: -0.02em;
@@ -6482,14 +6479,14 @@ body.studio-home-view .header-btn.is-primary {
 }
 
 .setup-summary-value {
-    font-family: var(--atelier-display);
+    font-family: var(--font-display);
     font-size: 2rem;
     font-weight: 700;
     color: var(--atelier-espresso);
 }
 
 .setup-summary-value.is-small {
-    font-family: var(--atelier-mono);
+    font-family: var(--font-mono);
     font-size: 0.98rem;
 }
 
@@ -6503,7 +6500,7 @@ body.studio-home-view .header-btn.is-primary {
 
 .setup-section-head h2,
 .setup-curator-head h2 {
-    font-family: var(--atelier-display);
+    font-family: var(--font-display);
     font-size: 1.45rem;
     font-weight: 700;
     color: var(--atelier-espresso);
@@ -6549,7 +6546,7 @@ body.studio-home-view .header-btn.is-primary {
 }
 
 .setup-photo-bar span {
-    font-family: var(--atelier-mono);
+    font-family: var(--font-mono);
     font-size: 0.68rem;
 }
 
@@ -6571,7 +6568,7 @@ body.portfolio-public-page {
         radial-gradient(circle at 92% 40%, rgba(185, 165, 138, 0.08), transparent 36%),
         linear-gradient(180deg, #FCF9F3 0%, #F4EDE2 100%);
     color: var(--atelier-espresso);
-    font-family: var(--atelier-sans);
+    font-family: var(--font-sans);
 }
 
 body.portfolio-public-page header {
@@ -6582,7 +6579,7 @@ body.portfolio-public-page header {
 }
 
 body.portfolio-public-page .header-left {
-    font-family: var(--atelier-display);
+    font-family: var(--font-display);
     font-size: 1.48rem;
     font-weight: 700;
     color: #F6F0E6 !important;
@@ -6619,13 +6616,13 @@ body.portfolio-public-page .main-welcome .brand-tag {
     color: var(--atelier-copper);
     border-color: rgba(184, 118, 60, 0.3);
     background: rgba(255, 253, 249, 0.85);
-    font-family: var(--atelier-mono);
+    font-family: var(--font-mono);
     font-size: 0.7rem;
 }
 
 body.portfolio-public-page .main-welcome h2 {
     animation: none;
-    font-family: var(--atelier-display);
+    font-family: var(--font-display);
     font-size: clamp(2.55rem, 4.4vw, 4.35rem);
     font-weight: 700;
     line-height: 1.02;
@@ -6656,7 +6653,7 @@ body.portfolio-public-page .portfolio-hero .auth-feature {
 }
 
 body.portfolio-public-page .portfolio-hero .auth-feature strong {
-    font-family: var(--atelier-display);
+    font-family: var(--font-display);
     font-size: 1.75rem;
     color: var(--atelier-espresso);
 }
@@ -6685,7 +6682,7 @@ body.portfolio-public-page .photo-ad-eyebrow {
 }
 
 body.portfolio-public-page .portfolio-section-head h3 {
-    font-family: var(--atelier-display);
+    font-family: var(--font-display);
     font-size: clamp(1.65rem, 3vw, 2.3rem);
     font-weight: 700;
     color: var(--atelier-espresso);
@@ -6702,7 +6699,7 @@ body.portfolio-public-page .portfolio-album-card:hover {
 }
 
 body.portfolio-public-page .portfolio-album-body h3 {
-    font-family: var(--atelier-display);
+    font-family: var(--font-display);
     font-size: 1.4rem;
 }
 
@@ -6746,7 +6743,7 @@ body.portfolio-public-page .portfolio-contact-card {
 }
 
 body.portfolio-public-page .portfolio-contact-card h3 {
-    font-family: var(--atelier-display);
+    font-family: var(--font-display);
     font-size: clamp(1.65rem, 3vw, 2.3rem);
 }
 
@@ -6759,7 +6756,7 @@ body.customer-view .customer-album-title.has-hero-media h1#customerAlbumTitle,
 body.customer-view .guest-hero-showcase h1#customerAlbumTitle {
     color: #ffffff !important;
     -webkit-text-fill-color: #ffffff !important;
-    font-family: var(--atelier-display);
+    font-family: var(--font-display);
     font-size: clamp(2.1rem, 4.2vw, 3.2rem);
 }
 
@@ -6817,7 +6814,7 @@ body.customer-view .guest-confirm-btn {
     border-radius: 999px;
     background: rgba(184, 118, 60, 0.14);
     color: var(--atelier-copper);
-    font-family: var(--atelier-mono);
+    font-family: var(--font-mono);
     font-size: 0.72rem;
     font-weight: 700;
 }
@@ -6941,7 +6938,7 @@ body.customer-view .guest-confirm-btn {
 
 .setup-editor-head h3 {
     margin: 0;
-    font-family: var(--atelier-display);
+    font-family: var(--font-display);
     font-size: 1.35rem;
     color: var(--atelier-espresso);
 }
@@ -7099,7 +7096,7 @@ body.portfolio-public-page .portfolio-album-body--clean {
 }
 
 body.portfolio-public-page .portfolio-album-count-tag {
-    font-family: var(--atelier-mono);
+    font-family: var(--font-mono);
     font-size: 0.72rem;
     font-weight: 600;
     letter-spacing: 0.08em;
@@ -7132,7 +7129,7 @@ body.portfolio-public-page .portfolio-photo-card--pure img {
 }
 
 .portfolio-lightbox-counter {
-    font-family: var(--atelier-mono);
+    font-family: var(--font-mono);
     font-size: 0.76rem;
     letter-spacing: 0.06em;
     opacity: 0.85;

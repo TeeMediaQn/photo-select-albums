@@ -15,39 +15,6 @@
 /* ---------------------------------------------------------------------
    1. TOKEN: font, màu, tương phản
    --------------------------------------------------------------------- */
-:root {
-    --font-display: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
-    --font-sans: 'Be Vietnam Pro', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
-
-    /* Nền trung tính, bớt ám nâu */
-    --bg: #F5F2EC;
-    --surface: #FFFFFF;
-    --surface-soft: #EFEBE3;
-    --text: #1A1915;
-    --muted: #5F594F;               /* 6.2:1 trên nền --bg */
-
-    /* Vàng chữ đậm hơn để đạt 4.5:1 trên nền trắng (cũ #9A723E chỉ 4.3:1) */
-    --accent: #86602F;
-    --accent-light: #C6A474;
-    --accent-soft: rgba(134, 96, 47, 0.10);
-
-    /* Nút chính: nền vàng, chữ tối (8.8:1) */
-    --gold: #D7B063;
-    --gold-hover: #E3C27A;
-    --on-gold: var(--pf-on-gold);
-
-    --rail-bg: #1B1A17;
-    --rail-muted: #CFC9BD;
-
-    --photo-bg: #121212;            /* nền xám trung tính quanh ảnh */
-    --ring: #86602F;
-}
-
-:root[data-dashboard-theme="dark"] {
-    --ring: #D6B07B;
-}
-
 body {
     font-family: var(--font-sans);
     background: var(--bg);

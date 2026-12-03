@@ -30,8 +30,6 @@
     --tm-accent: #B9A58A;
 
     /* Typography */
-    --tm-font-display: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
-    --tm-font-sans: 'Inter', 'Manrope', system-ui, -apple-system, sans-serif;
 
     /* Editorial Type Scale */
     --tm-text-hero: clamp(2.8rem, 6.2vw, 5.6rem);

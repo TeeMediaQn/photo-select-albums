@@ -1,61 +1,4 @@
-:root {
-    --font-display: 'Playfair Display', 'Cormorant Garamond', Georgia, serif;
-    --font-sans: 'Inter', 'Be Vietnam Pro', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
-
-    /* Luxury Editorial Photography Palette — Light (Porcelain & Obsidian) */
-    --bg: #F8F7F4;
-    --surface: #FFFFFF;
-    --surface-soft: #F2F0EB;
-    --text: #141417;
-    --muted: #64646D;
-    --accent: #9A723E;
-    --accent-light: #C6A474;
-    --accent-soft: rgba(154, 114, 62, 0.1);
-    --accent-ink: #FFFFFF;
-
-    /* Obsidian Sidebar Rail */
-    --rail-bg: #111114;
-    --rail-surface: rgba(255, 255, 255, 0.06);
-    --rail-text: #F7F5F0;
-    --rail-muted: #9898A3;
-
-    /* Borders, States & Elevation */
-    --border: rgba(20, 20, 23, 0.09);
-    --border-strong: rgba(20, 20, 23, 0.18);
-    --danger: #DC2626;
-    --success: #15803D;
-    --shadow-sm: 0 1px 2px rgba(20, 20, 23, 0.04), 0 2px 6px rgba(20, 20, 23, 0.03);
-    --shadow: 0 1px 2px rgba(20, 20, 23, 0.04), 0 12px 32px -12px rgba(20, 20, 23, 0.09);
-    --shadow-lg: 0 4px 12px rgba(20, 20, 23, 0.06), 0 24px 56px -16px rgba(20, 20, 23, 0.16);
-    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-:root[data-dashboard-theme="dark"] {
-    color-scheme: dark;
-    --bg: #0B0B0D;
-    --surface: #141418;
-    --surface-soft: #1C1C22;
-    --text: #F5F5F7;
-    --muted: #9898A3;
-    --accent: #D6B07B;
-    --accent-light: #E8CAA0;
-    --accent-soft: rgba(214, 176, 123, 0.14);
-    --accent-ink: #111114;
-
-    --rail-bg: #08080A;
-    --rail-surface: rgba(255, 255, 255, 0.06);
-    --rail-text: #F5F5F7;
-    --rail-muted: #848491;
-
-    --border: rgba(255, 255, 255, 0.09);
-    --border-strong: rgba(255, 255, 255, 0.18);
-    --danger: #F87171;
-    --success: #4ADE80;
-    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
-    --shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
-    --shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.65);
-}
+:root { --ease-out: cubic-bezier(0.22, 1, 0.36, 1); }
 
 *,
 *::before,
@@ -119,7 +62,7 @@ textarea {
 
 /* Unified Material Symbols icon inside buttons */
 .btn-icon {
-    font-family: "Material Symbols Rounded";
+    font-family: var(--font-icon);
     font-size: 1.05rem;
     line-height: 1;
     font-weight: normal;

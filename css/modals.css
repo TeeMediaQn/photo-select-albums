@@ -478,7 +478,7 @@
     border-radius: 10px;
     color: var(--text);
     background: var(--bg);
-    font-family: 'JetBrains Mono', monospace;
+    font-family: var(--font-mono);
     font-size: 0.78rem;
     line-height: 1.5;
     resize: vertical;
@@ -569,7 +569,7 @@
     max-height: 120px;
     overflow: auto;
     margin: 0.45rem 0 0;
-    font-family: 'JetBrains Mono', monospace;
+    font-family: var(--font-mono);
     font-size: 0.73rem;
     white-space: pre-wrap;
 }
@@ -686,7 +686,7 @@
     border-radius: 8px;
     color: var(--text);
     background: var(--surface-soft);
-    font: 0.75rem/1.5 monospace;
+    font: 0.75rem/1.5 var(--font-mono);
     white-space: pre-wrap;
     overflow-wrap: anywhere;
 }

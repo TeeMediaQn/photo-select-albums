@@ -491,7 +491,7 @@ html, body {
 .sidebar-icon {
     flex: 0 0 auto;
     color: var(--rail-muted);
-    font-family: "Material Symbols Rounded";
+    font-family: var(--font-icon);
     font-size: 1.25rem;
     font-weight: normal;
     font-style: normal;

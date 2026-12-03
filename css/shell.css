@@ -60,8 +60,8 @@ body.pf-has-shell > header.pf-topbar {
     margin: 0 !important;
     padding: 0.6rem clamp(1rem, 3.2vw, 2.5rem) !important;
     border: 0 !important;
-    border-bottom: 1px solid rgba(26, 25, 21, 0.12) !important;
-    background: rgba(251, 249, 245, 0.94) !important;
+    border-bottom: 1px solid var(--border) !important;
+    background: var(--surface-warm) !important;
     backdrop-filter: blur(20px) saturate(160%) !important;
     -webkit-backdrop-filter: blur(20px) saturate(160%) !important;
     box-shadow: none !important;
@@ -69,8 +69,8 @@ body.pf-has-shell > header.pf-topbar {
 
 :root[data-dashboard-theme="dark"] body.pf-has-shell > header.pf-topbar,
 body[data-theme="dark"].pf-has-shell > header.pf-topbar {
-    border-bottom-color: rgba(255, 255, 255, 0.12) !important;
-    background: rgba(14, 14, 18, 0.92) !important;
+    border-bottom-color: var(--border) !important;
+    background: var(--surface-warm) !important;
     box-shadow: 0 6px 24px rgba(0, 0, 0, 0.28) !important;
 }
 
@@ -93,7 +93,7 @@ body.pf-has-shell .pf-brand {
     margin: 0 !important;
     padding: 0 !important;
     color: var(--text, #1A1915) !important;
-    font-family: 'Cormorant Garamond', 'Playfair Display', Georgia, serif !important;
+    font-family: var(--font-display) !important;
     font-size: 1.58rem !important;
     font-weight: 600 !important;
     letter-spacing: -0.01em !important;
@@ -174,7 +174,7 @@ body[data-theme="dark"].pf-has-shell .pf-notif-btn {
 }
 
 body.pf-has-shell .pf-notif-btn .btn-icon {
-    font-family: "Material Symbols Rounded" !important;
+    font-family: var(--font-icon) !important;
     font-size: 1.15rem !important;
     line-height: 1 !important;
 }
@@ -212,13 +212,13 @@ body.pf-has-shell .pf-user-panel .account-avatar {
     background: linear-gradient(135deg, #f59e0b, #ef4444) !important;
     color: #FFFFFF !important;
     border: none !important;
-    font-family: 'Be Vietnam Pro', 'Inter', system-ui, sans-serif !important;
+    font-family: var(--font-sans) !important;
     font-weight: 700 !important;
 }
 
 body.pf-has-shell .pf-user-panel .user-meta strong {
     color: var(--text, #1A1915) !important;
-    font-family: 'Be Vietnam Pro', 'Inter', system-ui, sans-serif !important;
+    font-family: var(--font-sans) !important;
     font-size: 0.78rem !important;
     font-weight: 700 !important;
     line-height: 1.2 !important;
@@ -226,7 +226,7 @@ body.pf-has-shell .pf-user-panel .user-meta strong {
 
 body.pf-has-shell .pf-user-panel .user-meta small {
     color: var(--muted, #5F594F) !important;
-    font-family: 'Be Vietnam Pro', 'Inter', system-ui, sans-serif !important;
+    font-family: var(--font-sans) !important;
     font-size: 0.68rem !important;
     line-height: 1.2 !important;
 }
@@ -276,7 +276,7 @@ body.pf-has-shell aside.pf-sidebar {
     background: #1B1A17 !important;
     background-image: none !important;
     color: #F5F2EC !important;
-    font-family: 'Be Vietnam Pro', 'Inter', system-ui, sans-serif !important;
+    font-family: var(--font-sans) !important;
 }
 
 body.pf-has-shell .pf-sidebar-caption {
@@ -284,7 +284,7 @@ body.pf-has-shell .pf-sidebar-caption {
     margin: 0 0 0.75rem 0.75rem !important;
     padding: 0 !important;
     color: #A9A396 !important;
-    font-family: 'Be Vietnam Pro', 'Inter', system-ui, sans-serif !important;
+    font-family: var(--font-sans) !important;
     font-size: 0.78rem !important;
     font-weight: 600 !important;
     letter-spacing: 0.02em !important;
@@ -318,7 +318,7 @@ body.pf-has-shell .pf-sidebar .pf-nav-item {
     color: #CFC9BD !important;
     background: transparent !important;
     background-image: none !important;
-    font-family: 'Be Vietnam Pro', 'Inter', system-ui, sans-serif !important;
+    font-family: var(--font-sans) !important;
     font-size: 0.9rem !important;
     font-weight: 500 !important;
     letter-spacing: 0 !important;
@@ -332,7 +332,7 @@ body.pf-has-shell .pf-sidebar .pf-nav-item {
 }
 
 body.pf-has-shell .pf-sidebar .pf-nav-item span:not(.pf-nav-icon) {
-    font-family: 'Be Vietnam Pro', 'Inter', system-ui, sans-serif !important;
+    font-family: var(--font-sans) !important;
     font-size: 0.9rem !important;
     font-weight: inherit !important;
     line-height: 1.28 !important;
@@ -370,7 +370,7 @@ body.pf-has-shell .pf-sidebar .pf-nav-icon {
     align-items: center !important;
     justify-content: center !important;
     color: #CFC9BD !important;
-    font-family: "Material Symbols Rounded" !important;
+    font-family: var(--font-icon) !important;
     font-size: 1.25rem !important;
     font-weight: normal !important;
     font-style: normal !important;
@@ -432,7 +432,7 @@ body.pf-has-shell .pf-sidebar-mark {
     border-radius: 10px !important;
     color: #171717 !important;
     background: linear-gradient(135deg, #D7B063, #E3C27A) !important;
-    font-family: 'Cormorant Garamond', 'Playfair Display', Georgia, serif !important;
+    font-family: var(--font-display) !important;
     font-size: 0.92rem !important;
     font-weight: 700 !important;
     line-height: 1 !important;
@@ -449,7 +449,7 @@ body.pf-has-shell .pf-sidebar-card-copy {
 body.pf-has-shell .pf-sidebar-card-copy strong {
     overflow: hidden !important;
     color: #F5F2EC !important;
-    font-family: 'Cormorant Garamond', 'Playfair Display', Georgia, serif !important;
+    font-family: var(--font-display) !important;
     font-size: 0.96rem !important;
     font-weight: 600 !important;
     line-height: 1.25 !important;
@@ -459,7 +459,7 @@ body.pf-has-shell .pf-sidebar-card-copy strong {
 
 body.pf-has-shell .pf-sidebar-card-copy small {
     color: #A9A396 !important;
-    font-family: 'Be Vietnam Pro', 'Inter', system-ui, sans-serif !important;
+    font-family: var(--font-sans) !important;
     font-size: 0.72rem !important;
     font-weight: 400 !important;
     line-height: 1.3 !important;

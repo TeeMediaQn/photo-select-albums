@@ -1,18 +1,3 @@
-:root {
-    --pf-gold-ink: #86602F;
-    --pf-gold-on-dark: #D7B063;
-    --pf-on-gold: #1A1915;
-    --pf-text-muted: #5F594F;
-    --pf-border-input: #8F8778;
-}
-
-:root:is([data-theme="dark"], [data-dashboard-theme="dark"]),
-body[data-theme="dark"] {
-    --pf-gold-ink: var(--pf-gold-on-dark);
-    --pf-text-muted: #A9A396;
-    --pf-border-input: #6F6A60;
-}
-
 body {
     font-variant-numeric: lining-nums tabular-nums;
 }
