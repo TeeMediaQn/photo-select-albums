@@ -13,6 +13,24 @@ import {
     verifyPassword
 } from './_security.js';
 
+const RESERVED_SLUGS = new Set([
+    'admin', 'login', 'register', 'albums', 'portfolio', 'api', 'client',
+    'studio-contracts', 'studio-invoices', 'studio-photographers',
+    'studio-customers', 'studio-reports', 'photowedding', 'css', 'js',
+    'assets', '404', 'index', 'static', 'public', 'app', 'auth'
+]);
+
+function normalizeStudioSlug(raw) {
+    return String(raw || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[đĐ]/g, 'd')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '')
+        .slice(0, 48);
+}
+
 export async function onRequest(context) {
     const { request, env } = context;
     const url = new URL(request.url);
@@ -46,6 +64,124 @@ export async function onRequest(context) {
         secret = getJwtSecret(env);
     } catch {
         return jsonResponse({ success: false, error: 'Lỗi cấu hình bảo mật máy chủ.' }, 500);
+    }
+
+    if (request.method === 'POST' && action === 'register') {
+        try {
+            if (String(env?.DISABLE_PUBLIC_SIGNUP || '').trim().toLowerCase() === 'true') {
+                return jsonResponse({ success: false, message: 'Chức năng tự đăng ký hiện đã đóng. Vui lòng liên hệ quản trị viên.' }, 403);
+            }
+            const origin = request.headers.get('Origin');
+            if (origin && origin !== url.origin) {
+                return jsonResponse({ success: false, message: 'Nguồn yêu cầu không hợp lệ.' }, 403);
+            }
+            if (!env.DB) {
+                return jsonResponse({ success: false, message: 'Database chưa được kết nối.' }, 503);
+            }
+            const body = await request.json().catch(() => ({}));
+            const name = String(body.name || body.studio_name || '').trim().slice(0, 80);
+            const rawSlug = String(body.slug || '').trim() || name;
+            const slug = normalizeStudioSlug(rawSlug);
+            const email = String(body.email || '').trim().toLowerCase().slice(0, 120);
+            const phone = String(body.phone || '').trim().slice(0, 30);
+            const phoneDigits = phone.replace(/[^\d]/g, '');
+            const password = String(body.password || '');
+            const confirmPassword = body.confirm_password !== undefined ? String(body.confirm_password || '') : password;
+
+            if (name.length < 2) {
+                return jsonResponse({ success: false, message: 'Vui lòng nhập tên Studio (tối thiểu 2 ký tự).' }, 400);
+            }
+            if (!slug || slug.length < 2 || RESERVED_SLUGS.has(slug)) {
+                return jsonResponse({ success: false, message: 'Đường dẫn Studio (slug) không hợp lệ hoặc trùng đường dẫn hệ thống. Vui lòng chọn tên khác.' }, 400);
+            }
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                return jsonResponse({ success: false, message: 'Email không đúng định dạng.' }, 400);
+            }
+            if (phone && (phoneDigits.length < 8 || phoneDigits.length > 15)) {
+                return jsonResponse({ success: false, message: 'Số điện thoại không hợp lệ.' }, 400);
+            }
+            if (password.length < 6 || password.length > 256) {
+                return jsonResponse({ success: false, message: 'Mật khẩu phải có từ 6 đến 256 ký tự.' }, 400);
+            }
+            if (password !== confirmPassword) {
+                return jsonResponse({ success: false, message: 'Mật khẩu xác nhận không khớp.' }, 400);
+            }
+
+            const [existingStudio, existingAdmin, existingStaff, existingSlug] = await Promise.all([
+                env.DB.prepare('SELECT id FROM studios WHERE LOWER(email) = ?').bind(email).first(),
+                env.DB.prepare('SELECT id FROM admin_users WHERE LOWER(email) = ?').bind(email).first(),
+                env.DB.prepare('SELECT id FROM staff_accounts WHERE LOWER(email) = ?').bind(email).first(),
+                env.DB.prepare('SELECT id FROM studios WHERE LOWER(slug) = ?').bind(slug).first()
+            ]);
+
+            if (existingStudio || existingAdmin || existingStaff) {
+                return jsonResponse({ success: false, message: 'Email này đã được sử dụng trên hệ thống.' }, 409);
+            }
+            if (existingSlug) {
+                return jsonResponse({ success: false, message: `Đường dẫn /${slug} đã có người sử dụng. Vui lòng chọn đường dẫn Studio khác.` }, 409);
+            }
+
+            const passwordHash = await hashPassword(password);
+            const created = await env.DB.prepare(`
+                INSERT INTO studios (slug, name, email, password_hash, phone, plan_id, status, plan_expires_at)
+                VALUES (?, ?, ?, ?, ?, 'trial', 'active', unixepoch('now', '+14 days'))
+                RETURNING id, slug, name, email, phone, plan_id, plan_expires_at, status, storage_used_bytes, storage_limit_mb, logo_url, session_version
+            `).bind(slug, name, email, passwordHash, phone).first();
+
+            if (!created) {
+                return jsonResponse({ success: false, message: 'Không thể khởi tạo tài khoản Studio.' }, 500);
+            }
+
+            try {
+                const admin = await env.DB.prepare('SELECT id FROM admin_users ORDER BY id ASC LIMIT 1').first();
+                await env.DB.prepare(
+                    'INSERT INTO workspace_notifications(owner_key, title, message) VALUES (?, ?, ?)'
+                ).bind(
+                    `admin:${admin?.id || 1}`,
+                    'Studio mới đăng ký dùng thử 14 ngày',
+                    `${name} (/${slug} · ${email}${phone ? ` · ${phone}` : ''}) vừa đăng ký miễn phí gói Dùng thử 14 ngày.`
+                ).run();
+            } catch {}
+
+            const claims = {
+                version: created.session_version ?? 0,
+                sub: `studio:${created.id}`,
+                studioId: created.id,
+                slug: created.slug,
+                email: created.email,
+                name: created.name,
+                role: 'studio'
+            };
+            const token = await signJwt(claims, secret);
+            const studioObj = {
+                id: created.id,
+                slug: created.slug,
+                name: created.name,
+                email: created.email,
+                phone: created.phone || '',
+                role: 'studio',
+                plan_id: created.plan_id,
+                plan_expires_at: created.plan_expires_at,
+                status: created.status,
+                storage_used_bytes: created.storage_used_bytes,
+                storage_limit_mb: created.storage_limit_mb,
+                logo_url: created.logo_url || ''
+            };
+
+            return jsonResponse(
+                {
+                    success: true,
+                    role: 'studio',
+                    studio: studioObj,
+                    user: studioObj,
+                    message: 'Đăng ký thành công! Tài khoản Dùng thử 14 ngày miễn phí đã sẵn sàng.'
+                },
+                201,
+                { 'Set-Cookie': buildSessionCookie(token) }
+            );
+        } catch {
+            return jsonResponse({ success: false, message: 'Không thể đăng ký tài khoản. Vui lòng thử lại sau.' }, 500);
+        }
     }
 
     if (request.method === 'POST' && action === 'login') {
@@ -230,7 +366,7 @@ export async function onRequest(context) {
         const studio = await env.DB.prepare(
             'SELECT id, slug, name, email, phone, plan_id, plan_expires_at, status, storage_used_bytes, storage_limit_mb, logo_url FROM studios WHERE id = ?'
         ).bind(claims.studioId).first();
-        if (!studio || studio.status === 'suspended') {
+        if (!studio || studio.status !== 'active') {
             return jsonResponse({ success: false, authenticated: false, user: null }, 403);
         }
         return jsonResponse({

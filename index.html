@@ -560,7 +560,8 @@
                 <section class="auth-form-panel">
                     <button class="auth-close" id="authClose" type="button" aria-label="Đóng"><span class="pf-symbol" aria-hidden="true">close</span> </button>
                     <div class="auth-tabs">
-                        <button class="auth-tab active" type="button" data-auth-tab="login">Đăng nhập nội bộ</button>
+                        <button class="auth-tab active" type="button" data-auth-tab="login">Đăng nhập</button>
+                        <button class="auth-tab" type="button" data-auth-tab="register">Dùng thử 14 ngày</button>
                     </div>
                     <form class="auth-form active" data-auth-form="login">
                         <label>ID hoặc Email được cấp<input name="login_id" type="text" required placeholder="Nhập tài khoản hoặc email..."></label>
@@ -568,8 +569,17 @@
                         <div class="auth-options-row">
                             <label class="remember-login"><input name="remember_me" type="checkbox" value="1"> Ghi nhớ đăng nhập trên thiết bị này</label>
                         </div>
-                        <p class="auth-session-note">Cổng quản trị nội bộ dành riêng cho chủ Studio và nhân sự được cấp tài khoản.</p>
+                        <p class="auth-session-note">Cổng quản trị dành cho chủ Studio và nhân sự được cấp tài khoản.</p>
                         <button type="submit" class="btn btn-primary">Vào hệ thống</button>
+                    </form>
+                    <form class="auth-form" data-auth-form="register">
+                        <label>Tên Studio *<input name="name" type="text" required maxlength="80" placeholder="VD: Minh Anh Studio"></label>
+                        <label>Email đăng nhập *<input name="email" type="email" required placeholder="studio@gmail.com"></label>
+                        <label>Số điện thoại<input name="phone" type="tel" placeholder="0901 234 567 (tùy chọn)"></label>
+                        <label>Mật khẩu (tối thiểu 6 ký tự) *<input name="password" type="password" required minlength="6" placeholder="Nhập mật khẩu"></label>
+                        <label>Xác nhận mật khẩu *<input name="confirm_password" type="password" required minlength="6" placeholder="Nhập lại mật khẩu"></label>
+                        <p class="auth-session-note">Miễn phí trải nghiệm gói <strong>Dùng thử 14 ngày</strong> — kích hoạt và sử dụng ngay sau khi đăng ký.</p>
+                        <button type="submit" class="btn btn-primary">Đăng ký Dùng thử 14 ngày</button>
                     </form>
                     <p class="auth-message" id="authMessage" role="status"></p>
                 </section>
@@ -848,9 +858,9 @@
         </div>
     </div>
 
-    <script src="js/api.js?v=stable-header2"></script>
+    <script src="js/api.js?v=20261204-trial-free"></script>
     <script src="js/local-filter.js?v=20261129k"></script>
-    <script src="photowedding/index.js?v=20261202-shared-r2"></script>
+    <script src="photowedding/index.js?v=20261204-trial-free"></script>
     <script src="js/portfolio-setup.js?v=20261202-shared-r2"></script>
 </body>
 </html>

@@ -1320,7 +1320,17 @@
             const payload = Object.fromEntries(new FormData(form));
             payload.action = form.dataset.authForm;
 
-            if (payload.action === 'register' || payload.action === 'forgot') {
+            if (payload.action === 'register') {
+                const email = String(payload.email || '').trim();
+                if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                    message.textContent = 'Vui lòng nhập địa chỉ email hợp lệ.';
+                    return;
+                }
+                if (String(payload.password || '') !== String(payload.confirm_password || '')) {
+                    message.textContent = 'Mật khẩu xác nhận không khớp.';
+                    return;
+                }
+            } else if (payload.action === 'forgot') {
                 const email = String(payload.email || '').trim();
                 const validation = validateGmailEmail(email, { showMessage: true, messageElement: message });
                 if (!validation.valid) {
@@ -1353,12 +1363,12 @@
                     body: JSON.stringify(payload)
                 });
                 const result = await response.json();
-                message.textContent = result.message || (result.success ? 'Thành công.' : 'Không thể xử lý yêu cầu.');
-                if (result.success && payload.action === 'login') {
-                    const user = result.user;
+                message.textContent = result.message || result.error || (result.success ? 'Thành công.' : 'Không thể xử lý yêu cầu.');
+                if (result.success && (payload.action === 'login' || payload.action === 'register')) {
+                    const user = result.user || result.studio;
                     if (!user || !user.id) {
                         message.textContent = 'Đăng nhập thành công nhưng chưa nhận được thông tin tài khoản. Vui lòng tải lại trang.';
-                        console.error('Login response did not include a valid user.', result);
+                        console.error('Auth response did not include a valid user.', result);
                         return;
                     }
                     window.__APP_USER__ = user;
@@ -1372,7 +1382,7 @@
                         window.location.replace('./');
                         return;
                     }
-                    showToast('✅ Đăng nhập thành công');
+                    showToast(payload.action === 'register' ? '✅ Đăng ký Dùng thử 14 ngày thành công' : '✅ Đăng nhập thành công');
                 }
             } catch (error) {
                 message.textContent = 'Không thể kết nối máy chủ. Vui lòng thử lại.';

@@ -967,13 +967,76 @@
                 }
                 if (!found) return { success: false, message: 'Email/ID hoặc mật khẩu không đúng.' };
                 if (found.status === 'disabled') return { success: false, message: 'Tài khoản này đang bị tạm khóa. Vui lòng liên hệ quản trị viên.' };
+                if (found.plan_expires_at != null && found.plan_expires_at * 1000 <= Date.now()) {
+                    return { success: false, message: 'Gói Studio đã hết hạn. Vui lòng liên hệ quản trị viên để gia hạn.' };
+                }
                 sessionStorage.removeItem(IMPERSONATE_STUDIO_KEY);
                 localStorage.setItem(STATIC_SESSION_KEY, String(found.id));
                 return { success: true, message: 'Đăng nhập thành công.', user: formatUserSessionObj(found) };
             }
 
-            case 'register':
-                return { success: false, message: 'Chức năng tự đăng ký tài khoản hiện đã đóng. Vui lòng liên hệ quản trị viên PicflowPro để được cấp tài khoản.' };
+            case 'register': {
+                const name = String(payload.name || payload.studio_name || '').trim().slice(0, 80);
+                const slug = toCleanSlug(payload.slug || name, '');
+                const email = String(payload.email || '').trim().toLowerCase().slice(0, 120);
+                const phone = String(payload.phone || '').trim().slice(0, 30);
+                const phoneDigits = phone.replace(/[^\d]/g, '');
+                const password = String(payload.password || '');
+                const confirmPassword = payload.confirm_password !== undefined ? String(payload.confirm_password || '') : password;
+
+                if (name.length < 2) return { success: false, message: 'Vui lòng nhập tên Studio (tối thiểu 2 ký tự).' };
+                if (!slug || slug.length < 2 || ['admin', 'login', 'register', 'albums', 'portfolio', 'api'].includes(slug)) {
+                    return { success: false, message: 'Đường dẫn Studio (slug) không hợp lệ. Vui lòng chọn tên khác.' };
+                }
+                if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { success: false, message: 'Email không đúng định dạng.' };
+                if (phone && (phoneDigits.length < 8 || phoneDigits.length > 15)) return { success: false, message: 'Số điện thoại không hợp lệ.' };
+                if (password.length < 6) return { success: false, message: 'Mật khẩu phải có từ 6 ký tự trở lên.' };
+                if (password !== confirmPassword) return { success: false, message: 'Mật khẩu xác nhận không khớp.' };
+
+                if ((state.users || []).some(u => String(u.email || '').toLowerCase() === email)) {
+                    return { success: false, message: 'Email này đã được sử dụng trên hệ thống.' };
+                }
+                if ((state.users || []).some(u => String(u.slug || '').toLowerCase() === slug)) {
+                    return { success: false, message: `Đường dẫn /${slug} đã có người sử dụng. Vui lòng chọn đường dẫn khác.` };
+                }
+
+                const pwRecord = await createPasswordRecord(password);
+                const newStudio = {
+                    id: ++state.nextId,
+                    name,
+                    slug,
+                    role: 'studio',
+                    email,
+                    phone,
+                    passwordSalt: pwRecord.passwordSalt,
+                    passwordHash: pwRecord.passwordHash,
+                    status: 'active',
+                    planId: 'trial',
+                    plan_expires_at: Math.floor(Date.now() / 1000) + 14 * 86400,
+                    storageLimitGb: 50,
+                    storageUsedMb: 0,
+                    created_at: new Date().toISOString().replace('T', ' ').slice(0, 19),
+                    avatar: ''
+                };
+                state.users.push(newStudio);
+                state.notifications = Array.isArray(state.notifications) ? state.notifications : [];
+                state.notifications.unshift({
+                    id: ++state.nextId,
+                    user_id: 1,
+                    title: 'Studio mới đăng ký dùng thử 14 ngày',
+                    message: `${name} (/${slug} · ${email}${phone ? ` · ${phone}` : ''}) vừa đăng ký miễn phí gói Dùng thử 14 ngày.`,
+                    is_read: 0,
+                    created_at: newStudio.created_at
+                });
+                saveMockState(state);
+                sessionStorage.removeItem(IMPERSONATE_STUDIO_KEY);
+                localStorage.setItem(STATIC_SESSION_KEY, String(newStudio.id));
+                return {
+                    success: true,
+                    user: formatUserSessionObj(newStudio),
+                    message: 'Đăng ký thành công! Tài khoản Dùng thử 14 ngày miễn phí đã sẵn sàng.'
+                };
+            }
 
             case 'forgot':
                 return { success: false, message: 'Vui lòng liên hệ trực tiếp quản trị viên PicflowPro để được cấp lại mật khẩu.' };
@@ -1631,6 +1694,7 @@
                         status: u.status || 'active',
                         planId: u.planId || plan?.id || 'pro',
                         planName: plan?.name || 'Gói Studio Pro',
+                        plan_expires_at: u.plan_expires_at ?? null,
                         storageUsedMb: usedMb,
                         storageLimitGb: limitGb,
                         albumCount: sAlbums.length,
@@ -1940,6 +2004,26 @@
         switch (payload.action) {
             case 'session_state':
                 return readCloudSession();
+            case 'register': {
+                const response = await fetchWorkspaceJson('/api/auth?action=register', {
+                    name: payload.name || payload.studio_name,
+                    slug: payload.slug,
+                    email: payload.email,
+                    phone: payload.phone,
+                    password: payload.password,
+                    confirm_password: payload.confirm_password
+                });
+                const user = response.result.user || response.result.studio;
+                if (response.ok && response.result.success && user) {
+                    cloudSessionUser = normalizeCloudUser(user, response.result.role || 'studio');
+                    cloudSessionPromise = null;
+                    localStorage.removeItem(STATIC_SESSION_KEY);
+                    sessionStorage.removeItem(IMPERSONATE_STUDIO_KEY);
+                    sessionStorage.removeItem('workspaceStudioSlug');
+                    response.result.user = cloudSessionUser;
+                }
+                return response;
+            }
             case 'get_share_permission': {
                 const key = decodeBase64Url(payload.share_token)?.p;
                 if (key) return fetchWorkspaceJson(`/api/client/drive-album-permission?key=${encodeURIComponent(key)}`);
@@ -2501,7 +2585,7 @@
         }
         const { result, status: serverStatus } = await dispatchStaticAction(bodyObj);
         const status = serverStatus || (result && result.success === false && (bodyObj.action === 'login' || bodyObj.action === 'register')
-            ? (bodyObj.action === 'login' ? 401 : 403)
+            ? (bodyObj.action === 'login' ? 401 : 400)
             : 200);
         return new Response(JSON.stringify(result), { status, headers: { 'Content-Type': 'application/json; charset=utf-8' } });
     };

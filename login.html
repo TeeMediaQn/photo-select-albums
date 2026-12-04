@@ -161,6 +161,7 @@
         }
         .login-form label {
             display: grid;
+            align-content: start;
             gap: .35rem;
             color: var(--text);
             font-size: var(--text-xs);
@@ -169,9 +170,12 @@
         .login-form input[type="text"],
         .login-form input[type="email"],
         .login-form input[type="tel"],
-        .login-form input[type="password"] {
+        .login-form input[type="password"],
+        .login-form textarea {
             width: 100%;
+            height: 44px;
             min-height: 44px;
+            box-sizing: border-box;
             padding: .65rem .85rem;
             border: 1px solid var(--border-strong);
             border-radius: var(--radius-md);
@@ -182,10 +186,42 @@
             outline: none;
             transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease;
         }
-        .login-form input:focus {
+        .login-form textarea {
+            height: auto;
+            min-height: 68px;
+            resize: vertical;
+        }
+        .login-form input:focus,
+        .login-form textarea:focus {
             border-color: var(--accent);
             background: var(--surface);
             box-shadow: 0 0 0 3px var(--accent-soft);
+        }
+        .login-form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            align-items: start;
+            gap: .75rem;
+        }
+        .login-slug-preview {
+            font-family: var(--font-mono);
+            font-size: var(--text-xs);
+            color: var(--muted);
+            font-weight: 500;
+            line-height: 1.3;
+            margin-top: .1rem;
+        }
+        .login-trial-notice {
+            padding: .75rem .9rem;
+            border-radius: var(--radius-md);
+            border: 1px solid rgba(214, 176, 123, 0.45);
+            background: rgba(214, 176, 123, 0.1);
+            color: var(--text);
+            font-size: var(--text-xs);
+            line-height: 1.55;
+        }
+        @media (max-width: 560px) {
+            .login-form-grid { grid-template-columns: 1fr; }
         }
         .login-row {
             display: flex;
@@ -292,12 +328,13 @@
                 </div>
             </div>
 
-            <h2 class="login-title">Đăng nhập</h2>
+            <h2 class="login-title" id="authHeadingTitle">Đăng nhập</h2>
 
-            <p class="login-subtitle">Quản lý album, khách hàng và danh sách ảnh khách đã chọn.</p>
+            <p class="login-subtitle" id="authHeadingSubtitle">Quản lý album, khách hàng và danh sách ảnh khách đã chọn.</p>
 
             <div class="login-tabs" role="tablist">
-                <button class="login-tab is-active" type="button" data-tab="login">Đăng nhập nội bộ</button>
+                <button class="login-tab is-active" type="button" role="tab" aria-selected="true" data-tab="login">Đăng nhập</button>
+                <button class="login-tab" type="button" role="tab" aria-selected="false" data-tab="register">Dùng thử 14 ngày</button>
             </div>
 
             <form class="login-form is-active" id="loginForm" data-panel="login">
@@ -318,21 +355,62 @@
                 <button class="button button-primary" type="submit">Đăng nhập vào hệ thống</button>
             </form>
 
+            <form class="login-form" id="registerForm" data-panel="register">
+                <div class="login-form-grid">
+                    <label>Tên Studio *
+                        <input id="regStudioName" name="name" type="text" required maxlength="80" placeholder="VD: Minh Anh Studio">
+                    </label>
+                    <label>Đường dẫn Studio (Slug) *
+                        <input id="regStudioSlug" name="slug" type="text" required maxlength="48" placeholder="vd: minh-anh-studio">
+                        <span class="login-slug-preview" id="regSlugPreview">Link: /minh-anh-studio</span>
+                    </label>
+                </div>
+                <div class="login-form-grid">
+                    <label>Email đăng nhập *
+                        <input id="regEmail" name="email" type="email" required autocomplete="email" placeholder="studio@gmail.com">
+                    </label>
+                    <label>Số điện thoại
+                        <input id="regPhone" name="phone" type="tel" autocomplete="tel" placeholder="0901 234 567 (tùy chọn)">
+                    </label>
+                </div>
+                <div class="login-form-grid">
+                    <label>Mật khẩu *
+                        <div style="position:relative;display:flex;align-items:center;">
+                            <input id="regPassword" name="password" type="password" required minlength="6" autocomplete="new-password" placeholder="Tối thiểu 6 ký tự" style="padding-right:2.75rem;">
+                            <button type="button" id="toggleRegPasswordBtn" aria-label="Hiện hoặc ẩn mật khẩu" style="position:absolute;right:.45rem;border:0;background:transparent;color:var(--muted);cursor:pointer;display:grid;place-items:center;width:34px;height:34px;border-radius:var(--radius-sm);">
+                                <span class="btn-icon" aria-hidden="true">visibility</span>
+                            </button>
+                        </div>
+                    </label>
+                    <label>Xác nhận mật khẩu *
+                        <input id="regConfirmPassword" name="confirm_password" type="password" required minlength="6" autocomplete="new-password" placeholder="Nhập lại mật khẩu">
+                    </label>
+                </div>
+                <div class="login-trial-notice">
+                    <strong>Miễn phí Dùng thử 14 ngày:</strong> Tài khoản Studio của bạn được kích hoạt ngay lập tức sau khi đăng ký, không cần chờ xét duyệt.
+                </div>
+                <button class="button button-primary" id="registerSubmitBtn" type="submit">Đăng ký &amp; Trải nghiệm miễn phí 14 ngày</button>
+            </form>
+
             <p class="login-status" id="loginStatus" role="status"></p>
-            <p class="login-support">Chưa có tài khoản? Liên hệ quản trị viên PicflowPro.</p>
+            <p class="login-support" id="loginSupportText">Chưa có tài khoản? <button class="login-link-btn" type="button" id="switchAuthModeBtn">Đăng ký trải nghiệm ngay</button></p>
         </section>
     </main>
 
-    <script src="js/api.js?v=20261202-shared-r3"></script>
+    <script src="js/api.js?v=20261204-trial-free"></script>
     <script>
-        document.getElementById('toggleLoginPasswordBtn')?.addEventListener('click', function () {
-            const input = document.getElementById('loginPassword');
-            const icon = this.querySelector('.btn-icon');
-            if (!input) return;
-            const isHidden = input.type === 'password';
-            input.type = isHidden ? 'text' : 'password';
-            if (icon) icon.textContent = isHidden ? 'visibility_off' : 'visibility';
-        });
+        function bindPasswordToggle(btnId, inputId) {
+            document.getElementById(btnId)?.addEventListener('click', function () {
+                const input = document.getElementById(inputId);
+                const icon = this.querySelector('.btn-icon');
+                if (!input) return;
+                const isHidden = input.type === 'password';
+                input.type = isHidden ? 'text' : 'password';
+                if (icon) icon.textContent = isHidden ? 'visibility_off' : 'visibility';
+            });
+        }
+        bindPasswordToggle('toggleLoginPasswordBtn', 'loginPassword');
+        bindPasswordToggle('toggleRegPasswordBtn', 'regPassword');
     </script>
     <script>
         (() => {
@@ -341,6 +419,22 @@
             const rawTo = String(params.get('to') || params.get('redirect') || '').trim().replace(/^\/+/, '');
             const forceSwitch = params.get('switch') === '1';
             const statusEl = document.getElementById('loginStatus');
+            const headingTitle = document.getElementById('authHeadingTitle');
+            const headingSubtitle = document.getElementById('authHeadingSubtitle');
+            const supportText = document.getElementById('loginSupportText');
+            const regNameInput = document.getElementById('regStudioName');
+            const regSlugInput = document.getElementById('regStudioSlug');
+            const regSlugPreview = document.getElementById('regSlugPreview');
+            let slugEditedManually = false;
+
+            const toSlug = (raw) => String(raw || '')
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .replace(/[đĐ]/g, 'd')
+                .toLowerCase()
+                .replace(/[^a-z0-9]+/g, '-')
+                .replace(/^-+|-+$/g, '')
+                .slice(0, 48);
 
             const STUDIO_PAGES = new Set(['albums', 'studio-contracts', 'studio-invoices', 'studio-photographers', 'studio-customers', 'studio-reports', 'portfolio']);
             const resolvePostLoginUrl = (user) => {
@@ -356,6 +450,48 @@
                 }
                 return isFileProto ? 'albums.html' : `/${slug}`;
             };
+
+            function switchTab(tabName) {
+                const isRegister = tabName === 'register';
+                document.querySelectorAll('.login-tab[data-tab]').forEach(btn => {
+                    const active = btn.dataset.tab === tabName;
+                    btn.classList.toggle('is-active', active);
+                    btn.setAttribute('aria-selected', String(active));
+                });
+                document.querySelectorAll('.login-form[data-panel]').forEach(form => {
+                    form.classList.toggle('is-active', form.dataset.panel === tabName);
+                });
+                statusEl.textContent = '';
+                statusEl.className = 'login-status';
+                headingTitle.textContent = isRegister ? 'Dùng thử miễn phí 14 ngày' : 'Đăng nhập';
+                headingSubtitle.textContent = isRegister
+                    ? 'Tạo không gian làm việc Studio miễn phí và trải nghiệm đầy đủ tính năng ngay lập tức.'
+                    : 'Quản lý album, khách hàng và danh sách ảnh khách đã chọn.';
+                supportText.innerHTML = isRegister
+                    ? 'Đã có tài khoản? <button class="login-link-btn" type="button" id="switchAuthModeBtn">Đăng nhập ngay</button>'
+                    : 'Chưa có tài khoản? <button class="login-link-btn" type="button" id="switchAuthModeBtn">Đăng ký dùng thử 14 ngày miễn phí</button>';
+                document.getElementById('switchAuthModeBtn')?.addEventListener('click', () => {
+                    switchTab(isRegister ? 'login' : 'register');
+                });
+            }
+
+            document.querySelectorAll('.login-tab[data-tab]').forEach(btn => {
+                btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+            });
+            document.getElementById('switchAuthModeBtn')?.addEventListener('click', () => switchTab('register'));
+
+            regNameInput?.addEventListener('input', () => {
+                if (!slugEditedManually) {
+                    const s = toSlug(regNameInput.value);
+                    regSlugInput.value = s;
+                    regSlugPreview.textContent = `Link: /${s || 'minh-anh-studio'}`;
+                }
+            });
+            regSlugInput?.addEventListener('input', () => {
+                slugEditedManually = regSlugInput.value.trim().length > 0;
+                const s = toSlug(regSlugInput.value);
+                regSlugPreview.textContent = `Link: /${s || 'minh-anh-studio'}`;
+            });
 
             async function checkExistingSession() {
                 try {
@@ -396,7 +532,7 @@
                     });
                     const result = await res.json();
                     if (!res.ok || !result.success) {
-                        throw new Error(result.message || 'Không thể đăng nhập.');
+                        throw new Error(result.message || result.error || 'Không thể đăng nhập.');
                     }
                     statusEl.textContent = result.message || 'Đăng nhập thành công!';
                     statusEl.className = 'login-status is-success';
@@ -407,7 +543,49 @@
                 }
             }
 
+            async function submitRegister(form) {
+                const submitBtn = document.getElementById('registerSubmitBtn');
+                const payload = Object.fromEntries(new FormData(form));
+                payload.action = 'register';
+                payload.slug = toSlug(payload.slug || payload.name);
+
+                if (String(payload.password || '') !== String(payload.confirm_password || '')) {
+                    statusEl.textContent = 'Mật khẩu xác nhận không khớp.';
+                    statusEl.className = 'login-status is-error';
+                    return;
+                }
+
+                statusEl.textContent = 'Đang khởi tạo tài khoản Dùng thử 14 ngày...';
+                statusEl.className = 'login-status';
+                if (submitBtn) submitBtn.disabled = true;
+
+                try {
+                    const res = await fetch('photowedding/app.php', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    const result = await res.json();
+                    if (!res.ok || !result.success) {
+                        throw new Error(result.message || result.error || 'Không thể đăng ký tài khoản.');
+                    }
+                    statusEl.textContent = result.message || 'Đăng ký thành công! Đang vào không gian Studio...';
+                    statusEl.className = 'login-status is-success';
+                    const dest = resolvePostLoginUrl(result.user || result.studio || { role: 'studio', slug: payload.slug });
+                    window.location.replace(dest);
+                } catch (err) {
+                    statusEl.textContent = err.message || 'Lỗi kết nối máy chủ.';
+                    statusEl.className = 'login-status is-error';
+                } finally {
+                    if (submitBtn) submitBtn.disabled = false;
+                }
+            }
+
             document.getElementById('loginForm').addEventListener('submit', e => { e.preventDefault(); submitAuth(e.currentTarget); });
+            document.getElementById('registerForm').addEventListener('submit', e => { e.preventDefault(); submitRegister(e.currentTarget); });
+            if (params.get('tab') === 'register') {
+                switchTab('register');
+            }
             checkExistingSession();
         })();
     </script>

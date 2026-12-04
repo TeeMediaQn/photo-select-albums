@@ -182,7 +182,7 @@ export async function verifyAccountSession(token, env) {
     const admin = claims.role === 'superadmin';
     const row = await env.DB.prepare(admin
         ? 'SELECT session_version FROM admin_users WHERE id = ?'
-        : "SELECT session_version FROM studios WHERE id = ? AND status <> 'suspended' AND (plan_expires_at IS NULL OR plan_expires_at > unixepoch('now'))")
+        : "SELECT session_version FROM studios WHERE id = ? AND status = 'active' AND (plan_expires_at IS NULL OR plan_expires_at > unixepoch('now'))")
         .bind(admin ? claims.userId : claims.studioId).first();
     return row && Number(claims.version ?? 0) === row.session_version ? claims : null;
 }
