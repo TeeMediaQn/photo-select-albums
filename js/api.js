@@ -996,7 +996,13 @@
                 return { success: true, message: 'Đăng nhập thành công.', user: formatUserSessionObj(found) };
             }
 
+            case 'signup_status':
+                return { success: true, enabled: state.publicSignupEnabled !== false, lockedByEnv: false };
+
             case 'register': {
+                if (state.publicSignupEnabled === false) {
+                    return { success: false, code: 'signup_disabled', message: 'Chức năng tự đăng ký hiện đã đóng. Vui lòng liên hệ quản trị viên.' };
+                }
                 const name = String(payload.name || payload.studio_name || '').trim().slice(0, 80);
                 const slug = toCleanSlug(payload.slug || name, '');
                 const email = String(payload.email || '').trim().toLowerCase().slice(0, 120);
@@ -1727,7 +1733,25 @@
                 return {
                     success: true,
                     studios,
-                    plans
+                    plans,
+                    publicSignupEnabled: state.publicSignupEnabled !== false,
+                    publicSignupLockedByEnv: false
+                };
+            }
+
+            case 'admin_set_public_signup': {
+                if (!isSuperAdminUser(getAuthenticatedUser(state))) {
+                    return { success: false, message: 'Bạn không có quyền thay đổi cấu hình đăng ký.' };
+                }
+                state.publicSignupEnabled = Boolean(payload.enabled);
+                saveMockState(state);
+                return {
+                    success: true,
+                    enabled: state.publicSignupEnabled,
+                    lockedByEnv: false,
+                    message: state.publicSignupEnabled
+                        ? 'Đã mở tính năng đăng ký Dùng thử 14 ngày.'
+                        : 'Đã khóa và ẩn tính năng đăng ký Dùng thử 14 ngày.'
                 };
             }
 
@@ -2054,6 +2078,8 @@
         switch (payload.action) {
             case 'session_state':
                 return readCloudSession();
+            case 'signup_status':
+                return fetchWorkspaceJson('/api/auth?action=signup_status');
             case 'register': {
                 const response = await fetchWorkspaceJson('/api/auth?action=register', {
                     name: payload.name || payload.studio_name,
@@ -2126,6 +2152,7 @@
         }
         if (String(payload.action || '').startsWith('admin_')) {
             const path='/api/admin/studios';
+            if (payload.action==='admin_set_public_signup') return fetchWorkspaceJson('/api/admin/system',{action:'set_public_signup',enabled:Boolean(payload.enabled)},'PUT');
             if (payload.action==='admin_create_studio') return fetchWorkspaceJson(path,{...payload,plan_id:payload.planId});
             if (payload.action==='admin_update_studio') return fetchWorkspaceJson(path,{id:payload.studio_id,plan_id:payload.planId,renew:payload.renew},'PUT');
             if (payload.action==='admin_delete_studio') return fetchWorkspaceJson(path+'?id='+encodeURIComponent(payload.studio_id),null,'DELETE');
@@ -2134,9 +2161,12 @@
             if (!listing.ok) return listing;
             if (payload.action==='admin_overview') {
                 clearStudioImpersonation();
-                const plans=await fetchWorkspaceJson('/api/admin/plans');
+                const [plans, signupStatus] = await Promise.all([
+                    fetchWorkspaceJson('/api/admin/plans'),
+                    fetchWorkspaceJson('/api/auth?action=signup_status')
+                ]);
                 if (!plans.ok) return plans;
-                return {ok:true,result:{success:true,studios:listing.result.studios.map(s=>({...s,role:'studio',status:s.status==='suspended'?'disabled':s.status,planId:s.plan_id,planName:s.plan_name,albumCount:s.album_count,contractCount:s.contract_count,customerCount:s.customer_count})),plans:plans.result.plans}};
+                return {ok:true,result:{success:true,publicSignupEnabled:signupStatus.ok ? signupStatus.result.enabled !== false : true,publicSignupLockedByEnv:Boolean(signupStatus.ok && signupStatus.result.lockedByEnv),studios:listing.result.studios.map(s=>({...s,role:'studio',status:s.status==='suspended'?'disabled':s.status,planId:s.plan_id,planName:s.plan_name,albumCount:s.album_count,contractCount:s.contract_count,customerCount:s.customer_count})),plans:plans.result.plans}};
             }
             const studio=listing.result.studios.find(s=>s.id===Number(payload.studio_id));
             if (!studio) return {ok:false,result:{message:'Không tìm thấy studio.'}};

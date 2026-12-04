@@ -334,7 +334,7 @@
 
             <div class="login-tabs" role="tablist">
                 <button class="login-tab is-active" type="button" role="tab" aria-selected="true" data-tab="login">Đăng nhập</button>
-                <button class="login-tab" type="button" role="tab" aria-selected="false" data-tab="register">Dùng thử 14 ngày</button>
+                <button class="login-tab" type="button" role="tab" aria-selected="false" data-tab="register" id="registerTabBtn" hidden>Dùng thử 14 ngày</button>
             </div>
 
             <form class="login-form is-active" id="loginForm" data-panel="login">
@@ -393,11 +393,11 @@
             </form>
 
             <p class="login-status" id="loginStatus" role="status"></p>
-            <p class="login-support" id="loginSupportText">Chưa có tài khoản? <button class="login-link-btn" type="button" id="switchAuthModeBtn">Đăng ký trải nghiệm ngay</button></p>
+            <p class="login-support" id="loginSupportText">Chưa có tài khoản? Liên hệ quản trị viên PicFlow Pro.</p>
         </section>
     </main>
 
-    <script src="js/api.js?v=20261204-admin-switch-fix"></script>
+    <script src="js/api.js?v=20261204-signup-toggle"></script>
     <script>
         function bindPasswordToggle(btnId, inputId) {
             document.getElementById(btnId)?.addEventListener('click', function () {
@@ -422,10 +422,13 @@
             const headingTitle = document.getElementById('authHeadingTitle');
             const headingSubtitle = document.getElementById('authHeadingSubtitle');
             const supportText = document.getElementById('loginSupportText');
+            const registerTabBtn = document.getElementById('registerTabBtn');
+            const registerFormEl = document.getElementById('registerForm');
             const regNameInput = document.getElementById('regStudioName');
             const regSlugInput = document.getElementById('regStudioSlug');
             const regSlugPreview = document.getElementById('regSlugPreview');
             let slugEditedManually = false;
+            let publicSignupEnabled = false;
 
             const toSlug = (raw) => String(raw || '')
                 .normalize('NFD')
@@ -451,22 +454,11 @@
                 return isFileProto ? 'albums.html' : `/${slug}`;
             };
 
-            function switchTab(tabName) {
-                const isRegister = tabName === 'register';
-                document.querySelectorAll('.login-tab[data-tab]').forEach(btn => {
-                    const active = btn.dataset.tab === tabName;
-                    btn.classList.toggle('is-active', active);
-                    btn.setAttribute('aria-selected', String(active));
-                });
-                document.querySelectorAll('.login-form[data-panel]').forEach(form => {
-                    form.classList.toggle('is-active', form.dataset.panel === tabName);
-                });
-                statusEl.textContent = '';
-                statusEl.className = 'login-status';
-                headingTitle.textContent = isRegister ? 'Dùng thử miễn phí 14 ngày' : 'Đăng nhập';
-                headingSubtitle.textContent = isRegister
-                    ? 'Tạo không gian làm việc Studio miễn phí và trải nghiệm đầy đủ tính năng ngay lập tức.'
-                    : 'Quản lý album, khách hàng và danh sách ảnh khách đã chọn.';
+            function renderSupportText(isRegister) {
+                if (!publicSignupEnabled) {
+                    supportText.textContent = 'Chưa có tài khoản? Liên hệ quản trị viên PicFlow Pro.';
+                    return;
+                }
                 supportText.innerHTML = isRegister
                     ? 'Đã có tài khoản? <button class="login-link-btn" type="button" id="switchAuthModeBtn">Đăng nhập ngay</button>'
                     : 'Chưa có tài khoản? <button class="login-link-btn" type="button" id="switchAuthModeBtn">Đăng ký dùng thử 14 ngày miễn phí</button>';
@@ -475,10 +467,56 @@
                 });
             }
 
+            function switchTab(tabName) {
+                const targetTab = (tabName === 'register' && publicSignupEnabled) ? 'register' : 'login';
+                const isRegister = targetTab === 'register';
+                document.querySelectorAll('.login-tab[data-tab]').forEach(btn => {
+                    const active = btn.dataset.tab === targetTab;
+                    btn.classList.toggle('is-active', active);
+                    btn.setAttribute('aria-selected', String(active));
+                });
+                document.querySelectorAll('.login-form[data-panel]').forEach(form => {
+                    form.classList.toggle('is-active', form.dataset.panel === targetTab);
+                });
+                statusEl.textContent = '';
+                statusEl.className = 'login-status';
+                headingTitle.textContent = isRegister ? 'Dùng thử miễn phí 14 ngày' : 'Đăng nhập';
+                headingSubtitle.textContent = isRegister
+                    ? 'Tạo không gian làm việc Studio miễn phí và trải nghiệm đầy đủ tính năng ngay lập tức.'
+                    : 'Quản lý album, khách hàng và danh sách ảnh khách đã chọn.';
+                renderSupportText(isRegister);
+            }
+
+            function applySignupAvailability(enabled) {
+                publicSignupEnabled = Boolean(enabled);
+                if (registerTabBtn) registerTabBtn.hidden = !publicSignupEnabled;
+                if (registerFormEl) registerFormEl.hidden = !publicSignupEnabled;
+                if (!publicSignupEnabled) {
+                    switchTab('login');
+                } else if (params.get('tab') === 'register') {
+                    switchTab('register');
+                } else {
+                    renderSupportText(false);
+                }
+            }
+
+            async function loadSignupStatus() {
+                try {
+                    const res = await fetch('photowedding/app.php', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ action: 'signup_status' })
+                    });
+                    const data = await res.json();
+                    applySignupAvailability(data?.enabled !== false);
+                } catch {
+                    applySignupAvailability(false);
+                }
+            }
+
             document.querySelectorAll('.login-tab[data-tab]').forEach(btn => {
                 btn.addEventListener('click', () => switchTab(btn.dataset.tab));
             });
-            document.getElementById('switchAuthModeBtn')?.addEventListener('click', () => switchTab('register'));
 
             regNameInput?.addEventListener('input', () => {
                 if (!slugEditedManually) {
@@ -583,9 +621,7 @@
 
             document.getElementById('loginForm').addEventListener('submit', e => { e.preventDefault(); submitAuth(e.currentTarget); });
             document.getElementById('registerForm').addEventListener('submit', e => { e.preventDefault(); submitRegister(e.currentTarget); });
-            if (params.get('tab') === 'register') {
-                switchTab('register');
-            }
+            loadSignupStatus();
             checkExistingSession();
         })();
     </script>

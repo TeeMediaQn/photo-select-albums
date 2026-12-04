@@ -1284,6 +1284,7 @@
             closeSettingsModal();
             switchAuthTab(tab);
             document.getElementById('authModal').classList.add('active');
+            syncAuthModalSignupAvailability();
             focusFirstAuthField();
         }
 
@@ -1293,10 +1294,33 @@
         }
 
         function switchAuthTab(target) {
-            document.querySelectorAll('[data-auth-tab]').forEach(tab => tab.classList.toggle('active', tab.dataset.authTab === target));
-            document.querySelectorAll('[data-auth-form]').forEach(form => form.classList.toggle('active', form.dataset.authForm === target));
+            const regTab = document.querySelector('[data-auth-tab="register"]');
+            const resolved = (target === 'register' && regTab && regTab.hidden) ? 'login' : target;
+            document.querySelectorAll('[data-auth-tab]').forEach(tab => tab.classList.toggle('active', tab.dataset.authTab === resolved));
+            document.querySelectorAll('[data-auth-form]').forEach(form => form.classList.toggle('active', form.dataset.authForm === resolved));
             document.getElementById('authMessage').textContent = '';
             focusFirstAuthField();
+        }
+
+        async function syncAuthModalSignupAvailability() {
+            const regTab = document.querySelector('[data-auth-tab="register"]');
+            const regForm = document.querySelector('[data-auth-form="register"]');
+            if (!regTab || !regForm) return;
+            try {
+                const res = await fetch('photowedding/app.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'signup_status' })
+                });
+                const data = await res.json();
+                const enabled = data?.enabled !== false;
+                regTab.hidden = !enabled;
+                regForm.hidden = !enabled;
+                if (!enabled) switchAuthTab('login');
+            } catch {
+                regTab.hidden = true;
+                regForm.hidden = true;
+            }
         }
 
         function validateGmailEmail(email, { showMessage = true, messageElement = null } = {}) {

@@ -12,6 +12,7 @@ import {
     verifyAccountSession,
     verifyPassword
 } from './_security.js';
+import { getPublicSignupStatus } from './_signup-settings.js';
 
 const RESERVED_SLUGS = new Set([
     'admin', 'login', 'register', 'albums', 'portfolio', 'api', 'client',
@@ -66,10 +67,16 @@ export async function onRequest(context) {
         return jsonResponse({ success: false, error: 'Lỗi cấu hình bảo mật máy chủ.' }, 500);
     }
 
+    if (action === 'signup_status') {
+        const status = await getPublicSignupStatus(env);
+        return jsonResponse({ success: true, ...status });
+    }
+
     if (request.method === 'POST' && action === 'register') {
         try {
-            if (String(env?.DISABLE_PUBLIC_SIGNUP || '').trim().toLowerCase() === 'true') {
-                return jsonResponse({ success: false, message: 'Chức năng tự đăng ký hiện đã đóng. Vui lòng liên hệ quản trị viên.' }, 403);
+            const signupStatus = await getPublicSignupStatus(env);
+            if (!signupStatus.enabled) {
+                return jsonResponse({ success: false, code: 'signup_disabled', message: 'Chức năng tự đăng ký hiện đã đóng. Vui lòng liên hệ quản trị viên.' }, 403);
             }
             const origin = request.headers.get('Origin');
             if (origin && origin !== url.origin) {

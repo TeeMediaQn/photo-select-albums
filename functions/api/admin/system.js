@@ -1,10 +1,12 @@
-// Cloudflare Pages Function: /api/admin/system
+// Cloudflare Pages Function: /api/admin/system (Protected by _middleware.js: superadmin only)
+import { getPublicSignupStatus, setPublicSignupEnabled } from '../_signup-settings.js';
+
 export async function onRequest(context) {
-    const { env } = context;
+    const { request, env } = context;
 
     const json = (data, status = 200) => new Response(JSON.stringify(data), {
         status,
-        headers: { 'Content-Type': 'application/json' }
+        headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }
     });
 
     if (!env.DB) {
@@ -12,6 +14,32 @@ export async function onRequest(context) {
     }
 
     try {
+        if (request.method === 'PUT' || request.method === 'POST') {
+            const body = await request.json().catch(() => ({}));
+            if (body.action === 'set_public_signup' || typeof body.enabled === 'boolean') {
+                if (typeof body.enabled !== 'boolean') {
+                    return json({ success: false, error: 'Giá trị trạng thái không hợp lệ.' }, 400);
+                }
+                const status = await setPublicSignupEnabled(env, body.enabled);
+                return json({
+                    success: true,
+                    ...status,
+                    message: status.lockedByEnv
+                        ? 'Biến môi trường DISABLE_PUBLIC_SIGNUP đang khóa đăng ký ở mức hệ thống.'
+                        : status.enabled
+                            ? 'Đã mở tính năng đăng ký Dùng thử 14 ngày.'
+                            : 'Đã khóa và ẩn tính năng đăng ký Dùng thử 14 ngày.'
+                });
+            }
+            return json({ success: false, error: 'Thao tác không được hỗ trợ.' }, 400);
+        }
+
+        const signupStatus = await getPublicSignupStatus(env);
+        const url = new URL(request.url);
+        if (url.searchParams.get('action') === 'signup_status') {
+            return json({ success: true, ...signupStatus });
+        }
+
         const stats = await env.DB.prepare(`
             SELECT 
                 COUNT(*) as total_studios,
@@ -34,6 +62,8 @@ export async function onRequest(context) {
 
         return json({
             success: true,
+            public_signup_enabled: signupStatus.enabled,
+            public_signup_locked_by_env: signupStatus.lockedByEnv,
             stats: {
                 ...stats,
                 total_albums: totalAlbums?.count || 0,

@@ -381,6 +381,16 @@
                         <div class="plan-row"><div><strong>Gói 1 năm</strong><div class="plan-row-meta">Truy cập trong 1 năm kể từ ngày cấp.</div></div></div>
                         <div class="plan-row"><div><strong>Dùng thử 14 ngày</strong><div class="plan-row-meta">Truy cập trong 14 ngày kể từ ngày cấp.</div></div></div>
                     </div>
+                    <div class="plan-row" id="publicSignupControlRow" style="margin-top:.85rem;flex-wrap:wrap;gap:.85rem;">
+                        <div style="flex:1 1 220px;">
+                            <div style="display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;">
+                                <strong>Đăng ký dùng thử 14 ngày công khai</strong>
+                                <span class="status-pill is-active" id="publicSignupStatusPill">Đang mở</span>
+                            </div>
+                            <div class="plan-row-meta" id="publicSignupMeta">Khi khóa, tab và dòng chữ đăng ký dùng thử sẽ ẩn hoàn toàn trên trang đăng nhập.</div>
+                        </div>
+                        <button class="button" id="togglePublicSignupBtn" type="button" style="white-space:nowrap;">🔒 Khóa đăng ký</button>
+                    </div>
                 </section>
             </div>
 
@@ -419,7 +429,7 @@
         </main>
     </div>
 
-    <script src="js/api.js?v=20261204-admin-switch-fix"></script>
+    <script src="js/api.js?v=20261204-signup-toggle"></script>
     <script src="js/state.js?v=20261202-shared-r2"></script>
     <script src="js/theme.js?v=20261202-d1-workspace"></script>
     <script src="js/dialog.js?v=20261204-admin-switch-fix"></script>
@@ -431,6 +441,8 @@
             const Theme = global.PhotoSelectTheme;
 
             let cachedStudios = [];
+            let publicSignupEnabled = true;
+            let publicSignupLockedByEnv = false;
             const studioPlans = [{ id: 'annual', name: 'Gói 1 năm' }, { id: 'trial', name: 'Dùng thử 14 ngày' }];
             const expiryFormatter = new Intl.DateTimeFormat('vi-VN', { dateStyle: 'short', timeStyle: 'short' });
 
@@ -468,6 +480,11 @@
 
                     cachedStudios = Array.isArray(result.studios) ? result.studios : [];
                     renderKpis();
+                    if (typeof result.publicSignupEnabled === 'boolean') {
+                        publicSignupEnabled = result.publicSignupEnabled;
+                    }
+                    publicSignupLockedByEnv = Boolean(result.publicSignupLockedByEnv);
+                    renderPublicSignupControl();
                     renderStudiosTable();
                     global.PhotoSelectNotifications?.loadDashboardNotifications?.();
                     statusEl.textContent = `Đã đồng bộ ${cachedStudios.length} Studio`;
@@ -662,6 +679,44 @@
 
             document.getElementById('searchStudioInput').addEventListener('input', renderStudiosTable);
             document.getElementById('filterStudioStatus').addEventListener('change', renderStudiosTable);
+            function renderPublicSignupControl() {
+                const pill = document.getElementById('publicSignupStatusPill');
+                const btn = document.getElementById('togglePublicSignupBtn');
+                const meta = document.getElementById('publicSignupMeta');
+                if (!pill || !btn) return;
+                pill.textContent = publicSignupEnabled ? 'Đang mở' : 'Đã khóa';
+                pill.className = `status-pill ${publicSignupEnabled ? 'is-active' : 'is-locked'}`;
+                if (publicSignupLockedByEnv) {
+                    btn.disabled = true;
+                    btn.textContent = '🔒 Đang khóa bằng biến môi trường';
+                    if (meta) meta.textContent = 'Biến DISABLE_PUBLIC_SIGNUP=true trên Cloudflare Pages đang khóa đăng ký.';
+                } else {
+                    btn.disabled = false;
+                    btn.textContent = publicSignupEnabled ? '🔒 Khóa đăng ký' : '🔓 Mở lại đăng ký';
+                    if (meta) meta.textContent = publicSignupEnabled
+                        ? 'Khách có thể tự đăng ký gói Dùng thử 14 ngày. Bấm Khóa để ẩn toàn bộ mục đăng ký trên /login.'
+                        : 'Đã ẩn toàn bộ tab và chữ đăng ký dùng thử trên trang đăng nhập. Bấm Mở lại nếu muốn cho đăng ký.';
+                }
+            }
+
+            document.getElementById('togglePublicSignupBtn')?.addEventListener('click', async () => {
+                const btn = document.getElementById('togglePublicSignupBtn');
+                const statusEl = document.getElementById('adminStatusMsg');
+                if (!btn || publicSignupLockedByEnv) return;
+                const nextEnabled = !publicSignupEnabled;
+                btn.disabled = true;
+                statusEl.textContent = nextEnabled ? 'Đang mở đăng ký dùng thử...' : 'Đang khóa đăng ký dùng thử...';
+                const { ok, result } = await API.callJson({ action: 'admin_set_public_signup', enabled: nextEnabled });
+                if (ok && result?.success) {
+                    publicSignupEnabled = Boolean(result.enabled);
+                    publicSignupLockedByEnv = Boolean(result.lockedByEnv);
+                    statusEl.textContent = result.message || (publicSignupEnabled ? 'Đã mở đăng ký dùng thử.' : 'Đã khóa đăng ký dùng thử.');
+                } else {
+                    statusEl.textContent = result?.message || result?.error || 'Không thể cập nhật trạng thái đăng ký.';
+                }
+                renderPublicSignupControl();
+            });
+
             document.getElementById('adminRefreshBtn').addEventListener('click', loadAdminOverview);
 
             document.getElementById('userPanel')?.addEventListener('click', event => {
