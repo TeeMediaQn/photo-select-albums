@@ -497,12 +497,35 @@
         return '';
     }
 
+    const IMPERSONATE_STUDIO_KEY = 'photoSelectAdminViewStudioId';
+    const WORKSPACE_STUDIO_SLUG_KEY = 'workspaceStudioSlug';
+    const WORKSPACE_STUDIO_NAME_KEY = 'workspaceStudioName';
+
+    function clearStudioImpersonation() {
+        try {
+            sessionStorage.removeItem(IMPERSONATE_STUDIO_KEY);
+            sessionStorage.removeItem(WORKSPACE_STUDIO_SLUG_KEY);
+            sessionStorage.removeItem(WORKSPACE_STUDIO_NAME_KEY);
+        } catch {}
+    }
+
+    function isAdminOrLoginPath(pathname = global.location.pathname) {
+        return /^\/(?:admin|login)(?:\.html)?\/?$/i.test(String(pathname || ''));
+    }
+
+    if (isAdminOrLoginPath()) {
+        clearStudioImpersonation();
+    }
+
     function workspaceSlug() {
+        const path = String(global.location.pathname || '');
+        if (isAdminOrLoginPath(path)) {
+            clearStudioImpersonation();
+            return '';
+        }
         const slug = detectStudioSlugFromLocation();
-        if (slug) return slug;
-        const path = global.location.pathname;
-        if (/^\/(?:admin|login)(?:\.html)?\/?$/i.test(path)) return '';
-        return (cloudSessionUser?.role === 'superadmin' ? sessionStorage.getItem('workspaceStudioSlug') || '' : '');
+        if (slug && slug !== 'admin') return slug;
+        return (cloudSessionUser?.role === 'superadmin' ? sessionStorage.getItem(WORKSPACE_STUDIO_SLUG_KEY) || '' : '');
     }
 
     function loadMockState() {
@@ -573,8 +596,6 @@
         }
     }
 
-    const IMPERSONATE_STUDIO_KEY = 'photoSelectAdminViewStudioId';
-
     function isSuperAdminUser(u) {
         return Boolean(u && (u.role ? u.role === 'superadmin' : Number(u.id) === 1));
     }
@@ -627,7 +648,7 @@
         if (isSuperAdminUser(authUser)) {
             const pathname = String(global.location.pathname || '').toLowerCase();
             if (/^\/admin(\.html|\/)?$/i.test(pathname)) {
-                sessionStorage.removeItem(IMPERSONATE_STUDIO_KEY);
+                clearStudioImpersonation();
                 return authUser;
             }
             const urlSlug = detectStudioSlugFromLocation();
@@ -1984,14 +2005,43 @@
         });
     }
 
+    function buildCloudSessionView(baseUser) {
+        if (!baseUser) return null;
+        if (isAdminOrLoginPath()) {
+            clearStudioImpersonation();
+            return baseUser;
+        }
+        if (isSuperAdminUser(baseUser)) {
+            const activeSlug = workspaceSlug();
+            if (activeSlug && activeSlug !== 'admin') {
+                const storedName = sessionStorage.getItem(WORKSPACE_STUDIO_NAME_KEY) || '';
+                return {
+                    ...baseUser,
+                    isSuperAdminViewing: true,
+                    viewingStudioSlug: activeSlug,
+                    viewingStudioName: storedName || activeSlug,
+                    realAdminId: baseUser.id,
+                    realAdminName: baseUser.name || 'Super Admin',
+                    realAdminEmail: baseUser.email,
+                    realAdminLogo: baseUser.logo || baseUser.avatar || ''
+                };
+            }
+        }
+        return baseUser;
+    }
+
     function readCloudSession() {
+        if (isAdminOrLoginPath()) clearStudioImpersonation();
         if (!cloudSessionPromise) {
             cloudSessionPromise = fetchWorkspaceJson('/api/auth?action=me').then(async response => {
                 if (response.status === 401) return { ok: true, result: { success: true, user: null } };
                 if (!response.ok || !response.result.user) return response;
                 cloudSessionUser = normalizeCloudUser(response.result.user);
+                if (!isSuperAdminUser(cloudSessionUser) || isAdminOrLoginPath()) {
+                    clearStudioImpersonation();
+                }
                 await hydrateAccountSettings();
-                return { ok: true, result: { success: true, user: cloudSessionUser } };
+                return { ok: true, result: { success: true, user: buildCloudSessionView(cloudSessionUser) } };
             });
         }
         return cloudSessionPromise;
@@ -2049,7 +2099,7 @@
                 cloudSessionUser = null;
                 cloudSessionPromise = null;
                 localStorage.removeItem(STATIC_SESSION_KEY);
-                sessionStorage.removeItem(IMPERSONATE_STUDIO_KEY);
+                clearStudioImpersonation();
                 return response;
             }
         }
@@ -2079,10 +2129,11 @@
             if (payload.action==='admin_create_studio') return fetchWorkspaceJson(path,{...payload,plan_id:payload.planId});
             if (payload.action==='admin_update_studio') return fetchWorkspaceJson(path,{id:payload.studio_id,plan_id:payload.planId,renew:payload.renew},'PUT');
             if (payload.action==='admin_delete_studio') return fetchWorkspaceJson(path+'?id='+encodeURIComponent(payload.studio_id),null,'DELETE');
-            if (payload.action==='admin_exit_studio') {sessionStorage.removeItem('workspaceStudioSlug');return {ok:true,result:{success:true}};}
+            if (payload.action==='admin_exit_studio') {clearStudioImpersonation();return {ok:true,result:{success:true}};}
             const listing=await fetchWorkspaceJson(path);
             if (!listing.ok) return listing;
             if (payload.action==='admin_overview') {
+                clearStudioImpersonation();
                 const plans=await fetchWorkspaceJson('/api/admin/plans');
                 if (!plans.ok) return plans;
                 return {ok:true,result:{success:true,studios:listing.result.studios.map(s=>({...s,role:'studio',status:s.status==='suspended'?'disabled':s.status,planId:s.plan_id,planName:s.plan_name,albumCount:s.album_count,contractCount:s.contract_count,customerCount:s.customer_count})),plans:plans.result.plans}};
@@ -2090,7 +2141,7 @@
             const studio=listing.result.studios.find(s=>s.id===Number(payload.studio_id));
             if (!studio) return {ok:false,result:{message:'Không tìm thấy studio.'}};
             if(payload.action==='admin_toggle_studio') return fetchWorkspaceJson(path,{id:studio.id,status:studio.status==='active'?'suspended':'active'},'PUT');
-            if(payload.action==='admin_switch_studio'){sessionStorage.setItem('workspaceStudioSlug',studio.slug);return {ok:true,result:{success:true,studio}};}
+            if(payload.action==='admin_switch_studio'){if(studio.slug==='admin'){clearStudioImpersonation();}else{sessionStorage.setItem(WORKSPACE_STUDIO_SLUG_KEY,studio.slug);sessionStorage.setItem(WORKSPACE_STUDIO_NAME_KEY,studio.name||studio.slug);}return {ok:true,result:{success:true,studio}};}
         }
         if (/^(contracts|customers|invoices|photographers)_(list|save|delete)$/.test(payload.action) ||
             ['invoice_catalog_load','invoice_catalog_save','load_portfolio_setup','save_portfolio_setup','reports_summary','update_phone','update_studio_profile','interface_settings_load','interface_settings_save','load_portfolio_draft','save_portfolio_draft','list_staff_accounts','create_staff_account','toggle_staff_account','delete_staff_account'].includes(payload.action)) {
@@ -2653,10 +2704,11 @@
         }
 
         function syncStudioWorkspaceUI(overrideUser = null) {
+            if (isAdminOrLoginPath()) clearStudioImpersonation();
             const hosted = !isLocalPreview && CONFIG.mode !== 'mock';
             const state = hosted ? null : loadMockState();
             const authUser = hosted ? cloudSessionUser : getAuthenticatedUser(state);
-            const user = overrideUser || (hosted ? authUser : getStaticSessionUser(state));
+            const user = overrideUser || (hosted ? buildCloudSessionView(authUser) : getStaticSessionUser(state));
             const sidebarNav = document.querySelector('.sidebar-nav, .studio-sidebar-nav');
 
             if (sidebarNav) {
@@ -2677,7 +2729,7 @@
                     const iconClass = isHomeSidebar ? 'studio-sidebar-icon' : 'sidebar-icon';
                     adminLink.innerHTML = `<span class="${iconClass}" aria-hidden="true">admin_panel_settings</span><span>Quản trị Studio (Admin)</span>`;
                     adminLink.addEventListener('click', () => {
-                        sessionStorage.removeItem(IMPERSONATE_STUDIO_KEY);
+                        clearStudioImpersonation();
                     });
                     const divider = sidebarNav.querySelector('.sidebar-divider, .studio-sidebar-divider');
                     if (divider && divider.nextSibling) {
@@ -2688,15 +2740,15 @@
                 } else if (existingAdminLink && existingAdminLink.dataset.exitBound !== '1') {
                     existingAdminLink.dataset.exitBound = '1';
                     existingAdminLink.addEventListener('click', () => {
-                        sessionStorage.removeItem(IMPERSONATE_STUDIO_KEY);
+                        clearStudioImpersonation();
                     });
                 }
             }
             if (!user) return;
 
-            const studioName = String(user.name || 'PicflowPro').trim() || 'PicflowPro';
-            const studioLogo = String(user.logo || user.avatar || '').trim();
             const isViewingOtherStudio = Boolean(user.isSuperAdminViewing);
+            const studioName = String((isViewingOtherStudio && user.viewingStudioName) ? user.viewingStudioName : (user.name || 'PicflowPro')).trim() || 'PicflowPro';
+            const studioLogo = String(user.logo || user.avatar || '').trim();
             const accountName = isViewingOtherStudio
                 ? (String(user.realAdminName || authUser?.name || 'Super Admin').trim())
                 : studioName;
@@ -2782,7 +2834,7 @@
                     `;
                     mainTarget.prepend(banner);
                     document.getElementById('adminExitStudioBtn')?.addEventListener('click', () => {
-                        sessionStorage.removeItem(IMPERSONATE_STUDIO_KEY);
+                        clearStudioImpersonation();
                         global.location.href = global.location.protocol === 'file:' ? 'admin.html' : '/admin';
                     });
                 }
@@ -2794,8 +2846,8 @@
 
         // Handle browser Back/Forward cache when returning to /admin so impersonation clears
         global.addEventListener('pageshow', event => {
-            if (/^\/admin(\.html|\/)?$/i.test(global.location.pathname)) {
-                sessionStorage.removeItem(IMPERSONATE_STUDIO_KEY);
+            if (isAdminOrLoginPath()) {
+                clearStudioImpersonation();
                 if (event.persisted) syncStudioWorkspaceUI();
             }
         });
@@ -2834,6 +2886,7 @@
         getDriveOriginalDownloadUrl,
         bindDriveImage,
         syncWorkspaceNow: () => isLocalPreview ? ensureWorkspaceSynced(loadMockState(), true) : Promise.resolve(),
+        clearStudioImpersonation,
         syncStudioWorkspaceUI,
         compressLogoFile,
         encodeBase64Url,
