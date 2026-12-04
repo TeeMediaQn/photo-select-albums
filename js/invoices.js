@@ -22,6 +22,8 @@
     const pageState = {
         activeId: null,
         saving: false,
+        exporting: false,
+        editorSnapshot: '',
         items: [],
         invoices: [],
         customers: [],
@@ -29,6 +31,46 @@
     };
 
     const byId = id => document.getElementById(id);
+    let invoiceRequest = payload => API.callJson(payload);
+    let usesPreviewStorage = false;
+
+    function usePreviewInvoiceStorage(user, response) {
+        const result = response?.result;
+        // The local preview server replies with an album fixture for unsupported actions.
+        if (!['localhost', '127.0.0.1', '[::1]'].includes(global.location.hostname) ||
+            !response?.ok || result?.success !== true || result.invoices !== undefined ||
+            !Array.isArray(result.data) || !Array.isArray(result.albums)) return false;
+
+        const key = `photoSelectInvoicePreview:${JSON.stringify([user.role, user.id, user.email])}`;
+        invoiceRequest = async ({ action, invoice, id, catalog }) => {
+            try {
+                const storage = JSON.parse(localStorage.getItem(key) || '{"invoices":[]}');
+                if (action === 'invoices_list') return { ok: true, result: { invoices: storage.invoices } };
+                if (action === 'invoice_catalog_load') return { ok: true, result: { catalog: storage.catalog } };
+                if (action === 'invoices_save') {
+                    const index = storage.invoices.findIndex(entry => entry.id === invoice.id);
+                    if (invoice.id && index < 0) {
+                        return { ok: false, result: { message: 'Phiếu không còn trong danh sách.' } };
+                    }
+                    invoice = { ...invoice, id: invoice.id || global.crypto.randomUUID() };
+                    if (index < 0) storage.invoices.unshift(invoice);
+                    else storage.invoices[index] = invoice;
+                } else if (action === 'invoices_delete') {
+                    storage.invoices = storage.invoices.filter(entry => entry.id !== id);
+                } else if (action === 'invoice_catalog_save') {
+                    storage.catalog = catalog;
+                } else {
+                    return { ok: false, result: { message: 'Thao tác hóa đơn không hợp lệ.' } };
+                }
+                localStorage.setItem(key, JSON.stringify(storage));
+                return { ok: true, result: { success: true, invoice, local: true } };
+            } catch {
+                return { ok: false, result: { message: 'Trình duyệt không truy cập được dữ liệu phiếu trên máy này.' } };
+            }
+        };
+        byId('invoiceStorageNotice').hidden = false;
+        return true;
+    }
 
     function escapeHtml(value) {
         return String(value ?? '')
@@ -38,8 +80,12 @@
             .replace(/"/g, '&quot;');
     }
 
+    function formatAmount(value) {
+        return Number(value || 0).toLocaleString('vi-VN');
+    }
+
     function formatMoney(value) {
-        return `${Number(value || 0).toLocaleString('vi-VN')}đ`;
+        return `${formatAmount(value)} ₫`;
     }
 
     function formatDateVi(iso) {
@@ -55,12 +101,20 @@
         return `HD-${ymd}-${hms}`;
     }
 
-    function getGrandTotal() {
-        return pageState.items.reduce((sum, item) => {
-            const qty = Math.max(0, Number(item.qty) || 0);
-            const price = Math.max(0, Number(item.price) || 0);
-            return sum + (qty * price);
-        }, 0);
+    function hasProductName(item) {
+        return Boolean(String(item.name || '').trim());
+    }
+
+    function getLineTotal(item) {
+        const qty = Number(item.qty);
+        const price = Number(item.price);
+        return hasProductName(item) && Number.isInteger(qty) && qty > 0 && Number.isFinite(price) && price >= 0
+            ? qty * price
+            : 0;
+    }
+
+    function getGrandTotal(items = pageState.items) {
+        return items.reduce((sum, item) => sum + getLineTotal(item), 0);
     }
 
     function findCatalogItemByName(name) {
@@ -84,11 +138,13 @@
     }
 
     async function persistCatalog(statusText = '') {
+        if (!usesPreviewStorage) {
+            try {
+                if (!API.isCloudAlbumMode()) localStorage.setItem(LOCAL_CATALOG_KEY, JSON.stringify(pageState.catalog));
+            } catch {}
+        }
         try {
-            if (!API.isCloudAlbumMode()) localStorage.setItem(LOCAL_CATALOG_KEY, JSON.stringify(pageState.catalog));
-        } catch {}
-        try {
-            const response = await API.callJson({
+            const response = await invoiceRequest({
                 action: 'invoice_catalog_save',
                 catalog: pageState.catalog
             });
@@ -200,7 +256,7 @@
 
     function validateRowData(item) {
         const errors = { name: '', qty: '', price: '' };
-        if (!String(item.name || '').trim()) {
+        if (!hasProductName(item)) {
             errors.name = item.mode === 'manual'
                 ? 'Vui lòng nhập tên sản phẩm.'
                 : 'Vui lòng chọn sản phẩm.';
@@ -223,8 +279,8 @@
 
         const rows = [...document.querySelectorAll('#invItemsBody tr.inv-item-row')];
         if (!pageState.items.length) {
-            isValid = false;
-            setStatusBanner('⚠️ Vui lòng thêm ít nhất 1 sản phẩm trước khi lưu phiếu.', 'is-error');
+            setStatusBanner('Vui lòng thêm ít nhất một sản phẩm.', 'is-error');
+            (firstInvalidEl || byId('addProductRowBtn'))?.focus();
             return false;
         }
 
@@ -265,14 +321,6 @@
         el.className = `inv-status-banner${variant ? ` ${variant}` : ''}`;
     }
 
-    function buildSourceBadgeHtml(item) {
-        const matched = findCatalogItemByName(item.name);
-        if (item.mode === 'manual' || !matched) {
-            return '<span class="inv-source-badge is-manual">✎ Nhập thủ công</span>';
-        }
-        return '<span class="inv-source-badge is-preset">✓ Đã thiết lập</span>';
-    }
-
     function renderItemsTable() {
         const tbody = byId('invItemsBody');
         const emptyBox = byId('invEmptyProducts');
@@ -289,11 +337,10 @@
         pageState.items.forEach((item, idx) => {
             const tr = document.createElement('tr');
             tr.className = 'inv-item-row';
-            const qtyNum = Math.max(0, Number(item.qty) || 0);
-            const priceNum = Math.max(0, Number(item.price) || 0);
-            const lineTotal = qtyNum * priceNum;
-
             const isManual = item.mode === 'manual';
+            const savedProductOption = !isManual && hasProductName(item) && !findCatalogItemByName(item.name)
+                ? `<option value="__stored__" selected>${escapeHtml(item.name)}</option>`
+                : '';
             const catalogOptions = pageState.catalog.map((cat, catIdx) => {
                 const selected = String(cat.name || '').trim().toLowerCase() === String(item.name || '').trim().toLowerCase();
                 return `<option value="cat:${catIdx}" ${selected ? 'selected' : ''}>${escapeHtml(cat.name)} — ${formatMoney(cat.price)}</option>`;
@@ -301,21 +348,16 @@
 
             const productControlHtml = isManual
                 ? `
-                    <input type="text" class="inv-product-input" data-field="name" value="${escapeHtml(item.name)}" placeholder="Nhập tên sản phẩm mới...">
-                    <div class="inv-product-meta-bar">
-                        <span class="inv-source-badge is-manual">✎ Nhập thủ công</span>
-                        <button type="button" class="inv-switch-mode-btn">← Chọn từ danh mục</button>
-                    </div>
+                    <textarea class="inv-product-input" rows="1" data-field="name" aria-label="Tên sản phẩm dòng ${idx + 1}" placeholder="Nhập tên sản phẩm...">${escapeHtml(item.name)}</textarea>
+                    <button type="button" class="inv-switch-mode-btn">Chọn từ danh mục</button>
                 `
                 : `
                     <select class="inv-product-select" aria-label="Chọn sản phẩm cho dòng ${idx + 1}">
-                        <option value="">-- Chọn sản phẩm đã thiết lập --</option>
+                        <option value="">Chọn sản phẩm…</option>
+                        ${savedProductOption}
                         ${catalogOptions}
                         <option value="__custom__">＋ Tạo sản phẩm mới / Nhập thủ công...</option>
                     </select>
-                    <div class="inv-product-meta-bar">
-                        ${buildSourceBadgeHtml(item)}
-                    </div>
                 `;
 
             tr.innerHTML = `
@@ -323,23 +365,18 @@
                     <span class="inv-stt-pill">${idx + 1}</span>
                 </td>
                 <td class="inv-col-product">
-                    <span class="inv-cell-label">Sản phẩm</span>
                     <div class="inv-product-control">${productControlHtml}</div>
                 </td>
                 <td class="is-center inv-col-qty">
-                    <span class="inv-cell-label">Số lượng</span>
-                    <input type="number" min="1" step="1" data-field="qty" value="${item.qty === '' ? '' : Number(item.qty) || 1}" aria-label="Số lượng dòng ${idx + 1}">
+                    <input type="number" inputmode="numeric" min="1" step="1" data-field="qty" value="${item.qty === '' ? '' : Number(item.qty) || 1}" aria-label="Số lượng dòng ${idx + 1}">
                 </td>
                 <td class="is-num inv-col-price">
-                    <span class="inv-cell-label">Đơn giá (VNĐ)</span>
-                    <input type="number" min="0" step="1000" data-field="price" value="${item.price === '' ? '' : Number(item.price) || 0}" aria-label="Đơn giá dòng ${idx + 1}">
+                    <input type="number" inputmode="decimal" min="0" step="any" data-field="price" value="${item.price === '' ? '' : Number(item.price) || 0}" aria-label="Đơn giá dòng ${idx + 1}">
                 </td>
                 <td class="is-num inv-col-total">
-                    <span class="inv-cell-label">Thành tiền</span>
-                    <span class="inv-line-total">${formatMoney(lineTotal)}</span>
+                    <span class="inv-line-total">${hasProductName(item) ? formatMoney(getLineTotal(item)) : '—'}</span>
                 </td>
                 <td class="inv-col-note">
-                    <span class="inv-cell-label">Ghi chú</span>
                     <input type="text" data-field="note" value="${escapeHtml(item.note || '')}" placeholder="Ghi chú..." aria-label="Ghi chú dòng ${idx + 1}">
                 </td>
                 <td class="is-center inv-col-action">
@@ -356,9 +393,7 @@
             const lineEl = tr.querySelector('.inv-line-total');
 
             const refreshRowTotal = () => {
-                const q = Math.max(0, Number(pageState.items[idx].qty) || 0);
-                const p = Math.max(0, Number(pageState.items[idx].price) || 0);
-                lineEl.textContent = formatMoney(q * p);
+                lineEl.textContent = hasProductName(item) ? formatMoney(getLineTotal(item)) : '—';
                 updateTotalsAndPreview();
             };
 
@@ -369,7 +404,7 @@
                     pageState.items[idx].name = nameInput.value;
                     const errs = validateRowData(pageState.items[idx]);
                     setRowFieldError(prodCell, nameInput, errs.name);
-                    updateTotalsAndPreview();
+                    refreshRowTotal();
                 });
                 switchBtn?.addEventListener('click', () => {
                     pageState.items[idx].mode = 'preset';
@@ -383,6 +418,7 @@
                 const catSelect = tr.querySelector('.inv-product-select');
                 catSelect.addEventListener('change', () => {
                     const val = catSelect.value;
+                    if (val === '__stored__') return;
                     if (val === '__custom__') {
                         pageState.items[idx].mode = 'manual';
                         pageState.items[idx].name = '';
@@ -460,24 +496,32 @@
         const clientPhone = byId('invClientPhone').value.trim() || '—';
         const clientAddress = byId('invClientAddress').value.trim() || '—';
 
-        const rowsHtml = pageState.items.length
-            ? pageState.items.map((item, i) => `
+        const products = pageState.items.filter(hasProductName);
+        const rowsHtml = products.length
+            ? products.map((item, i) => `
                 <tr>
-                    <td>${i + 1}</td>
-                    <td><strong>${escapeHtml(item.name || 'Sản phẩm')}</strong></td>
-                    <td class="num">${Number(item.qty) || 0}</td>
-                    <td class="num">${formatMoney(item.price)}</td>
-                    <td class="num"><strong>${formatMoney((Number(item.qty) || 0) * (Number(item.price) || 0))}</strong></td>
-                    <td>${escapeHtml(item.note || '')}</td>
+                    <td class="sheet-wide">${i + 1}</td>
+                    <td>
+                        <span class="sheet-compact sheet-item-number">${i + 1}.</span>
+                        <strong>${escapeHtml(item.name.trim())}</strong>
+                        ${item.note ? `<small class="sheet-compact sheet-inline-note">${escapeHtml(item.note)}</small>` : ''}
+                    </td>
+                    <td class="sheet-amount">${Number(item.qty) || 0}</td>
+                    <td class="sheet-amount">${formatAmount(item.price)}<span class="sheet-line-currency"> ₫</span></td>
+                    <td class="sheet-amount">${formatAmount(getLineTotal(item))}<span class="sheet-line-currency"> ₫</span></td>
+                    <td class="sheet-wide">${escapeHtml(item.note || '')}</td>
                 </tr>
             `).join('')
-            : '<tr><td colspan="6" style="text-align:center;color:#7a6d5f;padding:1rem;">Chưa có sản phẩm nào.</td></tr>';
+            : `<tr class="sheet-empty">
+                    <td class="sheet-wide" colspan="6">Chưa có sản phẩm nào.</td>
+                    <td class="sheet-compact" colspan="4">Chưa có sản phẩm nào.</td>
+                </tr>`;
 
         const studioLogo = String(state.dashboardUser?.logo || state.dashboardUser?.avatar || '').trim() || 'photowedding/logo/picflowpro-monogram.svg';
         sheet.innerHTML = `
             <div class="sheet-head">
                 <div class="sheet-brand">
-                    <img src="${escapeHtml(studioLogo)}" alt="" style="object-fit:${state.dashboardUser?.logo ? 'cover' : 'contain'};border-radius:10px;">
+                    <img src="${escapeHtml(studioLogo)}" alt="" style="object-fit:${state.dashboardUser?.logo ? 'cover' : 'contain'};">
                     <div>
                         <h2>${escapeHtml(studioName)}</h2>
                         <div class="sheet-studio-meta">
@@ -502,22 +546,31 @@
             </div>
 
             <table class="sheet-table">
+                <colgroup>
+                    <col class="sheet-index-col sheet-wide"><col><col class="sheet-qty-col">
+                    <col class="sheet-price-col"><col class="sheet-total-col"><col class="sheet-note-col sheet-wide">
+                </colgroup>
                 <thead>
                     <tr>
-                        <th style="width:42px;">STT</th>
-                        <th>Sản phẩm</th>
-                        <th class="num" style="width:72px;">Số lượng</th>
-                        <th class="num" style="width:105px;">Đơn giá</th>
-                        <th class="num" style="width:115px;">Thành tiền</th>
-                        <th>Ghi chú</th>
+                        <th scope="col" class="sheet-wide">STT</th>
+                        <th scope="col">Sản phẩm</th>
+                        <th scope="col" class="sheet-amount" aria-label="Số lượng">
+                            <span class="sheet-wide">Số lượng</span><span class="sheet-compact">SL</span>
+                        </th>
+                        <th scope="col" class="sheet-amount">Đơn giá</th>
+                        <th scope="col" class="sheet-amount">Thành tiền</th>
+                        <th scope="col" class="sheet-wide">Ghi chú</th>
                     </tr>
                 </thead>
                 <tbody>${rowsHtml}</tbody>
                 <tfoot>
-                    <tr>
-                        <td colspan="4" style="text-align:right;">Tổng cộng</td>
-                        <td class="num">${formatMoney(grandTotal)}</td>
-                        <td></td>
+                    <tr class="sheet-wide">
+                        <td colspan="3">Tổng cộng</td>
+                        <td colspan="3" class="sheet-amount">${formatMoney(grandTotal)}</td>
+                    </tr>
+                    <tr class="sheet-compact">
+                        <td colspan="2">Tổng cộng</td>
+                        <td colspan="2" class="sheet-amount">${formatMoney(grandTotal)}</td>
                     </tr>
                 </tfoot>
             </table>
@@ -558,30 +611,33 @@
         byId('invClientName').value = inv?.clientName || '';
         byId('invClientPhone').value = inv?.clientPhone || '';
         byId('invClientAddress').value = inv?.clientAddress || '';
+        byId('invCustomerPicker').value = '';
 
-        const firstCat = pageState.catalog[0] || { name: 'In ảnh ép lụa 13×18 cm', price: 15000, note: '' };
-        pageState.items = Array.isArray(inv?.items) && inv.items.length
-            ? inv.items.map(normalizeRowItem)
-            : [normalizeRowItem({ mode: 'preset', name: firstCat.name, qty: 1, price: firstCat.price, note: firstCat.note || '' })];
+        pageState.items = Array.isArray(inv?.items) ? inv.items.map(normalizeRowItem) : [];
 
         byId('deleteCurrentInvoiceBtn').hidden = !pageState.activeId;
+        byId('invoiceDetailHeading').textContent = inv?.id
+            ? inv.invoiceNumber || 'Chi tiết phiếu'
+            : 'Tạo phiếu';
         renderItemsTable();
-        renderSavedInvoices();
+        pageState.editorSnapshot = JSON.stringify(collectInvoicePayload());
     }
 
-    function createBlankInvoice() {
-        const firstCat = pageState.catalog[0] || { name: 'In ảnh ép lụa 13×18 cm', price: 15000, note: '' };
-        loadInvoiceIntoForm({
-            id: null,
-            invoiceNumber: computeDefaultInvoiceNumber(),
-            issueDate: new Date().toISOString().slice(0, 10),
-            studioName: state.dashboardUser?.name || 'PicflowPro Studio',
-            studioAddress: '12 Nguyễn Huệ, Quận 1, TP.HCM',
-            studioPhone: state.dashboardUser?.phone || '0901234567',
-            studioEmail: state.dashboardUser?.email || 'contact@picflowpro.com',
-            items: [{ mode: 'preset', name: firstCat.name, qty: 1, price: firstCat.price, note: firstCat.note || '' }]
-        });
-        setStatusBanner('Đã tạo mẫu phiếu mới.');
+    function showInvoiceView(invoice) {
+        loadInvoiceIntoForm(invoice);
+        setStatusBanner('');
+        byId('invoiceListView').hidden = true;
+        byId('invoiceDetailView').hidden = false;
+        global.scrollTo(0, 0);
+        byId('invoiceDetailHeading').focus({ preventScroll: true });
+    }
+
+    function showInvoiceList() {
+        byId('invoiceDetailView').hidden = true;
+        byId('invoiceListView').hidden = false;
+        renderSavedInvoices();
+        global.scrollTo(0, 0);
+        byId('invoiceListHeading').focus({ preventScroll: true });
     }
 
     function renderSavedInvoices() {
@@ -590,33 +646,44 @@
         if (!listEl) return;
         if (countEl) countEl.textContent = `${pageState.invoices.length} phiếu`;
         if (!pageState.invoices.length) {
-            listEl.innerHTML = '<div class="inv-saved-empty">Chưa có phiếu giao hàng nào.</div>';
+            listEl.innerHTML = '<tr><td colspan="4" class="inv-saved-empty">Chưa có phiếu giao hàng nào.</td></tr>';
             return;
         }
         listEl.replaceChildren();
         pageState.invoices.forEach(inv => {
-            const total = (inv.items || []).reduce((s, it) => s + ((Number(it.qty) || 0) * (Number(it.price) || 0)), 0);
-            const row = document.createElement('div');
-            row.className = `inv-saved-item${String(inv.id) === String(pageState.activeId) ? ' is-active' : ''}`;
+            const total = getGrandTotal(inv.items || []);
+            const row = document.createElement('tr');
+            row.className = 'inv-saved-item';
             row.innerHTML = `
-                <div>
-                    <strong>${escapeHtml(inv.invoiceNumber || 'HD')} · ${escapeHtml(inv.clientName || 'Khách hàng')}</strong>
-                    <div style="font-size:.78rem;color:var(--muted);">
-                        Ngày in: ${escapeHtml(formatDateVi(inv.issueDate))} · Tổng: <strong>${formatMoney(total)}</strong>
-                    </div>
-                </div>
-                <div style="display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;">
-                    <button type="button" class="button" data-action="open">Mở phiếu</button>
-                    <button type="button" class="inv-delete-row-btn" data-action="delete" title="Xóa phiếu giao hàng">Xóa</button>
-                </div>
+                <td><button type="button" class="inv-open-link">${escapeHtml(inv.invoiceNumber || 'Mở phiếu')}</button></td>
+                <td>${escapeHtml(inv.clientName || '—')}</td>
+                <td>${escapeHtml(formatDateVi(inv.issueDate))}</td>
+                <td class="inv-saved-money">${formatMoney(total)}</td>
             `;
-            row.querySelector('[data-action="open"]').addEventListener('click', () => {
-                loadInvoiceIntoForm(inv);
-                setStatusBanner(`Đang mở phiếu ${inv.invoiceNumber || ''}.`);
-            });
-            row.querySelector('[data-action="delete"]').addEventListener('click', () => deleteInvoiceById(inv.id));
+            row.addEventListener('click', () => showInvoiceView(inv));
             listEl.appendChild(row);
         });
+    }
+
+    async function resolveSavedInvoice(result, payload) {
+        if (result.invoice?.id) return result.invoice;
+
+        const response = await invoiceRequest({ action: 'invoices_list' }).catch(() => null);
+        const invoices = response?.result?.invoices;
+        if (response?.ok && Array.isArray(invoices)) {
+            const knownIds = new Set(pageState.invoices.map(invoice => String(invoice.id)));
+            const { id, items, ...details } = payload;
+            const matches = invoices.filter(invoice => {
+                if (!invoice?.id || (id ? String(invoice.id) !== String(id) : knownIds.has(String(invoice.id)))) return false;
+                if (!Object.entries(details).every(([key, value]) => invoice[key] === value)) return false;
+                return Array.isArray(invoice.items) && invoice.items.length === items.length &&
+                    items.every((item, index) => Object.entries(item).every(([key, value]) => invoice.items[index]?.[key] === value));
+            });
+            pageState.invoices = invoices;
+            if (matches.length === 1) return matches[0];
+            renderSavedInvoices();
+        }
+        throw new Error('Chưa xác nhận được phiếu đã lưu. Hãy kiểm tra danh sách phiếu trước khi lưu lại.');
     }
 
     async function saveInvoice(event) {
@@ -634,33 +701,32 @@
         const saveBtns = [byId('saveInvoiceBtn'), byId('saveInvoiceTopBtn')].filter(Boolean);
         saveBtns.forEach(btn => {
             btn.disabled = true;
-            btn.dataset.prevText = btn.textContent;
-            btn.textContent = '⏳ Đang lưu...';
+            btn.textContent = 'Đang lưu…';
         });
         setStatusBanner('Đang lưu phiếu giao hàng...');
 
         try {
             const payload = collectInvoicePayload();
-            const { ok, result } = await API.callJson({
+            const { ok, result } = await invoiceRequest({
                 action: 'invoices_save',
                 invoice: payload
             });
             if (!ok || !result?.success) throw new Error(result?.message || 'Không thể lưu phiếu.');
-            const saved = result.invoice;
-            pageState.activeId = saved.id;
+            const saved = await resolveSavedInvoice(result, payload);
             const idx = pageState.invoices.findIndex(x => String(x.id) === String(saved.id));
             if (idx >= 0) pageState.invoices[idx] = saved;
             else pageState.invoices.unshift(saved);
 
             loadInvoiceIntoForm(saved);
-            setStatusBanner(`✅ Đã lưu phiếu ${saved.invoiceNumber || ''} thành công! (Bấm lưu lại sẽ cập nhật phiếu này, không tạo trùng)`, 'is-success');
+            renderSavedInvoices();
+            setStatusBanner(`Đã lưu phiếu ${saved.invoiceNumber || ''}${result.local ? ' trên trình duyệt này' : ''}.`, 'is-success');
         } catch (err) {
-            setStatusBanner(`❌ ${err.message || 'Lỗi khi lưu.'}`, 'is-error');
+            setStatusBanner(err.message || 'Không thể lưu phiếu.', 'is-error');
         } finally {
             pageState.saving = false;
             saveBtns.forEach(btn => {
                 btn.disabled = false;
-                if (btn.dataset.prevText) btn.textContent = btn.dataset.prevText;
+                btn.textContent = 'Lưu Phiếu';
             });
         }
     }
@@ -668,46 +734,133 @@
     async function deleteInvoiceById(id) {
         if (!id || !global.confirm('Bạn có chắc muốn xóa phiếu giao hàng này không?')) return;
         try {
-            const { ok, result } = await API.callJson({ action: 'invoices_delete', id });
+            const { ok, result } = await invoiceRequest({ action: 'invoices_delete', id });
             if (!ok || !result?.success) throw new Error(result?.message || 'Không thể xóa.');
             pageState.invoices = pageState.invoices.filter(x => String(x.id) !== String(id));
-            if (String(pageState.activeId) === String(id)) {
-                if (pageState.invoices.length) loadInvoiceIntoForm(pageState.invoices[0]);
-                else createBlankInvoice();
-            } else {
-                renderSavedInvoices();
-            }
-            setStatusBanner('🗑️ Đã xóa phiếu giao hàng.');
+            showInvoiceList();
         } catch (err) {
             setStatusBanner(`❌ ${err.message || 'Lỗi khi xóa.'}`, 'is-error');
         }
     }
 
+    async function prepareInvoiceLogo(logo) {
+        logo.crossOrigin = 'anonymous';
+        await logo.decode().catch(async () => {
+            logo.src = 'photowedding/logo/picflowpro-monogram.svg';
+            await logo.decode().catch(() => {});
+        });
+        if (!logo.naturalWidth || !logo.naturalHeight) return;
+
+        // Rasterize the SVG or photo in its square slot before html2canvas renders the sheet.
+        const mark = document.createElement('canvas');
+        mark.width = mark.height = 114;
+        const fit = logo.style.objectFit === 'cover' ? Math.min : Math.max;
+        const scale = mark.width / fit(logo.naturalWidth, logo.naturalHeight);
+        const width = logo.naturalWidth * scale;
+        const height = logo.naturalHeight * scale;
+        mark.getContext('2d').drawImage(logo,
+            (mark.width - width) / 2, (mark.height - height) / 2, width, height);
+        logo.removeAttribute('crossorigin');
+        logo.src = mark.toDataURL();
+        await logo.decode();
+    }
+
+    async function captureInvoiceSheet(sheet) {
+        const { width, height } = sheet.getBoundingClientRect();
+        // Keep long PNGs within a conservative canvas size in mobile browsers.
+        const scale = Math.min(2, 16384 / height, Math.sqrt(16777216 / (width * height)));
+        return global.html2canvas(sheet, {
+            backgroundColor: '#ffffff',
+            scale,
+            useCORS: true,
+            scrollX: 0,
+            scrollY: 0,
+            windowWidth: 1024,
+            windowHeight: 1123,
+            onclone(documentClone) {
+                documentClone.querySelector('.invoice-export-host').style.left = '0';
+            }
+        });
+    }
+
+    async function createInvoicePdf(sheet) {
+        const pdf = new global.jspdf.jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+        const margin = 10;
+        const usableWidth = pdf.internal.pageSize.getWidth() - margin * 2;
+        const usableHeight = pdf.internal.pageSize.getHeight() - margin * 2;
+        const pageHeight = Math.floor(sheet.getBoundingClientRect().width * usableHeight / usableWidth);
+        const body = sheet.querySelector('tbody');
+        const rows = Array.from(body.rows);
+        const footer = sheet.querySelector('tfoot');
+        const table = footer.parentElement;
+        let pages = 0;
+
+        const addPage = async () => {
+            const canvas = await captureInvoiceSheet(sheet);
+            const ratio = Math.min(usableWidth / canvas.width, usableHeight / canvas.height);
+            const width = canvas.width * ratio;
+            if (pages > 0) pdf.addPage();
+            pdf.addImage(canvas, 'PNG', margin + (usableWidth - width) / 2, margin,
+                width, canvas.height * ratio, undefined, 'FAST');
+            pages += 1;
+        };
+
+        body.replaceChildren();
+        footer.remove();
+        for (const row of rows) {
+            body.appendChild(row);
+            if (body.rows.length > 1 && sheet.offsetHeight > pageHeight) {
+                row.remove();
+                await addPage();
+                body.replaceChildren(row);
+            }
+        }
+        table.appendChild(footer);
+        if (body.rows.length > 1 && sheet.offsetHeight > pageHeight) {
+            const lastRow = body.lastElementChild;
+            lastRow.remove();
+            footer.remove();
+            await addPage();
+            body.replaceChildren(lastRow);
+            table.appendChild(footer);
+        }
+        await addPage();
+        return pdf;
+    }
+
     async function exportInvoiceFile(format) {
-        const source = byId('invoicePreviewSheet');
-        if (!source || !global.html2canvas) {
-            global.alert('Thư viện xuất file chưa sẵn sàng, bạn có thể dùng nút "In / Lưu PDF".');
+        if (pageState.exporting) return;
+        if (!global.html2canvas || (format === 'pdf' && !global.jspdf?.jsPDF)) {
+            global.alert('Thư viện xuất file chưa sẵn sàng. Vui lòng thử nút In phiếu.');
             return;
         }
+        if (!validateAllFields()) {
+            setStatusBanner('Vui lòng kiểm tra thông tin khách hàng và sản phẩm trước khi xuất phiếu.', 'is-error');
+            return;
+        }
+
+        const code = (byId('invNumber').value.trim() || 'hoa-don-in-anh').replace(/[^a-zA-Z0-9-_]+/g, '-');
+        const buttons = [byId('exportInvoicePdfBtn'), byId('exportInvoicePngBtn')];
+        pageState.exporting = true;
+        buttons.forEach(button => { button.disabled = true; });
         updateTotalsAndPreview();
+        const host = document.createElement('div');
+        host.className = 'invoice-export-host';
+        host.setAttribute('aria-hidden', 'true');
+        const sheet = byId('invoicePreviewSheet').cloneNode(true);
+        sheet.removeAttribute('id');
+        host.appendChild(sheet);
+        document.body.appendChild(host);
+
         try {
-            const canvas = await global.html2canvas(source, { backgroundColor: '#ffffff', scale: 2, useCORS: true });
-            const code = (byId('invNumber').value.trim() || 'hoa-don-in-anh').replace(/[^a-zA-Z0-9-_]+/g, '-');
+            await prepareInvoiceLogo(sheet.querySelector('.sheet-brand img'));
+            await document.fonts.ready;
             if (format === 'pdf') {
-                if (!global.jspdf?.jsPDF) {
-                    global.alert('Thư viện xuất PDF chưa sẵn sàng.');
-                    return;
-                }
-                const { jsPDF } = global.jspdf;
-                const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-                const pageWidth = pdf.internal.pageSize.getWidth();
-                const margin = 10;
-                const usableWidth = pageWidth - margin * 2;
-                const scaledHeight = (canvas.height * usableWidth) / canvas.width;
-                pdf.addImage(canvas.toDataURL('image/png'), 'PNG', margin, margin, usableWidth, scaledHeight, undefined, 'FAST');
+                const pdf = await createInvoicePdf(sheet);
                 pdf.save(`${code}.pdf`);
                 return;
             }
+            const canvas = await captureInvoiceSheet(sheet);
             const link = document.createElement('a');
             link.href = canvas.toDataURL('image/png');
             link.download = `${code}.png`;
@@ -716,7 +869,11 @@
             link.remove();
         } catch (err) {
             console.warn('Xuất phiếu thất bại:', err);
-            global.alert('Không thể xuất file. Vui lòng thử nút In / Lưu PDF.');
+            global.alert('Không thể xuất file. Vui lòng thử nút In phiếu.');
+        } finally {
+            host.remove();
+            buttons.forEach(button => { button.disabled = false; });
+            pageState.exporting = false;
         }
     }
 
@@ -750,16 +907,21 @@
             state.dashboardUser = session.user;
             Dialog?.updateDashboardUser?.(session.user);
 
-            try {
-                const localCat = JSON.parse(localStorage.getItem(LOCAL_CATALOG_KEY) || 'null');
-                if (!API.isCloudAlbumMode() && Array.isArray(localCat) && localCat.length) pageState.catalog = localCat;
-            } catch {}
-
-            const [catRes, invRes, custRes] = await Promise.all([
-                API.callJson({ action: 'invoice_catalog_load' }).catch(() => null),
+            const [initialInvoices, custRes] = await Promise.all([
                 API.callJson({ action: 'invoices_list' }).catch(() => ({ result: { invoices: [] } })),
                 API.callJson({ action: 'customers_list' }).catch(() => ({ result: { customers: [] } }))
             ]);
+            usesPreviewStorage = usePreviewInvoiceStorage(session.user, initialInvoices);
+            if (!usesPreviewStorage) {
+                try {
+                    const localCat = JSON.parse(localStorage.getItem(LOCAL_CATALOG_KEY) || 'null');
+                    if (!API.isCloudAlbumMode() && Array.isArray(localCat) && localCat.length) pageState.catalog = localCat;
+                } catch {}
+            }
+            const invRes = usesPreviewStorage
+                ? await invoiceRequest({ action: 'invoices_list' })
+                : initialInvoices;
+            const catRes = await invoiceRequest({ action: 'invoice_catalog_load' }).catch(() => null);
 
             if (Array.isArray(catRes?.result?.catalog)) {
                 pageState.catalog = catRes.result.catalog;
@@ -770,19 +932,18 @@
             renderCatalogList();
             bindCustomerPicker();
 
-            if (pageState.invoices.length) {
-                loadInvoiceIntoForm(pageState.invoices[0]);
-            } else {
-                createBlankInvoice();
-            }
+            renderSavedInvoices();
 
-            byId('toggleCatalogSetupBtn')?.addEventListener('click', () => {
-                const card = byId('catalogSetupCard');
-                if (card) card.hidden = !card.hidden;
+            const catalogCard = byId('catalogSetupCard');
+            const catalogButton = byId('toggleCatalogSetupBtn');
+            catalogButton.addEventListener('click', () => {
+                catalogCard.hidden = !catalogCard.hidden;
+                catalogButton.setAttribute('aria-expanded', String(!catalogCard.hidden));
             });
-            byId('closeCatalogSetupBtn')?.addEventListener('click', () => {
-                const card = byId('catalogSetupCard');
-                if (card) card.hidden = true;
+            byId('closeCatalogSetupBtn').addEventListener('click', () => {
+                catalogCard.hidden = true;
+                catalogButton.setAttribute('aria-expanded', 'false');
+                catalogButton.focus();
             });
             byId('addCatalogProductBtn')?.addEventListener('click', addCatalogProduct);
 
@@ -800,11 +961,20 @@
             });
 
             byId('invClientName')?.addEventListener('input', validateClientNameField);
+            byId('invoiceEditorCard').addEventListener('input', () => {
+                if (byId('invoiceStatusMsg').classList.contains('is-error')) setStatusBanner('');
+            });
             byId('invoiceEditorCard').addEventListener('input', updateTotalsAndPreview);
             byId('invoiceEditorCard').addEventListener('change', updateTotalsAndPreview);
             byId('invoiceEditorCard').addEventListener('submit', saveInvoice);
             byId('saveInvoiceTopBtn')?.addEventListener('click', saveInvoice);
-            byId('newInvoiceBtn').addEventListener('click', createBlankInvoice);
+            byId('newInvoiceBtn').addEventListener('click', () => showInvoiceView());
+            byId('backToInvoiceListBtn').addEventListener('click', () => {
+                if (pageState.saving) return;
+                const edited = JSON.stringify(collectInvoicePayload()) !== pageState.editorSnapshot;
+                if (edited && !global.confirm('Rời phiếu và bỏ các thay đổi chưa lưu?')) return;
+                showInvoiceList();
+            });
             const userPanel = byId('userPanel');
             if (userPanel && userPanel.dataset.panelBound !== '1') {
                 userPanel.dataset.panelBound = '1';
@@ -822,6 +992,10 @@
             }
             byId('deleteCurrentInvoiceBtn').addEventListener('click', () => deleteInvoiceById(pageState.activeId));
             byId('printInvoiceBtn').addEventListener('click', () => {
+                if (!validateAllFields()) {
+                    setStatusBanner('Vui lòng kiểm tra thông tin khách hàng và sản phẩm trước khi in phiếu.', 'is-error');
+                    return;
+                }
                 updateTotalsAndPreview();
                 global.print();
             });

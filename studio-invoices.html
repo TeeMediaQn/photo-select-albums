@@ -84,23 +84,32 @@
             max-width: none;
             align-items: start;
         }
-        .invoice-main-column {
-            display: flex;
-            flex-direction: column;
-            gap: 1.35rem;
-            min-width: 0;
+        #invoiceEditorCard { min-width: 0; }
+        .invoice-detail-head { margin-bottom: 1rem; }
+        .invoice-detail-heading { min-width: 0; overflow-wrap: anywhere; }
+        .invoice-detail-heading h1 { margin-top: 0.55rem; }
+        .invoice-preview-title {
+            margin: 0 0 0.55rem;
+            color: var(--muted);
+            font-size: var(--text-sm);
         }
+        .invoice-preview-column { scroll-margin-top: 80px; }
         .invoice-preview-column {
             min-width: 0;
+            container: invoice-preview / inline-size;
         }
-        @media (min-width: 1260px) {
+        @media screen and (min-width: 1080px) {
             .invoice-flow-stack {
-                grid-template-columns: minmax(0, 1.18fr) minmax(440px, 0.82fr);
+                grid-template-columns: minmax(0, 1fr) minmax(300px, 30%);
             }
             .invoice-preview-column {
                 position: sticky;
                 top: 86px;
+                max-height: calc(100dvh - 104px);
+                overflow: auto;
+                scrollbar-gutter: stable;
             }
+            .invoice-preview-jump { display: none !important; }
         }
         .catalog-setup-panel {
             margin-bottom: 1.35rem;
@@ -234,7 +243,6 @@
             font-size: var(--text-sm);
         }
 
-        /* Product List Table (Desktop >= 768px) */
         .inv-items-table-wrap {
             width: 100%;
             border: 1px solid var(--border);
@@ -243,32 +251,37 @@
             overflow-y: hidden;
             -webkit-overflow-scrolling: touch;
             background: var(--bg);
-            margin-bottom: 0.85rem;
+            margin-bottom: 0.7rem;
         }
+        #invoiceEditorCard { container: invoice-editor / inline-size; }
+        .inv-table-scroll-hint {
+            display: none;
+            margin: 0 0 0.4rem;
+            color: var(--muted);
+            font-size: var(--text-xs);
+        }
+        .inv-items-table-wrap:has(tbody:empty) { display: none; }
         .inv-items-table {
             width: 100%;
-            min-width: 780px;
+            min-width: 710px;
             border-collapse: collapse;
             table-layout: fixed;
             font-size: var(--text-sm);
         }
-        .inv-items-table col.col-stt { width: 46px; }
-        .inv-items-table col.col-product { width: 27%; }
-        .inv-items-table col.col-qty { width: 78px; }
-        .inv-items-table col.col-price { width: 122px; }
-        .inv-items-table col.col-total { width: 118px; }
-        .inv-items-table col.col-note { width: 155px; }
-        .inv-items-table col.col-action { width: 76px; }
+        .inv-items-table col.col-stt { width: 40px; }
+        .inv-items-table col.col-qty { width: 72px; }
+        .inv-items-table col.col-price { width: 112px; }
+        .inv-items-table col.col-total { width: 115px; }
+        .inv-items-table col.col-note { width: clamp(105px, 15cqw, 155px); }
+        .inv-items-table col.col-action { width: 66px; }
 
         .inv-items-table th {
             text-align: left;
-            padding: 0.72rem 0.6rem;
+            padding: 0.55rem 0.45rem;
             background: var(--surface-soft);
             color: var(--muted);
             font-size: var(--text-xs);
             font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
             border-bottom: 1px solid var(--border);
             white-space: nowrap;
         }
@@ -281,7 +294,7 @@
             text-align: center;
         }
         .inv-items-table td {
-            padding: 0.65rem 0.55rem;
+            padding: 0.42rem 0.45rem;
             border-bottom: 1px solid var(--border);
             vertical-align: top;
             background: var(--surface);
@@ -289,9 +302,6 @@
         }
         .inv-items-table tbody tr:last-child td {
             border-bottom: 0;
-        }
-        .inv-cell-label {
-            display: none;
         }
         .inv-stt-pill {
             display: inline-flex;
@@ -306,35 +316,11 @@
         .inv-product-control {
             display: flex;
             flex-direction: column;
-            gap: 0.35rem;
-        }
-        .inv-product-meta-bar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 0.45rem;
-            flex-wrap: wrap;
-        }
-        .inv-source-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.22rem;
-            padding: 0.14rem 0.5rem;
-            border-radius: var(--radius-pill);
-            font-size: var(--text-xs);
-            font-weight: 700;
-        }
-        .inv-source-badge.is-preset {
-            background: rgba(47, 94, 70, 0.12);
-            color: #2f5e46;
-            border: 1px solid rgba(47, 94, 70, 0.25);
-        }
-        .inv-source-badge.is-manual {
-            background: rgba(184, 118, 60, 0.14);
-            color: #8a5526;
-            border: 1px solid rgba(184, 118, 60, 0.32);
+            gap: 0.2rem;
         }
         .inv-switch-mode-btn {
+            align-self: flex-start;
+            min-height: 24px;
             border: 0;
             background: transparent;
             color: var(--accent);
@@ -342,11 +328,12 @@
             font-size: var(--text-xs);
             font-weight: 700;
             cursor: pointer;
-            padding: 0.1rem 0.25rem;
+            padding: 0 0.15rem;
             text-decoration: underline;
         }
         .inv-items-table input,
-        .inv-items-table select {
+        .inv-items-table select,
+        .inv-items-table textarea {
             width: 100%;
             min-width: 0;
             max-width: 100%;
@@ -359,6 +346,12 @@
             color: var(--ink);
             font: inherit;
             font-size: var(--text-sm);
+        }
+        .inv-product-input {
+            display: block;
+            field-sizing: content;
+            resize: vertical;
+            overflow-wrap: anywhere;
         }
         .inv-items-table input[data-field="qty"] {
             text-align: center;
@@ -399,7 +392,10 @@
             background: rgba(180, 35, 24, 0.16);
         }
         .inv-empty-products {
-            padding: 2rem 1rem;
+            margin-bottom: 0.7rem;
+            padding: 0.8rem 1rem;
+            border: 1px dashed var(--border);
+            border-radius: var(--radius-md);
             text-align: center;
             color: var(--muted);
             font-size: var(--text-base);
@@ -444,6 +440,13 @@
             gap: 0.55rem;
             flex-wrap: wrap;
         }
+        #deleteCurrentInvoiceBtn[hidden] { display: none !important; }
+        .inv-storage-notice {
+            margin: 0 0 0.7rem;
+            color: var(--muted);
+            font-size: var(--text-xs);
+        }
+        .inv-status-banner:empty { display: none; }
         .inv-status-banner {
             font-size: var(--text-sm);
             min-height: 1.25rem;
@@ -493,34 +496,53 @@
             font-weight: 700;
             color: var(--muted);
         }
-        .inv-saved-strip {
-            display: flex;
-            flex-direction: column;
-            gap: 0.55rem;
-        }
-        .inv-saved-empty {
-            padding: 1.15rem 0.85rem;
-            text-align: center;
-            color: var(--muted);
-            font-size: var(--text-base);
-            border-radius: var(--radius-md);
-            border: 1px dashed var(--border);
-            background: var(--bg);
-        }
-        .inv-saved-item {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 0.75rem;
-            padding: 0.72rem 0.85rem;
+        .inv-saved-table-wrap {
+            overflow-x: auto;
             border: 1px solid var(--border);
             border-radius: var(--radius-md);
-            background: var(--bg);
-            flex-wrap: wrap;
         }
-        .inv-saved-item.is-active {
-            border-color: var(--accent);
-            background: var(--accent-soft);
+        .inv-saved-table {
+            width: 100%;
+            min-width: 480px;
+            border-collapse: collapse;
+            font-size: var(--text-sm);
+        }
+        .inv-saved-table th,
+        .inv-saved-table td {
+            text-align: left;
+            padding: 0.72rem 0.85rem;
+        }
+        .inv-saved-table th {
+            color: var(--muted);
+            background: var(--surface-soft);
+        }
+        .inv-saved-table tbody tr + tr { border-top: 1px solid var(--border); }
+        .inv-saved-table .inv-saved-money {
+            text-align: right;
+            white-space: nowrap;
+            font-variant-numeric: tabular-nums;
+        }
+        .inv-saved-table .inv-saved-empty {
+            padding: 1.1rem 0.85rem;
+            color: var(--muted);
+        }
+        .inv-saved-item { cursor: pointer; }
+        .inv-saved-item:hover,
+        .inv-saved-item:focus-within {
+            background: var(--surface-soft);
+        }
+        .inv-open-link {
+            border: 0;
+            background: transparent;
+            color: var(--accent);
+            cursor: pointer;
+            font: inherit;
+            font-weight: 700;
+            text-align: left;
+            text-decoration: underline;
+            text-underline-offset: 0.16em;
+            padding: 0.25rem 0;
+            overflow-wrap: anywhere;
         }
 
         /* A4 Print Sheet */
@@ -534,7 +556,20 @@
             font-size: var(--text-base);
             line-height: 1.5;
             max-width: 100%;
-            overflow-x: auto;
+            overflow-wrap: anywhere;
+        }
+        .invoice-export-host {
+            position: fixed;
+            top: 0;
+            left: -10000px;
+        }
+        .invoice-export-host .invoice-sheet {
+            width: 190mm;
+            max-width: none;
+            box-sizing: border-box;
+            padding: 20px;
+            border-radius: 0;
+            box-shadow: none;
         }
         .sheet-head {
             display: flex;
@@ -552,7 +587,7 @@
         .sheet-brand img {
             width: 38px;
             height: 38px;
-            border-radius: var(--radius-md);
+            flex: none;
         }
         .sheet-brand h2 {
             margin: 0;
@@ -601,8 +636,21 @@
         }
         .sheet-table {
             width: 100%;
+            table-layout: fixed;
             border-collapse: collapse;
             margin-bottom: 0.6rem;
+            font-size: var(--text-sm);
+        }
+        .sheet-index-col { width: 7%; }
+        .sheet-qty-col { width: 12%; }
+        .sheet-price-col { width: 17%; }
+        .sheet-total-col { width: 18%; }
+        .sheet-note-col { width: 19%; }
+        .sheet-compact { display: none; }
+        .sheet-empty td {
+            text-align: center;
+            color: #7a6d5f;
+            padding: 1rem;
         }
         .sheet-table th {
             text-align: left;
@@ -612,14 +660,16 @@
             border-bottom: 1px solid #d7cbbd;
             font-size: var(--text-xs);
             color: #2f2822;
-            white-space: nowrap;
         }
         .sheet-table td {
             padding: 0.52rem 0.5rem;
             border-bottom: 1px solid #eee7dc;
             vertical-align: top;
         }
-        .sheet-table .num { text-align: right; font-family: var(--font-mono); }
+        .sheet-table .sheet-amount {
+            text-align: right;
+            font-variant-numeric: lining-nums tabular-nums;
+        }
         .sheet-table tfoot td {
             padding: 0.7rem 0.5rem;
             border-top: 2px solid #161310;
@@ -629,8 +679,10 @@
             background: #faf7f2;
         }
 
-        /* Responsive Mobile Cards (<= 767px) */
         @media (max-width: 767px) {
+            .inv-saved-table { min-width: 360px; }
+            .inv-saved-table th,
+            .inv-saved-table td { padding: 0.55rem 0.45rem; }
             .invoice-head-actions { width: 100%; }
             .invoice-head-actions .button {
                 flex: 1 1 calc(50% - 0.5rem);
@@ -653,90 +705,6 @@
                 min-height: 42px;
                 justify-content: center;
             }
-
-            .inv-items-table-wrap {
-                border: 0;
-                background: transparent;
-                overflow: visible;
-            }
-            .inv-items-table,
-            .inv-items-table tbody {
-                display: block;
-                width: 100%;
-            }
-            .inv-items-table colgroup,
-            .inv-items-table thead {
-                display: none;
-            }
-            .inv-items-table tbody tr.inv-item-row {
-                display: grid;
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-                gap: 0.65rem;
-                padding: 0.9rem;
-                margin-bottom: 0.75rem;
-                border: 1px solid var(--border);
-                border-radius: var(--radius-lg);
-                background: var(--bg);
-            }
-            .inv-items-table tbody tr.inv-item-row td {
-                display: block;
-                width: 100%;
-                padding: 0;
-                border: 0;
-                background: transparent;
-                text-align: left !important;
-            }
-            .inv-items-table tbody tr.inv-item-row td.inv-col-stt {
-                grid-column: 1 / -1;
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
-                padding-bottom: 0.35rem;
-                border-bottom: 1px dashed var(--border);
-            }
-            .inv-stt-pill {
-                height: auto;
-                min-width: 0;
-                font-size: var(--text-xs);
-            }
-            .inv-items-table tbody tr.inv-item-row td.inv-col-product,
-            .inv-items-table tbody tr.inv-item-row td.inv-col-total,
-            .inv-items-table tbody tr.inv-item-row td.inv-col-note,
-            .inv-items-table tbody tr.inv-item-row td.inv-col-action {
-                grid-column: 1 / -1;
-            }
-            .inv-items-table tbody tr.inv-item-row td.inv-col-qty,
-            .inv-items-table tbody tr.inv-item-row td.inv-col-price {
-                grid-column: span 1;
-            }
-            .inv-cell-label {
-                display: block;
-                margin-bottom: 0.25rem;
-                font-size: var(--text-xs);
-                font-weight: 700;
-                color: var(--muted);
-            }
-            .inv-items-table input,
-            .inv-items-table select {
-                min-height: 44px;
-                font-size: var(--text-base);
-            }
-            .inv-items-table input[data-field="qty"] {
-                text-align: left;
-            }
-            .inv-line-total {
-                min-height: 36px;
-                justify-content: flex-start;
-                font-size: var(--text-md);
-                color: var(--accent);
-            }
-            .inv-delete-row-btn {
-                width: 100%;
-                min-height: 42px;
-                display: inline-flex;
-                align-items: center;
-                justify-content: center;
-            }
             .inv-footer-summary {
                 flex-direction: column;
                 align-items: stretch;
@@ -746,24 +714,72 @@
                 min-height: 44px;
                 justify-content: center;
             }
-            .inv-saved-item {
-                flex-direction: column;
-                align-items: stretch;
+        }
+
+        @container invoice-editor (max-width: 711px) {
+            .inv-table-scroll-hint:has(+ .inv-items-table-wrap tbody:not(:empty)) { display: block; }
+            .inv-items-table input,
+            .inv-items-table select,
+            .inv-items-table textarea {
+                min-height: 44px;
+                font-size: 1rem;
             }
-            .invoice-sheet { padding: 1rem; }
-            .sheet-head { flex-direction: column; }
-            .sheet-doc-meta { text-align: left; }
-            .sheet-table { font-size: var(--text-xs); }
+            .inv-delete-row-btn { min-height: 44px; }
+        }
+        @media screen {
+            @container invoice-preview (max-width: 620px) {
+                .invoice-sheet { padding: 1rem; }
+                .sheet-head { flex-direction: column; }
+                .sheet-doc-meta { text-align: left; }
+                .sheet-table { font-size: 0.75rem; }
+                .sheet-table .sheet-wide { display: none; }
+                .sheet-table .sheet-compact { display: inline; }
+                .sheet-table td.sheet-compact { display: table-cell; }
+                .sheet-table tr.sheet-compact { display: table-row; }
+                .sheet-table .sheet-qty-col { width: 11%; }
+                .sheet-table .sheet-price-col { width: 27%; }
+                .sheet-table .sheet-total-col { width: 31%; }
+                .sheet-table th,
+                .sheet-table td {
+                    padding: 0.42rem 0.23rem;
+                    font-size: inherit;
+                }
+                .sheet-table .sheet-item-number { color: #62564a; }
+                .sheet-table .sheet-inline-note {
+                    display: block;
+                    margin-top: 0.16rem;
+                    color: #62564a;
+                    font-size: 0.6875rem;
+                }
+                .sheet-table tfoot td { padding-block: 0.55rem; }
+            }
+            @container invoice-preview (max-width: 300px) {
+                .sheet-table tbody .sheet-amount { font-size: 0.6875rem; }
+                .sheet-line-currency { display: none; }
+            }
         }
         @media print {
-            header, .dashboard-sidebar, .invoice-page-head, .catalog-setup-panel, #invoiceEditorCard, #deliveryNotesSection {
+            @page { size: A4; margin: 10mm; }
+            .sheet-table tr { break-inside: avoid; }
+            .sheet-table tfoot { display: table-row-group; }
+            .invoice-preview-column {
+                position: static;
+                width: 100%;
+            }
+            :root body.pf-has-shell :is(header.pf-topbar, aside.pf-sidebar, footer.pf-global-footer),
+            #invoiceListView, .invoice-detail-head, .invoice-preview-title, #invoiceEditorCard {
                 display: none !important;
             }
-            .dashboard-shell, main, .invoice-flow-stack {
+            :root body.pf-has-shell :is(.dashboard-shell, main, .invoice-flow-stack) {
                 display: block !important;
                 padding: 0 !important;
                 margin: 0 !important;
                 max-width: none !important;
+                min-height: 0 !important;
+            }
+            html, :root body.pf-has-shell,
+            :root body.pf-has-shell :is(.dashboard-shell, main) {
+                background: white !important;
             }
             .invoice-sheet {
                 border: 0 !important;
@@ -852,26 +868,21 @@
         </aside>
 
         <main>
-            <section class="invoice-page-head">
+            <section id="invoiceListView" aria-labelledby="invoiceListHeading">
+            <div class="invoice-page-head">
                 <div>
-                    <p class="eyebrow">Dashboard / Studio</p>
-                    <h1>Hóa đơn in ảnh</h1>
-                    <p>Chọn sản phẩm đã thiết lập → nhập số lượng, đơn giá, ghi chú → kiểm tra tổng cộng → lưu và in phiếu giao hàng.</p>
+                    <h1 id="invoiceListHeading" tabindex="-1">Hóa đơn in ảnh</h1>
                 </div>
                 <div class="invoice-head-actions">
-                    <button class="button" id="toggleCatalogSetupBtn" type="button"><span class="btn-icon" aria-hidden="true">tune</span>Setup đơn giá</button>
-                    <button class="button" id="newInvoiceBtn" type="button"><span class="btn-icon" aria-hidden="true">add</span>Tạo phiếu mới</button>
-                    <button class="button" id="printInvoiceBtn" type="button"><span class="btn-icon" aria-hidden="true">print</span>In phiếu</button>
-                    <button class="button" id="exportInvoicePngBtn" type="button"><span class="btn-icon" aria-hidden="true">image</span>Xuất PNG</button>
-                    <button class="button pf-secondary" id="exportInvoicePdfBtn" type="button"><span class="btn-icon" aria-hidden="true">picture_as_pdf</span>Xuất PDF</button>
+                    <button class="button" id="toggleCatalogSetupBtn" type="button" aria-expanded="false" aria-controls="catalogSetupCard">Thiết lập đơn giá</button>
+                    <button class="button button-primary" id="newInvoiceBtn" type="button">Tạo phiếu</button>
                 </div>
-            </section>
+            </div>
 
             <section class="invoice-card catalog-setup-panel" id="catalogSetupCard" hidden>
                 <div class="invoice-section-head" style="margin-top:0;">
                     <div>
-                        <h2 class="invoice-section-title">Setup Sản phẩm &amp; Đơn giá mặc định</h2>
-                        <p class="invoice-section-sub">Danh mục sản phẩm này xuất hiện trong dropdown của từng dòng khi lập hóa đơn.</p>
+                        <h2 class="invoice-section-title">Danh mục và đơn giá</h2>
                     </div>
                     <button class="button" type="button" id="closeCatalogSetupBtn">Đóng</button>
                 </div>
@@ -885,8 +896,43 @@
                 <p class="inv-status-banner" id="catalogStatusMsg" role="status"></p>
             </section>
 
-            <div class="invoice-flow-stack">
-                <div class="invoice-main-column">
+            <section class="invoice-card" id="deliveryNotesSection" aria-labelledby="deliveryNotesTitle">
+                <div class="inv-delivery-head">
+                    <h2 id="deliveryNotesTitle">Danh sách phiếu</h2>
+                    <span class="inv-count-pill" id="savedInvoicesCount"></span>
+                </div>
+                <div class="inv-saved-table-wrap" role="region" tabindex="0" aria-label="Danh sách phiếu đã lưu">
+                    <table class="inv-saved-table" aria-labelledby="deliveryNotesTitle">
+                        <thead>
+                            <tr>
+                                <th scope="col">Số phiếu</th>
+                                <th scope="col">Khách hàng</th>
+                                <th scope="col">Ngày lập</th>
+                                <th scope="col" class="inv-saved-money">Tổng tiền</th>
+                            </tr>
+                        </thead>
+                        <tbody id="savedInvoicesList">
+                            <tr><td colspan="4" class="inv-saved-empty">Đang tải danh sách phiếu…</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+            </section>
+
+            <section id="invoiceDetailView" aria-labelledby="invoiceDetailHeading" hidden>
+                <div class="invoice-page-head invoice-detail-head">
+                    <div class="invoice-detail-heading">
+                        <button class="button" id="backToInvoiceListBtn" type="button">← Danh sách phiếu</button>
+                        <h1 id="invoiceDetailHeading" tabindex="-1">Chi tiết phiếu</h1>
+                    </div>
+                    <div class="invoice-head-actions">
+                        <a class="button invoice-preview-jump" href="#invoicePreview">Xem trước</a>
+                        <button class="button" id="printInvoiceBtn" type="button">In phiếu</button>
+                        <button class="button" id="exportInvoicePngBtn" type="button">Xuất PNG</button>
+                        <button class="button pf-secondary" id="exportInvoicePdfBtn" type="button">Xuất PDF</button>
+                    </div>
+                </div>
+                <div class="invoice-flow-stack">
                 <form class="invoice-card" id="invoiceEditorCard" novalidate>
                     <div class="invoice-section-head">
                         <div>
@@ -948,15 +994,15 @@
                     <div class="invoice-section-head">
                         <div>
                             <h2 class="invoice-section-title">3. Danh sách sản phẩm</h2>
-                            <p class="invoice-section-sub">Chọn sản phẩm đã thiết lập trong từng dòng hoặc chọn “＋ Tạo sản phẩm mới” / bấm “Thêm dòng trống”.</p>
                         </div>
                         <div class="invoice-section-actions">
-                            <button class="button pf-secondary" type="button" id="addProductRowBtn"><span class="pf-symbol" aria-hidden="true">add</span> Thêm sản phẩm</button>
-                            <button class="button" type="button" id="addBlankRowBtn"><span class="pf-symbol" aria-hidden="true">add</span> Thêm dòng trống</button>
+                            <button class="button pf-secondary" type="button" id="addProductRowBtn"><span class="pf-symbol" aria-hidden="true">add</span> Thêm từ danh mục</button>
+                            <button class="button" type="button" id="addBlankRowBtn"><span class="pf-symbol" aria-hidden="true">add</span> Nhập tay</button>
                         </div>
                     </div>
 
-                    <div class="inv-items-table-wrap">
+                    <p class="inv-table-scroll-hint">Cuộn ngang để xem các cột còn lại.</p>
+                    <div class="inv-items-table-wrap" tabindex="0" role="region" aria-label="Danh sách sản phẩm">
                         <table class="inv-items-table" aria-label="Bảng chi tiết sản phẩm">
                             <colgroup>
                                 <col class="col-stt">
@@ -969,52 +1015,42 @@
                             </colgroup>
                             <thead>
                                 <tr>
-                                    <th class="is-center">STT</th>
-                                    <th>Sản phẩm</th>
-                                    <th class="is-center">Số lượng</th>
-                                    <th class="is-num">Đơn giá</th>
-                                    <th class="is-num">Thành tiền</th>
-                                    <th>Ghi chú</th>
-                                    <th class="is-center">Thao tác</th>
+                                    <th scope="col" class="is-center">STT</th>
+                                    <th scope="col">Sản phẩm</th>
+                                    <th scope="col" class="is-center">Số lượng</th>
+                                    <th scope="col" class="is-num">Đơn giá</th>
+                                    <th scope="col" class="is-num">Thành tiền</th>
+                                    <th scope="col">Ghi chú</th>
+                                    <th scope="col" class="is-center">Thao tác</th>
                                 </tr>
                             </thead>
                             <tbody id="invItemsBody"></tbody>
                         </table>
-                        <div class="inv-empty-products" id="invEmptyProducts" hidden>
-                            <p>Chưa có sản phẩm. Hãy chọn sản phẩm hoặc thêm dòng mới.</p>
-                        </div>
+                    </div>
+                    <div class="inv-empty-products" id="invEmptyProducts" hidden>
+                        <p>Chưa có sản phẩm.</p>
                     </div>
 
+                    <p class="inv-storage-notice" id="invoiceStorageNotice" hidden>Phiếu trên bản xem trước được lưu trong trình duyệt này.</p>
                     <div class="inv-footer-summary">
                         <div class="inv-total-block">
                             <span class="inv-total-label">Tổng cộng:</span>
-                            <span class="inv-total-amount" id="formGrandTotalText">0đ</span>
+                            <span class="inv-total-amount" id="formGrandTotalText">0 ₫</span>
                         </div>
                         <div class="inv-save-actions">
                             <button class="button" id="deleteCurrentInvoiceBtn" type="button" hidden><span class="pf-symbol" aria-hidden="true">delete</span> Xóa phiếu này</button>
-                            <button class="button button-primary" id="saveInvoiceBtn" type="submit"><span class="pf-symbol" aria-hidden="true">save</span> Lưu phiếu</button>
+                            <button class="button button-primary" id="saveInvoiceBtn" type="submit">Lưu Phiếu</button>
                         </div>
                     </div>
                     <p class="inv-status-banner" id="invoiceStatusMsg" role="status" aria-live="polite"></p>
                 </form>
 
-                <section class="invoice-card" id="deliveryNotesSection" aria-labelledby="deliveryNotesTitle">
-                    <div class="inv-delivery-head">
-                        <div>
-                            <h2 id="deliveryNotesTitle">Phiếu giao hàng</h2>
-                        </div>
-                        <span class="inv-count-pill" id="savedInvoicesCount">0 phiếu</span>
-                    </div>
-                    <div class="inv-saved-strip" id="savedInvoicesList">
-                        <div class="inv-saved-empty">Đang tải danh sách phiếu giao hàng...</div>
-                    </div>
-                </section>
-                </div>
-
-                <section class="invoice-preview-column" aria-label="Bản xem trước Phiếu giao hàng">
+                <section class="invoice-preview-column" id="invoicePreview" aria-labelledby="invoicePreviewTitle">
+                    <h2 class="invoice-preview-title" id="invoicePreviewTitle">Xem trước phiếu giao hàng</h2>
                     <div class="invoice-sheet" id="invoicePreviewSheet"></div>
                 </section>
-            </div>
+                </div>
+            </section>
         </main>
     </div>
 
@@ -1023,6 +1059,6 @@
     <script src="js/state.js"></script>
     <script src="js/dialog.js?v=20261204-admin-switch-fix"></script>
     <script src="js/notifications.js?v=20261201sync3"></script>
-    <script src="js/invoices.js?v=20261202-shared-r2"></script>
+    <script src="js/invoices.js?v=20261204-preview-table"></script>
 </body>
 </html>
