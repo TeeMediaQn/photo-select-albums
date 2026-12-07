@@ -6,6 +6,23 @@
    cannot drift the Top Menu or Left Sidebar across tabs.
    ===================================================================== */
 
+@view-transition {
+    navigation: auto;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation-duration: 140ms;
+    animation-timing-function: ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+        animation: none;
+    }
+}
+
 html:has(body.pf-has-shell) {
     scrollbar-gutter: stable;
 }
@@ -63,8 +80,8 @@ body.pf-has-shell > header.pf-topbar {
     border: 0 !important;
     border-bottom: 1px solid var(--border) !important;
     background: var(--surface-warm) !important;
-    backdrop-filter: blur(20px) saturate(160%) !important;
-    -webkit-backdrop-filter: blur(20px) saturate(160%) !important;
+    backdrop-filter: blur(10px) saturate(135%) !important;
+    -webkit-backdrop-filter: blur(10px) saturate(135%) !important;
     box-shadow: none !important;
 }
 

@@ -13,9 +13,14 @@
         return false;
     }
 
-    if (!isCustomerOrPublicMode()) {
+    let hasCachedSessionUi = false;
+    try {
+        hasCachedSessionUi = Boolean(sessionStorage.getItem('pfSessionUiCache_v1'));
+    } catch {}
+
+    if (!isCustomerOrPublicMode() && !hasCachedSessionUi) {
         document.documentElement.classList.add('pf-brand-loading');
-        global.setTimeout(() => document.documentElement.classList.remove('pf-brand-loading'), 2500);
+        global.setTimeout(() => document.documentElement.classList.remove('pf-brand-loading'), 1200);
     }
 
     function detectPageKey() {
@@ -159,9 +164,6 @@
             }, true);
         }
 
-        const closeChat = closeUsing('adminChatToggle');
-        addCloseButton('adminChat', '.admin-chat-panel', closeChat, true);
-
         if (dismissHandlers.size) {
             const style = document.createElement('style');
             style.textContent = `
@@ -193,7 +195,6 @@
                 }
             }
 
-            topOverlay ??= document.querySelector('#adminChat.open');
             if (!topOverlay) return;
             const dismiss = dismissHandlers.get(topOverlay);
             const closeButton = topOverlay.querySelector('button[aria-label^="Đóng"], #quickFilterClose, #viewerExportCancel');

@@ -599,15 +599,6 @@
                     toggleCommentSummary();
                 }
             });
-            document.getElementById('adminChatToggle').addEventListener('click', toggleAdminChat);
-            document.getElementById('adminChatForm').addEventListener('submit', submitAdminFeedback);
-            document.getElementById('adminChatReportToggle').addEventListener('click', toggleAdminChatReportMode);
-            document.getElementById('adminChatInput').addEventListener('keydown', (event) => {
-                if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
-                    event.preventDefault();
-                    event.currentTarget.form.requestSubmit();
-                }
-            });
 
             document.querySelectorAll('.filter-btn, .stat-item').forEach(btn => {
                 btn.addEventListener('click', (e) => {

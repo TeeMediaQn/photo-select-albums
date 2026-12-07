@@ -604,59 +604,12 @@
     }
 
     function openChatWidget() {
-        const chatToggle = document.getElementById('adminChatToggle');
-        const chatInput = document.getElementById('adminChatInput');
-        const chatContainer = document.getElementById('adminChat');
-        if (chatContainer && !chatContainer.classList.contains('open')) {
-            chatToggle?.click();
-        }
-        chatInput?.focus();
+        const contact = document.getElementById('contactSection') || document.querySelector('footer');
+        contact?.scrollIntoView?.({ behavior: 'smooth' });
     }
 
     function bindChatEvents() {
-        const chatContainer = document.getElementById('adminChat');
-        const toggleBtn = document.getElementById('adminChatToggle');
-        const form = document.getElementById('adminChatForm');
-        const input = document.getElementById('adminChatInput');
-        const messagesEl = document.getElementById('adminChatMessages');
-        const statusEl = document.getElementById('adminChatMessage');
-        if (!chatContainer || !toggleBtn || !form) return;
-
-        toggleBtn.addEventListener('click', () => {
-            const isOpen = chatContainer.classList.toggle('open');
-            toggleBtn.setAttribute('aria-expanded', String(isOpen));
-        });
-
-        form.addEventListener('submit', async event => {
-            event.preventDefault();
-            const message = String(input?.value || '').trim();
-            if (!message) {
-                if (statusEl) statusEl.textContent = state.lang === 'en' ? 'Please enter your message.' : 'Vui lòng nhập nội dung tin nhắn.';
-                return;
-            }
-            if (statusEl) statusEl.textContent = state.lang === 'en' ? 'Sending to PicflowPro...' : 'Đang gửi cho PicflowPro...';
-            try {
-                const { ok, result } = await API.callJson({
-                    action: 'send_chat_message',
-                    message,
-                    report_type: 'portfolio_inquiry'
-                });
-                if (!ok || !result?.success) {
-                    throw new Error(result?.message || 'Không thể gửi tin nhắn.');
-                }
-                if (messagesEl) {
-                    const bubble = document.createElement('div');
-                    bubble.className = 'admin-chat-item is-user';
-                    bubble.textContent = message;
-                    messagesEl.appendChild(bubble);
-                    messagesEl.scrollTop = messagesEl.scrollHeight;
-                }
-                if (input) input.value = '';
-                if (statusEl) statusEl.textContent = state.lang === 'en' ? 'Sent to PicflowPro.' : 'Đã gửi lời nhắn tới PicflowPro.';
-            } catch (err) {
-                if (statusEl) statusEl.textContent = err.message || 'Không thể gửi tin nhắn.';
-            }
-        });
+        // Internal chat widget removed to keep Pages Functions minimal.
     }
 
     function bindPortfolioEvents() {

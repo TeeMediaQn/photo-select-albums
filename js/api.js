@@ -48,25 +48,78 @@
         || global.location.protocol === 'file:'
         || /\.(pages\.dev|github\.io)$/i.test(global.location.hostname || '');
 
+    const SESSION_UI_CACHE_KEY = 'pfSessionUiCache_v1';
+    const ACCOUNT_SETTINGS_CACHE_KEY = 'pfAccountSettingsCache_v1';
+
     let accountCloudConfig = null;
+
+    function writeSessionUiCache(viewUser) {
+        try {
+            if (!viewUser || !viewUser.id) {
+                sessionStorage.removeItem(SESSION_UI_CACHE_KEY);
+                return;
+            }
+            sessionStorage.setItem(SESSION_UI_CACHE_KEY, JSON.stringify({
+                id: viewUser.id,
+                name: viewUser.name || 'PicflowPro',
+                email: viewUser.email || '',
+                role: viewUser.role || 'studio',
+                slug: viewUser.slug || '',
+                logo: viewUser.logo || viewUser.avatar || '',
+                planId: viewUser.planId || null,
+                isSuperAdminViewing: Boolean(viewUser.isSuperAdminViewing),
+                viewingStudioSlug: viewUser.viewingStudioSlug || '',
+                viewingStudioName: viewUser.viewingStudioName || '',
+                realAdminName: viewUser.realAdminName || '',
+                realAdminEmail: viewUser.realAdminEmail || '',
+                realAdminLogo: viewUser.realAdminLogo || ''
+            }));
+        } catch {}
+    }
+
+    function clearSessionUiCache() {
+        try {
+            sessionStorage.removeItem(SESSION_UI_CACHE_KEY);
+            sessionStorage.removeItem(ACCOUNT_SETTINGS_CACHE_KEY);
+        } catch {}
+    }
 
     async function saveAccountSetting(action, data) {
         if (!isLocalPreview && await ensureBackendMode()) {
             const response = await fetchWorkspaceJson('/api/studio/workspace',{action,...data});
             if (!response.ok || !response.result.success) throw new Error(response.result.message || 'Không thể lưu cài đặt.');
+            try { sessionStorage.removeItem(ACCOUNT_SETTINGS_CACHE_KEY); } catch {}
         }
     }
 
-    async function hydrateAccountSettings() {
-        const response = await fetchWorkspaceJson('/api/studio/workspace',{action:'account_settings'});
-        if (!response.ok) return;
-        accountCloudConfig = response.result.cloud || {};
-        const settings = response.result.settings || {theme:'sage'};
-        try { localStorage.setItem('photoSelectInterfaceSettings',JSON.stringify(settings)); } catch {}
-        if (['sage','dark'].includes(settings.theme)) {
-            document.documentElement.dataset.dashboardTheme = settings.theme === 'sage' ? 'light' : 'dark';
-            document.body?.setAttribute('data-theme',settings.theme);
+    function applyHydratedSettings(cloud, settings) {
+        accountCloudConfig = cloud || {};
+        const cleanSettings = settings || { theme: 'sage' };
+        try { localStorage.setItem('photoSelectInterfaceSettings', JSON.stringify(cleanSettings)); } catch {}
+        if (['sage', 'dark'].includes(cleanSettings.theme)) {
+            document.documentElement.dataset.dashboardTheme = cleanSettings.theme === 'sage' ? 'light' : 'dark';
+            document.body?.setAttribute('data-theme', cleanSettings.theme);
         }
+    }
+
+    function hydrateAccountSettings(userId) {
+        const uid = String(userId || '');
+        try {
+            const cached = JSON.parse(sessionStorage.getItem(ACCOUNT_SETTINGS_CACHE_KEY) || 'null');
+            if (cached && String(cached.userId || '') === uid) {
+                applyHydratedSettings(cached.cloud, cached.settings);
+                return Promise.resolve();
+            }
+        } catch {}
+        return fetchWorkspaceJson('/api/studio/workspace', { action: 'account_settings' }).then(response => {
+            if (!response.ok) return;
+            const cloud = response.result.cloud || {};
+            const settings = response.result.settings || { theme: 'sage' };
+            applyHydratedSettings(cloud, settings);
+            try {
+                sessionStorage.setItem(ACCOUNT_SETTINGS_CACHE_KEY, JSON.stringify({ userId: uid, cloud, settings }));
+            } catch {}
+        }).catch(() => {});
     }
 
     function getCloudConfig() {
@@ -2058,14 +2111,20 @@
         if (isAdminOrLoginPath()) clearStudioImpersonation();
         if (!cloudSessionPromise) {
             cloudSessionPromise = fetchWorkspaceJson('/api/auth?action=me').then(async response => {
-                if (response.status === 401) return { ok: true, result: { success: true, user: null } };
+                if (response.status === 401) {
+                    clearSessionUiCache();
+                    return { ok: true, result: { success: true, user: null } };
+                }
                 if (!response.ok || !response.result.user) return response;
                 cloudSessionUser = normalizeCloudUser(response.result.user);
                 if (!isSuperAdminUser(cloudSessionUser) || isAdminOrLoginPath()) {
                     clearStudioImpersonation();
                 }
-                await hydrateAccountSettings();
-                return { ok: true, result: { success: true, user: buildCloudSessionView(cloudSessionUser) } };
+                const viewUser = buildCloudSessionView(cloudSessionUser);
+                writeSessionUiCache(viewUser);
+                // Hydrate account settings from sessionStorage or in background without blocking page render
+                hydrateAccountSettings(cloudSessionUser.id);
+                return { ok: true, result: { success: true, user: viewUser } };
             });
         }
         return cloudSessionPromise;
@@ -2094,8 +2153,8 @@
                     cloudSessionUser = normalizeCloudUser(user, response.result.role || 'studio');
                     cloudSessionPromise = null;
                     localStorage.removeItem(STATIC_SESSION_KEY);
-                    sessionStorage.removeItem(IMPERSONATE_STUDIO_KEY);
-                    sessionStorage.removeItem('workspaceStudioSlug');
+                    clearStudioImpersonation();
+                    writeSessionUiCache(cloudSessionUser);
                     response.result.user = cloudSessionUser;
                 }
                 return response;
@@ -2114,8 +2173,8 @@
                     cloudSessionUser = normalizeCloudUser(user, response.result.role);
                     cloudSessionPromise = null;
                     localStorage.removeItem(STATIC_SESSION_KEY);
-                    sessionStorage.removeItem(IMPERSONATE_STUDIO_KEY);
-                    sessionStorage.removeItem('workspaceStudioSlug');
+                    clearStudioImpersonation();
+                    writeSessionUiCache(cloudSessionUser);
                     response.result.user = cloudSessionUser;
                 }
                 return response;
@@ -2126,6 +2185,7 @@
                 cloudSessionPromise = null;
                 localStorage.removeItem(STATIC_SESSION_KEY);
                 clearStudioImpersonation();
+                clearSessionUiCache();
                 return response;
             }
         }
@@ -2140,9 +2200,6 @@
             return fetchWorkspaceJson('/api/client/drive-activity', {
                 ...payload, folder_id: folder, share_key: share?.p || '', studio_slug: workspaceSlug()
             });
-        }
-        if (['load_chat','contact_admin','send_chat_message','set_chat_typing'].includes(payload.action)) {
-            return fetchWorkspaceJson('/api/chat', { ...payload, studio_slug: workspaceSlug() });
         }
         if (payload.action === 'load_public_portfolio') {
             const response = await fetchWorkspaceJson('/api/portfolio?studio='+encodeURIComponent(detectStudioSlugFromLocation() || 'admin'));
@@ -2178,7 +2235,10 @@
             const response = await fetchWorkspaceJson('/api/studio/workspace',{...payload, studio_slug:workspaceSlug()});
             if (response.ok && payload.action === 'invoice_catalog_load' && response.result.catalog === null) response.result.catalog = [];
             if (response.ok && payload.action === 'load_portfolio_setup') response.result.portfolio = normalizePortfolioConfig(response.result.portfolio);
-            if (response.ok && response.result.user) cloudSessionPromise = null;
+            if (response.ok && response.result.user) {
+                cloudSessionPromise = null;
+                writeSessionUiCache(buildCloudSessionView(normalizeCloudUser(response.result.user)));
+            }
             return response;
         }
         if (!cloudAlbumActions.has(payload.action)) {
@@ -2898,6 +2958,7 @@
         if (reply.status === 401 || reply.status === 403) {
             cloudSessionUser = null;
             cloudSessionPromise = null;
+            clearSessionUiCache();
             global.location.replace('/login');
         }
     }

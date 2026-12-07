@@ -9,7 +9,6 @@
     const Albums = global.PhotoSelectAlbums;
     const Viewer = global.PhotoSelectViewer;
     const Export = global.PhotoSelectExport;
-    const Chat = global.PhotoSelectChat;
 
     document.getElementById('refreshBtn').addEventListener('click', Albums.loadAlbums);
 
@@ -264,21 +263,6 @@
     });
     document.getElementById('shareModal').addEventListener('click', event => {
         if (event.target.id === 'shareModal') event.currentTarget.classList.remove('is-open');
-    });
-
-    // Admin Chat (lazy-loaded on open; no background 1s polling)
-    document.getElementById('adminChatToggle').addEventListener('click', Chat.toggleDashboardAdminChat);
-    document.getElementById('adminChatForm').addEventListener('submit', Chat.submitDashboardChat);
-    document.getElementById('adminChatReportToggle').addEventListener('click', () => {
-        const enabled = document.getElementById('adminChatForm').dataset.reportMode !== 'true';
-        Chat.setDashboardReportMode(enabled);
-        document.getElementById('adminChatInput').focus();
-    });
-    document.getElementById('adminChatInput').addEventListener('keydown', event => {
-        if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
-            event.preventDefault();
-            event.currentTarget.form.requestSubmit();
-        }
     });
 
     // Initial Boot
