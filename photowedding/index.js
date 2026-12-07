@@ -277,7 +277,9 @@
     });
 
     initializeUserProfile();
-    window.setInterval(loadUserNotifications, 30000);
+    window.setInterval(() => {
+        if (!document.hidden) loadUserNotifications();
+    }, 180000);
 
     updateAlbumVisibility();
 
@@ -600,15 +602,12 @@
             document.getElementById('adminChatToggle').addEventListener('click', toggleAdminChat);
             document.getElementById('adminChatForm').addEventListener('submit', submitAdminFeedback);
             document.getElementById('adminChatReportToggle').addEventListener('click', toggleAdminChatReportMode);
-            document.getElementById('adminChatInput').addEventListener('input', handleAdminChatTyping);
             document.getElementById('adminChatInput').addEventListener('keydown', (event) => {
                 if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
                     event.preventDefault();
                     event.currentTarget.form.requestSubmit();
                 }
             });
-            loadAdminChat();
-            adminChatPollTimer = window.setInterval(loadAdminChat, 1000);
 
             document.querySelectorAll('.filter-btn, .stat-item').forEach(btn => {
                 btn.addEventListener('click', (e) => {
@@ -1439,7 +1438,10 @@
             const chat = document.getElementById('adminChat');
             const isOpen = chat.classList.toggle('open');
             document.getElementById('adminChatToggle').setAttribute('aria-expanded', String(isOpen));
-            if (isOpen) document.getElementById('adminChatInput').focus();
+            if (isOpen) {
+                loadAdminChat();
+                document.getElementById('adminChatInput').focus();
+            }
         }
 
         function toggleAdminChatReportMode() {
@@ -1510,26 +1512,11 @@
             }
         }
 
-        function sendAdminChatTyping(typing) {
-            fetch('photowedding/app.php', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ action: 'set_chat_typing', conversation_id: adminChatConversationId, typing })
-            }).then(response => response.json()).then(result => {
-                if (result.conversation_id && result.conversation_id !== adminChatConversationId) {
-                    adminChatConversationId = result.conversation_id;
-                }
-            }).catch(() => {});
+        function sendAdminChatTyping() {
+            // No-op on serverless Functions to avoid unnecessary per-keystroke API invocations.
         }
 
-        function handleAdminChatTyping(event) {
-            const hasText = event.currentTarget.value.trim() !== '';
-            sendAdminChatTyping(hasText);
-            window.clearTimeout(adminChatTypingTimer);
-            if (hasText) {
-                adminChatTypingTimer = window.setTimeout(() => sendAdminChatTyping(false), 1600);
-            }
-        }
+        function handleAdminChatTyping() {}
 
         async function submitAdminFeedback(event) {
             event.preventDefault();
@@ -1975,14 +1962,21 @@
             document.body.classList.toggle('guest-screenshot-blocked', Boolean(enabled && isGuestSharedView() && !getCurrentAlbumPermission()));
         }
 
+        let lastSharedPermissionCheckAt = 0;
+
         function startSharedPermissionPolling() {
             if (!isGuestSharedView() || sharedPermissionPollTimer) return;
-            refreshSharedPermission();
-            sharedPermissionPollTimer = window.setInterval(refreshSharedPermission, 1500);
+            refreshSharedPermission(true);
+            sharedPermissionPollTimer = window.setInterval(() => {
+                if (!document.hidden) refreshSharedPermission(false);
+            }, 60000);
         }
 
-       async function refreshSharedPermission() {
+       async function refreshSharedPermission(force = false) {
     if (!isGuestSharedView()) return;
+    const now = Date.now();
+    if (!force && now - lastSharedPermissionCheckAt < 15000) return;
+    lastSharedPermissionCheckAt = now;
 
     const sp = new URLSearchParams(window.location.search);
     const shareToken = sp.get('share') || '';

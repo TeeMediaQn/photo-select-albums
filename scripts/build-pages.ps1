@@ -22,7 +22,10 @@ $topFiles = @(
     'studio-reports.html',
     '404.html',
     '.nojekyll',
-    '_redirects'
+    '_redirects',
+    '_routes.json',
+    '_headers',
+    'robots.txt'
 )
 
 foreach ($f in $topFiles) {

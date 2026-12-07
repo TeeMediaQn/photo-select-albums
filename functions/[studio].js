@@ -45,6 +45,11 @@ export async function onRequest(context) {
         return env.ASSETS.fetch(request);
     }
 
+    // Reject file-like / bot probe paths (e.g. .env, wp-login.php, xmlrpc.php, apple-touch-icon.png)
+    if (!slug || slug.includes('.') || !/^[a-z0-9][a-z0-9_-]{0,63}$/.test(slug)) {
+        return new Response('Not Found', { status: 404, headers: { 'Cache-Control': 'public, max-age=3600' } });
+    }
+
     // If someone opens /:studio?share=... or /:studio?a=..., forward cleanly to customer gallery at root /
     if (url.searchParams.has('share') || url.searchParams.has('a') || url.searchParams.has('s')) {
         const shareUrl = new URL('/', url.origin);

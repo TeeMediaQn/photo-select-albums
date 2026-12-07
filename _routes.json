@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "include": [
+    "/*"
+  ],
+  "exclude": [
+    "/",
+    "/index",
+    "/index.html",
+    "/login",
+    "/login.html",
+    "/admin",
+    "/admin.html",
+    "/albums",
+    "/albums.html",
+    "/portfolio",
+    "/portfolio.html",
+    "/studio-contracts",
+    "/studio-contracts.html",
+    "/studio-invoices",
+    "/studio-invoices.html",
+    "/studio-photographers",
+    "/studio-photographers.html",
+    "/studio-customers",
+    "/studio-customers.html",
+    "/studio-reports",
+    "/studio-reports.html",
+    "/contracts",
+    "/invoices",
+    "/team",
+    "/customers",
+    "/reports",
+    "/404",
+    "/404.html",
+    "/css/*",
+    "/js/*",
+    "/photowedding/*",
+    "/favicon.ico",
+    "/robots.txt",
+    "/sitemap.xml"
+  ]
+}

@@ -2888,8 +2888,12 @@
             syncStudioWorkspaceUI();
         }
 
+    let lastSessionCheckAt = 0;
     async function checkActiveSession() {
         if (!cloudSessionUser || document.hidden) return;
+        const now = Date.now();
+        if (now - lastSessionCheckAt < 60000) return;
+        lastSessionCheckAt = now;
         const reply = await fetchWorkspaceJson('/api/auth?action=me');
         if (reply.status === 401 || reply.status === 403) {
             cloudSessionUser = null;
@@ -2899,7 +2903,7 @@
     }
     global.addEventListener('focus', checkActiveSession);
     document.addEventListener('visibilitychange', checkActiveSession);
-    global.setInterval?.(checkActiveSession, 15000);
+    global.setInterval?.(checkActiveSession, 300000);
 
     global.PhotoSelectAPI = {
         CONFIG,

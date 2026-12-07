@@ -9,7 +9,10 @@
         const chat = document.getElementById('adminChat');
         const isOpen = chat.classList.toggle('open');
         document.getElementById('adminChatToggle').setAttribute('aria-expanded', String(isOpen));
-        if (isOpen) document.getElementById('adminChatInput').focus();
+        if (isOpen) {
+            loadDashboardChat();
+            document.getElementById('adminChatInput').focus();
+        }
     }
 
     function setDashboardReportMode(enabled) {
@@ -94,14 +97,8 @@
         }
     }
 
-    function sendDashboardChatTyping(typing) {
-        API.callJson({
-            action: 'set_chat_typing',
-            conversation_id: state.dashboardChatConversationId,
-            typing
-        }).then(({ result }) => {
-            if (result?.conversation_id) state.dashboardChatConversationId = result.conversation_id;
-        }).catch(() => {});
+    function sendDashboardChatTyping() {
+        // Typing indicator is a no-op on serverless Functions; avoid firing API requests per keystroke.
     }
 
     global.PhotoSelectChat = {

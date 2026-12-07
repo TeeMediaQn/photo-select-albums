@@ -266,21 +266,13 @@
         if (event.target.id === 'shareModal') event.currentTarget.classList.remove('is-open');
     });
 
-    // Admin Chat
+    // Admin Chat (lazy-loaded on open; no background 1s polling)
     document.getElementById('adminChatToggle').addEventListener('click', Chat.toggleDashboardAdminChat);
     document.getElementById('adminChatForm').addEventListener('submit', Chat.submitDashboardChat);
     document.getElementById('adminChatReportToggle').addEventListener('click', () => {
         const enabled = document.getElementById('adminChatForm').dataset.reportMode !== 'true';
         Chat.setDashboardReportMode(enabled);
         document.getElementById('adminChatInput').focus();
-    });
-    document.getElementById('adminChatInput').addEventListener('input', event => {
-        const hasText = event.currentTarget.value.trim() !== '';
-        Chat.sendDashboardChatTyping(hasText);
-        global.clearTimeout(state.dashboardChatTypingTimer);
-        if (hasText) {
-            state.dashboardChatTypingTimer = global.setTimeout(() => Chat.sendDashboardChatTyping(false), 1600);
-        }
     });
     document.getElementById('adminChatInput').addEventListener('keydown', event => {
         if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
@@ -290,7 +282,5 @@
     });
 
     // Initial Boot
-    Chat.loadDashboardChat();
-    global.setInterval(Chat.loadDashboardChat, 1000);
     Albums.loadAlbums();
 })(window);

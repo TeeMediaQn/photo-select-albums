@@ -39,7 +39,8 @@ jobs:
           mkdir -p dist/css dist/js dist/photowedding/logo
           for f in index.html admin.html portfolio.html albums.html login.html \
             studio-contracts.html studio-invoices.html studio-photographers.html \
-            studio-customers.html studio-reports.html 404.html .nojekyll _redirects; do
+            studio-customers.html studio-reports.html 404.html .nojekyll \
+            _redirects _routes.json _headers robots.txt; do
             if [ -f "$f" ]; then cp "$f" dist/; fi
           done
           cp -r css/* dist/css/

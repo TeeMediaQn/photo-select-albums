@@ -10,6 +10,10 @@ export async function onRequest(context) {
         return env.ASSETS.fetch(request);
     }
 
+    if (!studio || studio.includes('.') || !/^[a-z0-9][a-z0-9_-]{0,63}$/.test(studio) || /\.(php|env|xml|txt|ico|map|json|js|css|png|jpg|svg|webp)$/i.test(sub)) {
+        return new Response('Not Found', { status: 404, headers: { 'Cache-Control': 'public, max-age=3600' } });
+    }
+
     const pageMap = {
         'index': '/index.html',
         'home': '/index.html',
