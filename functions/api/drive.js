@@ -100,10 +100,13 @@ function extensionFromMimeType(mimeType) {
     if (lower === 'image/webp') return '.webp';
     if (lower === 'image/gif') return '.gif';
     if (lower === 'image/heic' || lower === 'image/heif') return '.heic';
+    if (lower === 'image/avif') return '.avif';
     if (lower === 'image/bmp') return '.bmp';
     if (lower === 'image/tiff') return '.tiff';
     return '.jpg';
 }
+
+const KNOWN_IMAGE_EXT_RE = /\.(jpe?g|png|webp|gif|heic|heif|avif|bmp|tiff?)$/i;
 
 function sanitizeDownloadFilename(rawName, fileId, mimeType = '') {
     let cleaned = String(rawName || '')
@@ -114,8 +117,17 @@ function sanitizeDownloadFilename(rawName, fileId, mimeType = '') {
     if (!cleaned) {
         cleaned = `anh-${String(fileId || 'photo').slice(0, 10)}`;
     }
-    if (!/\.[a-z0-9]{2,5}$/i.test(cleaned)) {
-        cleaned += extensionFromMimeType(mimeType);
+    const expectedExt = extensionFromMimeType(mimeType);
+    if (!KNOWN_IMAGE_EXT_RE.test(cleaned)) {
+        cleaned += expectedExt;
+    } else if (mimeType) {
+        // Đảm bảo đuôi file khớp đúng định dạng ảnh thật (vd: ảnh JPEG không mang đuôi .png/.webp gây lỗi mở trên điện thoại)
+        const currentExt = (cleaned.match(KNOWN_IMAGE_EXT_RE)?.[0] || '').toLowerCase();
+        const isJpegExt = currentExt === '.jpg' || currentExt === '.jpeg';
+        const isJpegMime = expectedExt === '.jpg';
+        if (!(isJpegExt && isJpegMime) && currentExt !== expectedExt) {
+            cleaned = cleaned.replace(KNOWN_IMAGE_EXT_RE, expectedExt);
+        }
     }
     if (cleaned.length > 160) {
         const dotIdx = cleaned.lastIndexOf('.');
@@ -123,6 +135,135 @@ function sanitizeDownloadFilename(rawName, fileId, mimeType = '') {
         cleaned = cleaned.slice(0, 160 - ext.length) + ext;
     }
     return cleaned;
+}
+
+function detectImageMimeFromBytes(bytes) {
+    if (!bytes || bytes.length < 4) return '';
+    // JPEG: FF D8 FF
+    if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return 'image/jpeg';
+    // PNG: 89 50 4E 47 0D 0A 1A 0A
+    if (bytes.length >= 8
+        && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47
+        && bytes[4] === 0x0d && bytes[5] === 0x0a && bytes[6] === 0x1a && bytes[7] === 0x0a) {
+        return 'image/png';
+    }
+    // GIF: GIF8
+    if (bytes[0] === 0x47 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x38) return 'image/gif';
+    // WEBP: RIFF....WEBP
+    if (bytes.length >= 12
+        && bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46
+        && bytes[8] === 0x57 && bytes[9] === 0x45 && bytes[10] === 0x42 && bytes[11] === 0x50) {
+        return 'image/webp';
+    }
+    // BMP: BM
+    if (bytes[0] === 0x42 && bytes[1] === 0x4d) return 'image/bmp';
+    // TIFF: II*\0 or MM\0*
+    if ((bytes[0] === 0x49 && bytes[1] === 0x49 && bytes[2] === 0x2a && bytes[3] === 0x00)
+        || (bytes[0] === 0x4d && bytes[1] === 0x4d && bytes[2] === 0x00 && bytes[3] === 0x2a)) {
+        return 'image/tiff';
+    }
+    // HEIC / HEIF / AVIF: ....ftyp
+    if (bytes.length >= 12
+        && bytes[4] === 0x66 && bytes[5] === 0x74 && bytes[6] === 0x79 && bytes[7] === 0x70) {
+        const brand = String.fromCharCode(bytes[8], bytes[9], bytes[10], bytes[11]).toLowerCase();
+        if (brand === 'avif' || brand === 'avis') return 'image/avif';
+        if (brand.startsWith('hei') || brand.startsWith('hev') || brand === 'mif1' || brand === 'msf1') return 'image/heic';
+    }
+    return '';
+}
+
+function concatUint8Arrays(chunks) {
+    const total = chunks.reduce((sum, c) => sum + c.byteLength, 0);
+    const out = new Uint8Array(total);
+    let offset = 0;
+    for (const chunk of chunks) {
+        out.set(chunk, offset);
+        offset += chunk.byteLength;
+    }
+    return out;
+}
+
+async function validateAndStreamImageResponse(upstreamRes, rawFilename, fileId, inline = false) {
+    if (!upstreamRes || !upstreamRes.ok || isHtmlResponse(upstreamRes) || !upstreamRes.body) {
+        return null;
+    }
+    const reader = upstreamRes.body.getReader();
+    const initialChunks = [];
+    let bufferedBytes = 0;
+    let streamDone = false;
+    try {
+        while (bufferedBytes < 16) {
+            const { done, value } = await reader.read();
+            if (done) {
+                streamDone = true;
+                break;
+            }
+            if (value && value.byteLength > 0) {
+                initialChunks.push(value);
+                bufferedBytes += value.byteLength;
+            }
+        }
+    } catch {
+        try { await reader.cancel(); } catch {}
+        return null;
+    }
+
+    if (bufferedBytes < 4) {
+        try { await reader.cancel(); } catch {}
+        return null;
+    }
+
+    const head = concatUint8Arrays(initialChunks);
+    const detectedMime = detectImageMimeFromBytes(head);
+    if (!detectedMime) {
+        // Không phải file ảnh thật (vd: trang HTML, JSON lỗi, text cảnh báo) -> hủy stream để fallback tầng kế tiếp
+        try { await reader.cancel(); } catch {}
+        return null;
+    }
+
+    const filename = sanitizeDownloadFilename(rawFilename, fileId, detectedMime);
+    const headers = new Headers({
+        'Content-Type': detectedMime,
+        'Content-Disposition': buildContentDisposition(filename, inline),
+        'Cache-Control': 'private, max-age=60',
+        'X-Content-Type-Options': 'nosniff'
+    });
+    const contentLength = upstreamRes.headers.get('content-length');
+    if (contentLength && /^\d+$/.test(contentLength)) {
+        headers.set('Content-Length', contentLength);
+    }
+
+    const bodyStream = new ReadableStream({
+        start(controller) {
+            for (const chunk of initialChunks) {
+                controller.enqueue(chunk);
+            }
+            if (streamDone) {
+                controller.close();
+            }
+        },
+        async pull(controller) {
+            if (streamDone) return;
+            try {
+                const { done, value } = await reader.read();
+                if (done) {
+                    streamDone = true;
+                    controller.close();
+                    return;
+                }
+                if (value && value.byteLength > 0) {
+                    controller.enqueue(value);
+                }
+            } catch (err) {
+                controller.error(err);
+            }
+        },
+        cancel() {
+            try { reader.cancel(); } catch {}
+        }
+    });
+
+    return new Response(bodyStream, { status: 200, headers });
 }
 
 function buildContentDisposition(filename, inline = false) {
@@ -270,9 +411,8 @@ export async function onRequest(context) {
                     `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?alt=media&supportsAllDrives=true&key=${encodeURIComponent(apiKey)}`,
                     { headers: driveHeaders, redirect: 'follow' }
                 );
-                if (res.ok && !isHtmlResponse(res)) {
-                    return buildDownloadBinaryResponse(res, rawFilename, fileId, inlineMode);
-                }
+                const validRes = await validateAndStreamImageResponse(res, rawFilename, fileId, inlineMode);
+                if (validRes) return validRes;
                 lastStatus = res.status;
                 if (res.status === 404) {
                     return downloadError('DRIVE_NOT_FOUND', 'Ảnh trên Google Drive đã bị xóa hoặc không còn tồn tại.', 404);
@@ -285,9 +425,9 @@ export async function onRequest(context) {
             const directUrl = `https://drive.usercontent.google.com/download?id=${encodeURIComponent(fileId)}&export=download&confirm=t`;
             const res = await fetch(directUrl, { headers: driveHeaders, redirect: 'follow' });
             if (res.ok && !isHtmlResponse(res)) {
-                return buildDownloadBinaryResponse(res, rawFilename, fileId, inlineMode);
-            }
-            if (res.ok && isHtmlResponse(res)) {
+                const validRes = await validateAndStreamImageResponse(res, rawFilename, fileId, inlineMode);
+                if (validRes) return validRes;
+            } else if (res.ok && isHtmlResponse(res)) {
                 const html = await res.text().catch(() => '');
                 if (/accounts\.google\.com|ServiceLogin/i.test(res.url || '') || /You need access|Request access|Sign in to continue|Bạn cần có quyền truy cập/i.test(html)) {
                     lastStatus = 403;
@@ -300,9 +440,8 @@ export async function onRequest(context) {
                             `https://drive.usercontent.google.com/download?${confirmParams.toString()}`,
                             { headers: driveHeaders, redirect: 'follow' }
                         );
-                        if (retryRes.ok && !isHtmlResponse(retryRes)) {
-                            return buildDownloadBinaryResponse(retryRes, rawFilename, fileId, inlineMode);
-                        }
+                        const validRetry = await validateAndStreamImageResponse(retryRes, rawFilename, fileId, inlineMode);
+                        if (validRetry) return validRetry;
                         lastStatus = retryRes.status || lastStatus;
                     }
                 }
@@ -317,9 +456,8 @@ export async function onRequest(context) {
                 `https://drive.google.com/uc?export=download&confirm=t&id=${encodeURIComponent(fileId)}`,
                 { headers: driveHeaders, redirect: 'follow' }
             );
-            if (ucRes.ok && !isHtmlResponse(ucRes)) {
-                return buildDownloadBinaryResponse(ucRes, rawFilename, fileId, inlineMode);
-            }
+            const validUc = await validateAndStreamImageResponse(ucRes, rawFilename, fileId, inlineMode);
+            if (validUc) return validUc;
             if (!lastStatus) lastStatus = ucRes.status;
         } catch {}
 
@@ -329,9 +467,8 @@ export async function onRequest(context) {
                 `https://lh3.googleusercontent.com/d/${encodeURIComponent(fileId)}=s0`,
                 { headers: driveHeaders, redirect: 'follow' }
             );
-            if (lh3Res.ok && !isHtmlResponse(lh3Res)) {
-                return buildDownloadBinaryResponse(lh3Res, rawFilename, fileId, inlineMode);
-            }
+            const validLh3 = await validateAndStreamImageResponse(lh3Res, rawFilename, fileId, inlineMode);
+            if (validLh3) return validLh3;
             if (!lastStatus) lastStatus = lh3Res.status;
         } catch {}
 

@@ -3290,6 +3290,10 @@ function updateStats() {
                 || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
         }
 
+        function isAndroidDevice() {
+            return /Android/i.test(navigator.userAgent || '');
+        }
+
         function isInAppMobileBrowser() {
             const ua = navigator.userAgent || '';
             return /Zalo|FBAN|FBAV|FB_IAB|Messenger|Instagram|Line\/|TikTok|BytedanceWebview|wv\)/i.test(ua);
@@ -3307,12 +3311,16 @@ function updateStats() {
             return `${num} B`;
         }
 
+        const KNOWN_PHOTO_EXT_RE = /\.(jpe?g|png|webp|gif|heic|heif|avif|bmp|tiff?)$/i;
+
         function buildSanitizedPhotoFilename(photo, fallbackIndex = 1) {
             let name = String(photo?.name || `anh-${fallbackIndex}`)
                 .replace(/[<>:"/\\|?*\u0000-\u001F]/g, '_')
-                .trim();
-            if (!name) name = `anh-${fallbackIndex}.jpg`;
-            if (!/\.[a-z0-9]{2,5}$/i.test(name)) name += '.jpg';
+                .trim()
+                .replace(/^\.+/, '');
+            if (!name) name = `anh-${fallbackIndex}`;
+            // Chỉ giữ lại các đuôi ảnh hợp lệ; tên chứa dấu chấm số (vd: Anh.01, 2026.12) vẫn phải gắn .jpg
+            if (!KNOWN_PHOTO_EXT_RE.test(name)) name += '.jpg';
             return name;
         }
 
@@ -3611,24 +3619,34 @@ function updateStats() {
             session.promise.catch(() => {});
         }
 
-        async function deliverPhotoDirectly(blob, filename) {
-            const file = buildShareableImageFile(blob, filename);
+        async function deliverPhotoDirectly(blob, filename, proxyUrl = '') {
             const ios = isIOSDevice();
-            const inApp = isInAppMobileBrowser();
 
-            // 1. iOS Safari / trình duyệt di động hỗ trợ Web Share Files:
-            // Mở thẳng bảng lưu hệ thống (chọn "Lưu hình ảnh" vào Thư viện ảnh) mà KHÔNG chuyển trang
-            if ((ios || inApp) && canShareImageFile(file)) {
-                try {
-                    await navigator.share({ files: [file], title: filename });
+            // 1. CHỈ dùng Web Share Files trên iPhone/iPad (Safari) để mở bảng "Lưu hình ảnh" thẳng vào app Ảnh (Photos).
+            // KHÔNG dùng navigator.share trên Android vì Android chỉ mở hộp thoại "Chia sẻ / Mở bằng ứng dụng..." chứ không lưu vào Bộ sưu tập.
+            if (ios) {
+                const file = buildShareableImageFile(blob, filename);
+                if (canShareImageFile(file)) {
+                    try {
+                        await navigator.share({ files: [file], title: filename });
+                        return 'saved';
+                    } catch (err) {
+                        if (err?.name === 'AbortError') return 'cancelled';
+                    }
+                }
+                if (proxyUrl) {
+                    triggerDirectProxyDownload(proxyUrl, filename);
                     return 'saved';
-                } catch (err) {
-                    if (err?.name === 'AbortError') return 'cancelled';
-                    // Fallback tải blob cục bộ ngay bên dưới (tuyệt đối không chuyển trang sang /api/drive hay drive.google.com)
                 }
             }
 
-            // 2. Tải trực tiếp file gốc từ blob trong bộ nhớ — giữ nguyên trang album, không chuyển hướng
+            // 2. Android & Desktop: ưu tiên tải trực tiếp qua endpoint HTTPS chuẩn (Content-Type ảnh đã kiểm định magic bytes + đuôi .jpg/.png)
+            // để Android DownloadManager lưu thẳng vào Download và hiển thị ngay trong Bộ sưu tập ảnh (tránh lỗi blob -> .bin).
+            if (proxyUrl) {
+                triggerDirectProxyDownload(proxyUrl, filename);
+                return 'saved';
+            }
+
             triggerBrowserBlobDownload(blob, filename);
             return 'saved';
         }
@@ -3707,8 +3725,9 @@ function updateStats() {
             setDownloadConfirmVisualState({ mode: 'confirm' });
             modal.classList.add('active');
 
-            // Pre-fetch ảnh gốc ngay khi popup mở để bấm "Tải ảnh gốc" là lưu ngay trong 1 chạm
-            if (photo) {
+            // Trên iPhone/iPad pre-fetch blob ảnh gốc ngay khi mở popup để bấm "Tải ảnh gốc" mở được ngay sheet "Lưu hình ảnh" vào Thư viện ảnh.
+            // Trên Android & máy tính dùng luồng tải HTTPS trực tiếp từ /api/drive?mode=download (không cần pre-fetch tốn băng thông đôi).
+            if (photo && (isIOSDevice() || !proxyUrl)) {
                 startSinglePhotoPrefetch(pendingDownloadSession);
             }
         }
@@ -3743,25 +3762,39 @@ function updateStats() {
 
             session.userConfirmed = true;
 
-            // Nếu pre-fetch trước đó bị lỗi -> cho phép bấm "Thử lại" gọi mới
+            // Android & Desktop: tải thẳng file ảnh gốc chuẩn từ endpoint HTTPS same-origin (/api/drive?mode=download)
+            // ngay trong cú chạm để Android MediaStore nhận diện và hiển thị trực tiếp trong Bộ sưu tập ảnh (không hỏi mở app, không lỗi .bin).
+            if (!isIOSDevice() && session.proxyUrl) {
+                const filename = session.filename;
+                const proxyUrl = session.proxyUrl;
+                triggerDirectProxyDownload(proxyUrl, filename);
+                closeDownloadConfirmModal();
+                showToast(
+                    isAndroidDevice()
+                        ? `✅ Đang lưu ảnh gốc vào Bộ sưu tập (Tải xuống): ${filename}`
+                        : `✅ Đang tải ảnh gốc: ${filename}`,
+                    { force: true }
+                );
+                return;
+            }
+
+            // iPhone / iPad (hoặc ảnh local data: URL): dùng blob đã pre-fetch để mở sheet "Lưu hình ảnh" vào Thư viện ảnh
             if (!session.promise || session.error) {
                 startSinglePhotoPrefetch(session);
             }
 
-            // 1. Ảnh gốc đã pre-fetch xong -> lưu thẳng vào máy / Thư viện ảnh ngay trong cú chạm này và tự đóng popup
             if (session.resolvedBlob) {
                 const blob = session.resolvedBlob;
-                const outcome = await deliverPhotoDirectly(blob, session.filename);
+                const outcome = await deliverPhotoDirectly(blob, session.filename, session.proxyUrl);
                 closeDownloadConfirmModal();
                 if (outcome === 'cancelled') {
                     showToast('Đã hủy lưu ảnh.', { force: true });
                 } else {
-                    showToast(`✅ Đã tải ảnh gốc (${formatPhotoBytes(blob.size) || 'Full'})`, { force: true });
+                    showToast(`✅ Đã lưu ảnh gốc (${formatPhotoBytes(blob.size) || 'Full'})`, { force: true });
                 }
                 return;
             }
 
-            // 2. Ảnh gốc vẫn đang tải -> hiển thị tiến trình ngắn rồi lưu thẳng và tự đóng popup
             const p = session.lastProgress;
             const initText = p && p.total > 0
                 ? `Đang tải ảnh gốc... ${formatPhotoBytes(p.loaded)} / ${formatPhotoBytes(p.total)} (${p.percent ?? 0}%)`
@@ -3772,12 +3805,12 @@ function updateStats() {
                 const blob = await session.promise;
                 if (!pendingDownloadSession || pendingDownloadSession.id !== session.id) return;
 
-                const outcome = await deliverPhotoDirectly(blob, session.filename);
+                const outcome = await deliverPhotoDirectly(blob, session.filename, session.proxyUrl);
                 closeDownloadConfirmModal();
                 if (outcome === 'cancelled') {
                     showToast('Đã hủy lưu ảnh.', { force: true });
                 } else {
-                    showToast(`✅ Đã tải ảnh gốc (${formatPhotoBytes(blob.size) || 'Full'})`, { force: true });
+                    showToast(`✅ Đã lưu ảnh gốc (${formatPhotoBytes(blob.size) || 'Full'})`, { force: true });
                 }
             } catch (error) {
                 if (!pendingDownloadSession || pendingDownloadSession.id !== session.id) return;
