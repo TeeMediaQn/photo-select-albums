@@ -568,7 +568,6 @@
             document.getElementById('downloadConfirmClose')?.addEventListener('click', closeDownloadConfirmModal);
             document.getElementById('downloadConfirmCancelBtn')?.addEventListener('click', closeDownloadConfirmModal);
             document.getElementById('downloadConfirmProceedBtn')?.addEventListener('click', proceedConfirmedDownload);
-            document.getElementById('downloadConfirmSaveNowBtn')?.addEventListener('click', saveReadyConfirmedPhoto);
             document.getElementById('downloadConfirmModal')?.addEventListener('click', event => {
                 if (event.target.id === 'downloadConfirmModal') closeDownloadConfirmModal();
             });
@@ -3526,34 +3525,24 @@ function updateStats() {
         function cleanupPendingDownloadSession() {
             if (!pendingDownloadSession) return;
             try { pendingDownloadSession.abortController?.abort(); } catch {}
-            if (pendingDownloadSession.readyObjectUrl) {
-                try { URL.revokeObjectURL(pendingDownloadSession.readyObjectUrl); } catch {}
-            }
             pendingDownloadSession = null;
         }
 
         function setDownloadConfirmVisualState({ mode = 'confirm', progressText = '', percent = null, errorText = '' } = {}) {
             const iconWrap = document.getElementById('downloadConfirmIcon');
-            const msgEl = document.getElementById('downloadConfirmMessage');
             const progressBox = document.getElementById('downloadConfirmProgress');
             const progressTextEl = document.getElementById('downloadConfirmProgressText');
             const trackEl = document.getElementById('downloadConfirmTrack');
             const fillEl = document.getElementById('downloadConfirmFill');
-            const readyBox = document.getElementById('downloadConfirmReady');
             const errorBox = document.getElementById('downloadConfirmError');
             const errorTextEl = document.getElementById('downloadConfirmErrorText');
-            const actionsBox = document.getElementById('downloadConfirmActions');
-            const readyActionsBox = document.getElementById('downloadConfirmReadyActions');
             const proceedBtn = document.getElementById('downloadConfirmProceedBtn');
             const proceedLabel = document.getElementById('downloadConfirmProceedLabel');
 
             if (iconWrap) {
                 iconWrap.classList.remove('is-success', 'is-error');
                 const sym = iconWrap.querySelector('.pf-symbol');
-                if (mode === 'ready') {
-                    iconWrap.classList.add('is-success');
-                    if (sym) sym.textContent = 'check_circle';
-                } else if (mode === 'error') {
+                if (mode === 'error') {
                     iconWrap.classList.add('is-error');
                     if (sym) sym.textContent = 'error';
                 } else if (sym) {
@@ -3562,14 +3551,10 @@ function updateStats() {
             }
 
             if (progressBox) progressBox.hidden = mode !== 'loading';
-            if (readyBox) readyBox.hidden = mode !== 'ready';
             if (errorBox) errorBox.hidden = mode !== 'error';
-            if (actionsBox) actionsBox.hidden = mode === 'ready';
-            if (readyActionsBox) readyActionsBox.hidden = mode !== 'ready';
-            if (msgEl) msgEl.hidden = mode === 'ready';
 
             if (mode === 'loading') {
-                if (progressTextEl) progressTextEl.textContent = progressText || 'Đang tải ảnh gốc từ Google Drive...';
+                if (progressTextEl) progressTextEl.textContent = progressText || 'Đang tải ảnh gốc...';
                 if (fillEl) {
                     if (typeof percent === 'number' && Number.isFinite(percent)) {
                         fillEl.classList.remove('is-indeterminate');
@@ -3581,7 +3566,7 @@ function updateStats() {
                     }
                 }
                 if (proceedBtn) proceedBtn.disabled = true;
-                if (proceedLabel) proceedLabel.textContent = 'Đang tải...';
+                if (proceedLabel) proceedLabel.textContent = 'Đang lưu...';
             } else if (mode === 'error') {
                 if (errorTextEl) errorTextEl.textContent = errorText || 'Không thể tải ảnh gốc. Vui lòng thử lại.';
                 if (proceedBtn) proceedBtn.disabled = false;
@@ -3609,7 +3594,7 @@ function updateStats() {
                     if (session.userConfirmed) {
                         const label = total > 0
                             ? `Đang tải ảnh gốc... ${formatPhotoBytes(loaded)} / ${formatPhotoBytes(total)} (${percent ?? 0}%)`
-                            : (loaded > 0 ? `Đang tải ảnh gốc... ${formatPhotoBytes(loaded)}` : 'Đang tải ảnh gốc từ Google Drive...');
+                            : (loaded > 0 ? `Đang tải ảnh gốc... ${formatPhotoBytes(loaded)}` : 'Đang tải ảnh gốc...');
                         setDownloadConfirmVisualState({ mode: 'loading', progressText: label, percent });
                     }
                 }
@@ -3632,81 +3617,32 @@ function updateStats() {
             session.promise.catch(() => {});
         }
 
-        function showReadyToSavePhotoState(session, blob) {
-            if (!pendingDownloadSession || pendingDownloadSession.id !== session.id) return;
-            if (session.readyObjectUrl) {
-                try { URL.revokeObjectURL(session.readyObjectUrl); } catch {}
-            }
-            const objectUrl = URL.createObjectURL(blob);
-            session.readyObjectUrl = objectUrl;
-            session.resolvedBlob = blob;
-
-            const readyImg = document.getElementById('downloadConfirmReadyImg');
-            const directLink = document.getElementById('downloadConfirmDirectLink');
-            const saveNowBtn = document.getElementById('downloadConfirmSaveNowBtn');
-            const readyTip = document.getElementById('downloadConfirmReadyTip');
-            const titleEl = document.getElementById('downloadConfirmTitle');
-            const eyebrowEl = document.getElementById('downloadConfirmEyebrow');
-
-            if (readyImg) {
-                readyImg.src = objectUrl;
-                readyImg.alt = session.filename;
-            }
-            if (directLink) {
-                directLink.href = session.proxyUrl || objectUrl;
-                directLink.download = session.filename;
-                directLink.hidden = false;
-            }
-            if (titleEl) titleEl.textContent = 'Ảnh gốc đã sẵn sàng';
-            if (eyebrowEl) eyebrowEl.textContent = `PicFlow · ${formatPhotoBytes(blob.size) || 'Chất lượng gốc'}`;
-
-            const inApp = isInAppMobileBrowser();
-            if (readyTip) {
-                const tipSpan = readyTip.querySelector('span:last-child');
-                if (tipSpan) {
-                    tipSpan.innerHTML = inApp
-                        ? 'Bạn đang mở trong <strong>Zalo / Messenger</strong>. Hãy <strong>nhấn giữ vào ảnh phía trên → Lưu ảnh</strong>, hoặc bấm nút bên dưới để lưu về máy.'
-                        : 'Ảnh gốc đã tải xong! Bấm <strong>Lưu ảnh vào máy</strong> để lưu vào Thư viện ảnh, hoặc <strong>nhấn giữ vào ảnh</strong> phía trên.';
-                }
-            }
-            if (saveNowBtn) {
-                const labelSpan = saveNowBtn.querySelector('span:last-child');
-                if (labelSpan) {
-                    labelSpan.textContent = isIOSDevice() ? 'Lưu vào Thư viện ảnh' : 'Lưu ảnh vào máy';
-                }
-            }
-
-            setDownloadConfirmVisualState({ mode: 'ready' });
-        }
-
-        async function saveReadyConfirmedPhoto() {
-            const session = pendingDownloadSession;
-            if (!session || !session.resolvedBlob) return;
-            const blob = session.resolvedBlob;
-            const filename = session.filename;
+        async function deliverPhotoDirectly(blob, filename, proxyUrl = '') {
             const file = buildShareableImageFile(blob, filename);
+            const ios = isIOSDevice();
+            const inApp = isInAppMobileBrowser();
 
-            if (canShareImageFile(file)) {
+            // 1. iOS Safari / WebView hỗ trợ Web Share Files: mở thẳng sheet hệ thống để chọn "Lưu hình ảnh" vào Thư viện ảnh
+            if ((ios || inApp) && canShareImageFile(file)) {
                 try {
                     await navigator.share({ files: [file], title: filename });
-                    showToast(`✅ Đã lưu ảnh gốc (${formatPhotoBytes(blob.size) || 'Full'})`, { force: true });
-                    closeDownloadConfirmModal();
-                    return;
+                    return 'saved';
                 } catch (err) {
-                    if (err?.name === 'AbortError') {
-                        showToast('Đã hủy lưu ảnh.', { force: true });
-                        return;
-                    }
+                    if (err?.name === 'AbortError') return 'cancelled';
+                    // Nếu share quá hạn user gesture hoặc trình duyệt không cho share -> tự fallback tải thẳng qua server proxy bên dưới
                 }
             }
 
-            triggerBrowserBlobDownload(blob, filename);
-            if (!isInAppMobileBrowser()) {
-                showToast(`✅ Đã tải ảnh gốc: ${filename}`, { force: true });
-                closeDownloadConfirmModal();
-            } else {
-                showToast('💡 Hãy nhấn giữ vào ảnh phía trên → Chọn "Lưu ảnh"', { force: true });
+            // 2. Trong Zalo/Messenger WebView hoặc iOS sau khi share fallback: gọi thẳng endpoint same-origin (/api/drive?mode=download)
+            // trả về Content-Disposition: attachment (KHÔNG cần app Google Drive, KHÔNG rời trang album)
+            if ((ios || inApp) && proxyUrl) {
+                window.location.assign(proxyUrl);
+                return 'saved';
             }
+
+            // 3. Android Chrome, Samsung Internet & Desktop: lưu thẳng file gốc từ blob đã tải vào Downloads / Thư viện ảnh
+            triggerBrowserBlobDownload(blob, filename);
+            return 'saved';
         }
 
         function requestDownloadConfirmation({
@@ -3741,7 +3677,6 @@ function updateStats() {
                 triggerButton,
                 userConfirmed: false,
                 resolvedBlob: null,
-                readyObjectUrl: '',
                 abortController: null,
                 promise: null,
                 error: null,
@@ -3774,7 +3709,7 @@ function updateStats() {
                     if (submetaEl) {
                         submetaEl.textContent = sizeText
                             ? `Dung lượng gốc: ${sizeText}`
-                            : 'Giữ nguyên độ phân giải gốc từ Google Drive';
+                            : 'Tải trực tiếp qua máy chủ — không cần cài app Google Drive';
                     }
                 } else {
                     previewCard.hidden = true;
@@ -3784,7 +3719,7 @@ function updateStats() {
             setDownloadConfirmVisualState({ mode: 'confirm' });
             modal.classList.add('active');
 
-            // Pre-fetch ảnh gốc ngay khi popup mở để khi khách bấm Xác nhận trên điện thoại có thể lưu/chia sẻ tức thì!
+            // Pre-fetch ảnh gốc ngay khi popup mở để bấm "Tải ảnh gốc" là lưu ngay trong 1 chạm
             if (photo) {
                 startSinglePhotoPrefetch(pendingDownloadSession);
             }
@@ -3793,8 +3728,6 @@ function updateStats() {
         function closeDownloadConfirmModal() {
             pendingDownloadAction = null;
             cleanupPendingDownloadSession();
-            const readyImg = document.getElementById('downloadConfirmReadyImg');
-            if (readyImg) readyImg.removeAttribute('src');
             document.getElementById('downloadConfirmModal')?.classList.remove('active');
         }
 
@@ -3821,89 +3754,42 @@ function updateStats() {
             }
 
             session.userConfirmed = true;
-            const startedAt = Date.now();
 
             // Nếu pre-fetch trước đó bị lỗi -> cho phép bấm "Thử lại" gọi mới
             if (!session.promise || session.error) {
                 startSinglePhotoPrefetch(session);
             }
 
-            // 1. Fast-path: ảnh gốc ĐÃ tải xong trong lúc khách đọc popup -> giữ nguyên user gesture (iOS Share Sheet / Android Instant Save!)
+            // 1. Ảnh gốc đã pre-fetch xong -> lưu thẳng vào máy / Thư viện ảnh ngay trong cú chạm này (không qua bước trung gian)
             if (session.resolvedBlob) {
                 const blob = session.resolvedBlob;
-                const file = buildShareableImageFile(blob, session.filename);
-                const inApp = isInAppMobileBrowser();
-
-                if (!inApp && isIOSDevice() && canShareImageFile(file)) {
-                    try {
-                        await navigator.share({ files: [file], title: session.filename });
-                        showToast(`✅ Đã lưu ảnh gốc (${formatPhotoBytes(blob.size) || 'Full'})`, { force: true });
-                        closeDownloadConfirmModal();
-                        return;
-                    } catch (err) {
-                        if (err?.name === 'AbortError') {
-                            showToast('Đã hủy lưu ảnh.', { force: true });
-                            closeDownloadConfirmModal();
-                            return;
-                        }
-                    }
+                const outcome = await deliverPhotoDirectly(blob, session.filename, session.proxyUrl);
+                if (outcome === 'cancelled') {
+                    showToast('Đã hủy lưu ảnh.', { force: true });
+                } else {
+                    showToast(`✅ Đã lưu ảnh gốc (${formatPhotoBytes(blob.size) || 'Full'})`, { force: true });
                 }
-
-                if (inApp) {
-                    showReadyToSavePhotoState(session, blob);
-                    return;
-                }
-
-                triggerBrowserBlobDownload(blob, session.filename);
-                showToast(`✅ Đã tải ảnh gốc (${formatPhotoBytes(blob.size) || 'Full'})`, { force: true });
                 closeDownloadConfirmModal();
                 return;
             }
 
-            // 2. Ảnh gốc đang tải -> hiển thị tiến trình thực tế ngay trong popup
+            // 2. Ảnh gốc vẫn đang tải -> hiển thị tiến trình ngắn rồi lưu thẳng và tự đóng popup
             const p = session.lastProgress;
             const initText = p && p.total > 0
                 ? `Đang tải ảnh gốc... ${formatPhotoBytes(p.loaded)} / ${formatPhotoBytes(p.total)} (${p.percent ?? 0}%)`
-                : 'Đang tải ảnh gốc từ Google Drive...';
+                : 'Đang tải ảnh gốc...';
             setDownloadConfirmVisualState({ mode: 'loading', progressText: initText, percent: p?.percent ?? null });
 
             try {
                 const blob = await session.promise;
                 if (!pendingDownloadSession || pendingDownloadSession.id !== session.id) return;
 
-                const elapsed = Date.now() - startedAt;
-                const inApp = isInAppMobileBrowser();
-                const ios = isIOSDevice();
-
-                // Nếu vừa tải xong rất nhanh trên iOS (< 1.2s), thử gọi luôn Share Sheet; nếu lâu hơn hoặc trong Zalo/Messenger thì hiện màn hình Sẵn sàng để có user gesture mới 100% thành công
-                if (inApp) {
-                    showReadyToSavePhotoState(session, blob);
-                    return;
+                const outcome = await deliverPhotoDirectly(blob, session.filename, session.proxyUrl);
+                if (outcome === 'cancelled') {
+                    showToast('Đã hủy lưu ảnh.', { force: true });
+                } else {
+                    showToast(`✅ Đã lưu ảnh gốc (${formatPhotoBytes(blob.size) || 'Full'})`, { force: true });
                 }
-
-                if (ios) {
-                    const file = buildShareableImageFile(blob, session.filename);
-                    if (elapsed < 1200 && canShareImageFile(file)) {
-                        try {
-                            await navigator.share({ files: [file], title: session.filename });
-                            showToast(`✅ Đã lưu ảnh gốc (${formatPhotoBytes(blob.size) || 'Full'})`, { force: true });
-                            closeDownloadConfirmModal();
-                            return;
-                        } catch (err) {
-                            if (err?.name === 'AbortError') {
-                                showToast('Đã hủy lưu ảnh.', { force: true });
-                                closeDownloadConfirmModal();
-                                return;
-                            }
-                        }
-                    }
-                    showReadyToSavePhotoState(session, blob);
-                    return;
-                }
-
-                // Android Chrome & Desktop: tải blob trực tiếp ngay khi hoàn tất
-                triggerBrowserBlobDownload(blob, session.filename);
-                showToast(`✅ Đã tải ảnh gốc (${formatPhotoBytes(blob.size) || 'Full'})`, { force: true });
                 closeDownloadConfirmModal();
             } catch (error) {
                 if (!pendingDownloadSession || pendingDownloadSession.id !== session.id) return;
@@ -3911,7 +3797,7 @@ function updateStats() {
                 console.warn('Lỗi tải ảnh gốc:', error);
                 setDownloadConfirmVisualState({
                     mode: 'error',
-                    errorText: error?.message || 'Không thể tải ảnh gốc từ Google Drive. Vui lòng thử lại.'
+                    errorText: error?.message || 'Không thể tải ảnh gốc. Vui lòng thử lại.'
                 });
             }
         }
