@@ -621,6 +621,14 @@
             document.getElementById('guestDownloadSelectedBtn')?.addEventListener('click', downloadGuestSelectedPhotos);
             document.getElementById('guestDownloadAllBtn')?.addEventListener('click', downloadSharedAlbum);
             document.addEventListener('keydown', (event) => {
+                const confirmModal = document.getElementById('downloadConfirmModal');
+                if (confirmModal && confirmModal.classList.contains('active')) {
+                    if (event.key === 'Escape') {
+                        event.preventDefault();
+                        closeDownloadConfirmModal();
+                    }
+                    return;
+                }
                 const lightbox = document.getElementById('lightbox');
                 const target = event.target;
                 const isTyping = target instanceof HTMLInputElement
@@ -3300,6 +3308,17 @@ function updateStats() {
             return `https://drive.google.com/uc?export=download&id=${encodeURIComponent(String(photo.id || ''))}`;
         }
 
+        function triggerDirectProxyDownload(downloadUrl, filename) {
+            const link = document.createElement('a');
+            link.href = downloadUrl;
+            link.download = filename;
+            link.referrerPolicy = 'same-origin';
+            link.style.display = 'none';
+            document.body.appendChild(link);
+            link.click();
+            window.setTimeout(() => link.remove(), 4000);
+        }
+
         function triggerBrowserBlobDownload(blob, filename) {
             const objectUrl = URL.createObjectURL(blob);
             const link = document.createElement('a');
@@ -3320,10 +3339,10 @@ function updateStats() {
                 const res = await fetch(photo.fullUrl);
                 return res.blob();
             }
-            if (window.PhotoSelectAPI?.isMockMode && window.PhotoSelectAPI.isMockMode()) {
-                return window.PhotoSelectAPI.driveDownloadBlob(photo.id);
-            }
             const filename = buildSanitizedPhotoFilename(photo);
+            if (window.PhotoSelectAPI?.isMockMode && window.PhotoSelectAPI.isMockMode()) {
+                return window.PhotoSelectAPI.driveDownloadBlob(photo.id, undefined, filename);
+            }
             const url = `photowedding/app.php?drive_proxy=download&file_id=${encodeURIComponent(photo.id)}&filename=${encodeURIComponent(filename)}${getSharedDownloadQuery()}`;
             const response = await fetch(url, { cache: 'no-store' });
             if (!response.ok) {
@@ -3341,6 +3360,39 @@ function updateStats() {
             if (!photo) return;
             const filename = buildSanitizedPhotoFilename(photo, state.currentLightboxIndex + 1);
             const sizeLabel = formatPhotoBytes(photo.size);
+            const isDataPhoto = typeof photo?.fullUrl === 'string' && photo.fullUrl.startsWith('data:');
+            const proxyDownloadUrl = !isDataPhoto && window.PhotoSelectAPI?.getDriveProxyDownloadUrl
+                ? window.PhotoSelectAPI.getDriveProxyDownloadUrl(photo, filename)
+                : '';
+
+            // Ưu tiên tải trực tiếp qua endpoint same-origin (/api/drive?mode=download) ngay trong user gesture
+            // để điện thoại (iOS Safari, Android Chrome, Zalo/Messenger) tải mượt mà không bị chặn popup hay lỗi CORS.
+            if (proxyDownloadUrl) {
+                const fullProxyUrl = proxyDownloadUrl.includes('drive_proxy=download')
+                    ? `${proxyDownloadUrl}${getSharedDownloadQuery()}`
+                    : proxyDownloadUrl;
+                const prevHtml = triggerButton ? triggerButton.innerHTML : '';
+                if (triggerButton) {
+                    triggerButton.disabled = true;
+                    if (triggerButton.classList.contains('photo-download-btn') || triggerButton.id === 'lightboxDownloadToggle') {
+                        triggerButton.textContent = '⏳';
+                    }
+                }
+                triggerDirectProxyDownload(fullProxyUrl, filename);
+                const msg = sizeLabel
+                    ? `⬇️ Đang tải ảnh gốc (${sizeLabel}): ${filename}`
+                    : `⬇️ Đang tải ảnh gốc: ${filename}`;
+                if (statusEl) statusEl.textContent = msg;
+                showToast(msg, { force: true });
+                if (triggerButton) {
+                    window.setTimeout(() => {
+                        triggerButton.disabled = false;
+                        triggerButton.innerHTML = prevHtml;
+                    }, 1200);
+                }
+                return;
+            }
+
             const prevHtml = triggerButton ? triggerButton.innerHTML : '';
             if (triggerButton) {
                 triggerButton.disabled = true;
@@ -3365,7 +3417,9 @@ function updateStats() {
                         const file = new File([blob], filename, { type: blob.type || 'image/jpeg' });
                         if (navigator.canShare({ files: [file] })) {
                             await navigator.share({ files: [file], title: filename });
-                            if (statusEl) statusEl.textContent = `✅ Đã lưu ảnh gốc (${actualSize || 'Full'}).`;
+                            const okMsg = `✅ Đã lưu ảnh gốc (${actualSize || 'Full'}).`;
+                            if (statusEl) statusEl.textContent = okMsg;
+                            showToast(okMsg, { force: true });
                             return;
                         }
                     } catch (shareErr) {
@@ -3377,15 +3431,26 @@ function updateStats() {
                 }
 
                 triggerBrowserBlobDownload(blob, filename);
-                if (statusEl) statusEl.textContent = `✅ Đã tải ảnh gốc (${actualSize || 'Full'}).`;
+                const okMsg = `✅ Đã tải ảnh gốc (${actualSize || 'Full'}).`;
+                if (statusEl) statusEl.textContent = okMsg;
+                showToast(okMsg, { force: true });
             } catch (error) {
                 console.warn('Tải qua API gặp lỗi, chuyển sang link tải trực tiếp từ Google Drive:', error);
                 const directUrl = getDirectGoogleDriveDownloadUrl(photo);
                 if (directUrl && !String(photo.id || '').startsWith('img-')) {
-                    window.open(directUrl, '_blank', 'noopener,noreferrer');
+                    const fallbackLink = document.createElement('a');
+                    fallbackLink.href = directUrl;
+                    fallbackLink.target = '_blank';
+                    fallbackLink.rel = 'noopener';
+                    fallbackLink.style.display = 'none';
+                    document.body.appendChild(fallbackLink);
+                    fallbackLink.click();
+                    window.setTimeout(() => fallbackLink.remove(), 2000);
                     if (statusEl) statusEl.textContent = '↗️ Đã mở link tải file gốc trực tiếp từ Google Drive.';
+                    showToast('↗️ Đang mở link tải ảnh gốc từ Google Drive...', { force: true });
                 } else {
                     if (statusEl) statusEl.textContent = '❌ Không thể tải ảnh gốc. Vui lòng thử lại.';
+                    showToast('❌ Không thể tải ảnh gốc. Vui lòng thử lại.', { force: true });
                 }
             } finally {
                 if (triggerButton) {
@@ -3449,20 +3514,6 @@ function updateStats() {
                 await downloadOriginalPhotoFile(selected[0], { triggerButton: btn });
                 return;
             }
-            if (isMobileDownloadBlocked()) {
-                if (selected.length <= 5) {
-                    const btn = document.getElementById('guestDownloadSelectedBtn');
-                    for (let i = 0; i < selected.length; i += 1) {
-                        await downloadOriginalPhotoFile(selected[i], { triggerButton: btn });
-                        if (i < selected.length - 1) {
-                            await new Promise(resolve => window.setTimeout(resolve, 400));
-                        }
-                    }
-                    return;
-                }
-                showMobileDownloadNotice();
-                return;
-            }
             await downloadSelectedPhotosAsZip(selected);
         }
 
@@ -3470,12 +3521,15 @@ function updateStats() {
             if (!ensureAlbumAllowsSave('tải ảnh')) return;
             const selected = state.photos.filter(photo => state.selectedPhotos.has(String(photo.id)));
             if (!selected.length) {
-                window.alert('Bạn chưa chọn (thả tim ❤️) ảnh nào. Hãy thả tim các ảnh muốn tải hoặc bấm "Tải toàn bộ album".');
+                showToast('⚠️ Bạn chưa thả tim ❤️ ảnh nào. Hãy chọn ảnh hoặc bấm "Tải toàn bộ album".', { force: true });
                 return;
             }
+            const mobileNote = isMobileDownloadBlocked() && selected.length > 30
+                ? ' (Lưu ý: nhiều ảnh gốc trên điện thoại sẽ cần một chút thời gian đóng gói ZIP.)'
+                : '';
             requestDownloadConfirmation({
                 title: 'Xác nhận tải ảnh đã chọn',
-                message: `Bạn có chắc chắn muốn tải ${selected.length} ảnh đã chọn (chất lượng gốc) về máy không?`,
+                message: `Bạn có chắc chắn muốn tải ${selected.length} ảnh đã chọn (chất lượng gốc) về máy không?${mobileNote}`,
                 onConfirm: () => executeGuestSelectedDownload(selected)
             });
         }
@@ -3545,11 +3599,6 @@ function updateStats() {
 
         async function startAlbumFolderDownload() {
             if (!ensureAlbumAllowsSave('tải ảnh')) return;
-            if (isMobileDownloadBlocked()) {
-                closeAlbumFolderDownloadChooser();
-                showMobileDownloadNotice();
-                return;
-            }
             const selectedPaths = [...document.querySelectorAll('#albumFolderList input[type="checkbox"]:checked')]
                 .map(checkbox => JSON.parse(checkbox.value));
             const photos = state.photos.filter(photo => {
@@ -3566,27 +3615,38 @@ function updateStats() {
             }
 
             closeAlbumFolderDownloadChooser();
+            if (photos.length === 1) {
+                await downloadOriginalPhotoFile(photos[0]);
+                return;
+            }
             document.getElementById('zipProgressModal').classList.add('active');
             await downloadSelectedPhotosAsZip(photos);
         }
 
         async function downloadSharedAlbum() {
             if (!ensureAlbumAllowsSave('tải ảnh')) return;
-            if (isMobileDownloadBlocked()) {
-                closeLightboxDownloadMenu();
-                showMobileDownloadNotice();
-                return;
-            }
             if (!state.photos.length) return;
             closeLightboxDownloadMenu();
+            if (state.photos.length === 1) {
+                const onlyPhoto = state.photos[0];
+                requestDownloadConfirmation({
+                    title: 'Xác nhận tải ảnh gốc',
+                    message: `Bạn có chắc chắn muốn tải ảnh (${onlyPhoto.name || 'ảnh'}) chất lượng gốc về máy không?`,
+                    onConfirm: () => downloadOriginalPhotoFile(onlyPhoto)
+                });
+                return;
+            }
             const folderPaths = getAlbumSubfolderPaths(state.photos);
             if (folderPaths.length) {
                 showAlbumFolderDownloadChooser(folderPaths);
                 return;
             }
+            const mobileNote = isMobileDownloadBlocked() && state.photos.length > 40
+                ? ' (Lưu ý: album có nhiều ảnh gốc nên trên điện thoại quá trình đóng gói ZIP có thể mất một lúc.)'
+                : '';
             requestDownloadConfirmation({
                 title: 'Xác nhận tải toàn bộ album',
-                message: `Bạn có chắc chắn muốn đóng gói & tải toàn bộ ${state.photos.length} ảnh gốc trong album này về máy không?`,
+                message: `Bạn có chắc chắn muốn đóng gói & tải toàn bộ ${state.photos.length} ảnh gốc trong album này về máy không?${mobileNote}`,
                 onConfirm: () => {
                     document.getElementById('zipProgressModal').classList.add('active');
                     downloadSelectedPhotosAsZip(state.photos);
@@ -4084,14 +4144,10 @@ function updateStats() {
 
         function openZipSetup() {
             if (!ensureAlbumAllowsSave('tải ảnh')) return;
-            if (isMobileDownloadBlocked()) {
-                showMobileDownloadNotice();
-                return;
-            }
             resetActionCounter();
             const selected = state.photos.filter(photo => state.selectedPhotos.has(String(photo.id)));
             if (!selected.length) {
-                showToast('⚠️ Chưa có ảnh nào được chọn để tải');
+                showToast('⚠️ Chưa có ảnh nào được chọn để tải', { force: true });
                 return;
             }
             document.getElementById('zipSetupModal').classList.add('active');
@@ -4103,19 +4159,18 @@ function updateStats() {
 
         async function startZipDownload() {
             if (!ensureAlbumAllowsSave('tải ảnh')) return;
-            if (isMobileDownloadBlocked()) {
-                document.getElementById('zipSetupModal').classList.remove('active');
-                showMobileDownloadNotice();
-                return;
-            }
             resetActionCounter();
             const selected = state.photos.filter(photo => state.selectedPhotos.has(String(photo.id)));
             if (!selected.length) {
-                showToast('⚠️ Chưa có ảnh nào được chọn');
+                showToast('⚠️ Chưa có ảnh nào được chọn', { force: true });
                 return;
             }
 
             document.getElementById('zipSetupModal').classList.remove('active');
+            if (selected.length === 1) {
+                await downloadOriginalPhotoFile(selected[0]);
+                return;
+            }
             document.getElementById('zipProgressModal').classList.add('active');
             await downloadSelectedPhotosAsZip(selected);
         }
@@ -4134,20 +4189,29 @@ function updateStats() {
             if (progressModal) progressModal.classList.add('active');
             updateZipProgress(0, 'Đang chuẩn bị đóng gói ảnh...');
 
+            let zipSucceeded = false;
             try {
                 if (typeof JSZip !== 'function') throw new Error('Thư viện đóng gói ZIP chưa được tải.');
 
                 const results = new Array(selected.length);
                 let downloaded = 0;
                 let nextIndex = 0;
-                const concurrency = Math.min(6, selected.length);
+                const maxConcurrency = isMobileDownloadBlocked() ? 3 : 6;
+                const concurrency = Math.min(maxConcurrency, selected.length);
                 const fetchZipPhoto = async photo => {
-                    const downloadUrl = `photowedding/app.php?drive_proxy=download&file_id=${encodeURIComponent(photo.id)}${getSharedDownloadQuery()}`;
+                    if (typeof photo?.fullUrl === 'string' && photo.fullUrl.startsWith('data:')) {
+                        const res = await fetch(photo.fullUrl);
+                        return res.blob();
+                    }
+                    const proxyUrl = window.PhotoSelectAPI?.getDriveProxyDownloadUrl?.(photo, photo.name || '') || '';
+                    const downloadUrl = proxyUrl
+                        ? (proxyUrl.includes('drive_proxy=download') ? `${proxyUrl}${getSharedDownloadQuery()}` : proxyUrl)
+                        : `photowedding/app.php?drive_proxy=download&file_id=${encodeURIComponent(photo.id)}${getSharedDownloadQuery()}`;
                     for (let attempt = 0; attempt < 3; attempt += 1) {
                         if (currentZipSession !== zipDownloadSessionId) return null;
                         let response;
                         try {
-                            response = await fetch(downloadUrl, { cache: 'no-store' });
+                            response = await fetch(downloadUrl, { cache: 'no-store', credentials: 'same-origin' });
                         } catch (error) {
                             if (attempt === 2) throw new Error(`Lỗi mạng khi tải ${photo.name || 'ảnh'}: ${error.message || 'không kết nối được'}`);
                             await new Promise(resolve => window.setTimeout(resolve, 400 * (2 ** attempt)));
@@ -4162,7 +4226,14 @@ function updateStats() {
                             return response.blob();
                         }
 
-                        const errorText = await response.text().catch(() => '');
+                        let errorText = '';
+                        try {
+                            const cloned = response.clone();
+                            const errJson = await cloned.json();
+                            errorText = errJson?.error?.message || '';
+                        } catch {
+                            errorText = await response.text().catch(() => '');
+                        }
                         const downloadError = new Error(errorText || `Không thể tải ${photo.name || 'ảnh'} (HTTP ${response.status})`);
                         const canRetry = response.status === 408 || response.status === 429 || response.status >= 500;
                         if (!canRetry || attempt === 2) throw downloadError;
@@ -4223,7 +4294,9 @@ function updateStats() {
                 link.style.display = 'none';
                 document.body.appendChild(link);
                 link.click();
+                zipSucceeded = true;
                 updateZipProgress(100, `Đã tạo xong ${archiveName}`);
+                showToast(`✅ Đã tải file ${archiveName}`, { force: true });
                 window.setTimeout(() => {
                     link.remove();
                     URL.revokeObjectURL(url);
@@ -4231,10 +4304,17 @@ function updateStats() {
             } catch (error) {
                 console.error(error);
                 document.getElementById('zipProgressStatus').textContent = `Không thể tạo file ZIP: ${error.message || 'lỗi không xác định'}`;
+                showToast(`❌ Không thể tải ZIP: ${error.message || 'vui lòng thử lại'}`, { force: true });
             } finally {
                 if (button) button.disabled = false;
                 resetActionCounter();
-                if (progressModal) window.setTimeout(() => progressModal.classList.remove('active'), 1200);
+                if (progressModal && zipSucceeded) {
+                    window.setTimeout(() => {
+                        if (currentZipSession === zipDownloadSessionId) {
+                            progressModal.classList.remove('active');
+                        }
+                    }, 1600);
+                }
             }
         }
 
@@ -4360,13 +4440,14 @@ function updateStats() {
             document.getElementById('zipProgressTrack').setAttribute('aria-valuenow', progress);
         }
 
-        function showToast(msg) {
-            if (CONFIG.IS_SHARED_ALBUM && isGuestSharedView()) return;
+        function showToast(msg, { force = false } = {}) {
+            if (!force && CONFIG.IS_SHARED_ALBUM && isGuestSharedView()) return;
+            document.querySelectorAll('.toast').forEach(el => el.remove());
             const toast = document.createElement('div');
             toast.className = 'toast';
             toast.textContent = msg;
             document.body.appendChild(toast);
-            setTimeout(() => toast.remove(), 2500);
+            setTimeout(() => toast.remove(), 2800);
         }
 
         function showCopyDialog(message) {

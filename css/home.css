@@ -7463,3 +7463,24 @@ body[data-theme="dark"].studio-home-view .setup-filter-chip.is-active {
     border-top-color: rgba(255, 255, 255, 0.1) !important;
     color: #FCA5A5 !important;
 }
+
+
+/* =====================================================
+   DOWNLOAD & CONFIRMATION MODALS ABOVE LIGHTBOX (z-index: 1200)
+   ===================================================== */
+#downloadConfirmModal,
+#zipProgressModal,
+#zipSetupModal,
+#albumFolderDownloadModal,
+#mobileDownloadNoticeModal {
+    z-index: 1450;
+}
+
+#downloadConfirmModal .modal-content,
+#zipProgressModal .modal-content,
+#zipSetupModal .modal-content,
+#albumFolderDownloadModal .modal-content,
+#mobileDownloadNoticeModal .modal-content {
+    position: relative;
+    max-width: min(440px, calc(100vw - 1.5rem));
+}

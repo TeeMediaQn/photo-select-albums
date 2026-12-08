@@ -2651,31 +2651,89 @@
         return { ok: response.ok, result: await response.json() };
     }
 
-    async function driveDownloadBlob(fileId, signal) {
+    function getDriveProxyDownloadUrl(photoOrId, filename = '') {
+        const fileId = typeof photoOrId === 'string'
+            ? photoOrId.trim()
+            : String(photoOrId?.id || '').trim();
+        if (!fileId || fileId.startsWith('img-')) return '';
+        const cleanFilename = String(filename || (typeof photoOrId === 'object' ? photoOrId?.name : '') || '').trim();
+        const filenameQuery = cleanFilename ? `&filename=${encodeURIComponent(cleanFilename)}` : '';
+        if (resolvedMockMode) {
+            if (isLocalPreview || CONFIG.mode === 'mock') return '';
+            return `/api/drive?mode=download&file_id=${encodeURIComponent(fileId)}${filenameQuery}`;
+        }
+        return `${CONFIG.endpoint}?drive_proxy=download&file_id=${encodeURIComponent(fileId)}${filenameQuery}`;
+    }
+
+    async function driveDownloadBlob(fileId, signal, filename = '') {
+        const cleanId = String(fileId || '').trim();
         if (await ensureBackendMode()) {
-            const file = isLocalPreview ? findDemoFileById(loadMockState(), fileId) : null;
+            const file = isLocalPreview ? findDemoFileById(loadMockState(), cleanId) : null;
             if (file) {
                 const response = await nativeFetch(file.fullUrl, { signal });
                 return response.blob();
             }
+
+            // 1. Ưu tiên gọi Cloudflare Pages Function same-origin (/api/drive?mode=download) — không lỗi CORS trên di động & desktop
+            if (!isLocalPreview && CONFIG.mode !== 'mock') {
+                const filenameQuery = filename ? `&filename=${encodeURIComponent(filename)}` : '';
+                const proxyUrl = `/api/drive?mode=download&file_id=${encodeURIComponent(cleanId)}${filenameQuery}`;
+                const response = await nativeFetch(proxyUrl, { cache: 'no-store', signal, credentials: 'same-origin' });
+                if (response.ok) {
+                    const blob = await response.blob();
+                    if (blob && !(blob.type && /text\/html/i.test(blob.type))) {
+                        return blob;
+                    }
+                    const err = new Error('Google Drive trả về trang xác nhận thay vì tệp ảnh gốc.');
+                    err.status = 502;
+                    throw err;
+                }
+                let serverMsg = '';
+                try {
+                    const errJson = await response.json();
+                    serverMsg = errJson?.error?.message || '';
+                } catch {}
+                if (response.status === 404 || response.status === 403 || response.status === 401) {
+                    const err = new Error(serverMsg || `Không thể tải ảnh từ Google Drive (${response.status}).`);
+                    err.status = response.status;
+                    throw err;
+                }
+                if (serverMsg && !getActiveDriveApiKey()) {
+                    const err = new Error(serverMsg);
+                    err.status = response.status;
+                    throw err;
+                }
+            }
+
+            // 2. Fallback gọi trực tiếp Google Drive API v3 nếu có API key cá nhân
             const apiKey = getActiveDriveApiKey();
-            const url = apiKey
-                ? `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?alt=media&key=${encodeURIComponent(apiKey)}`
-                : `https://drive.google.com/thumbnail?id=${encodeURIComponent(fileId)}&sz=w1600`;
+            if (!apiKey) {
+                const err = new Error('Không thể tải ảnh gốc từ Google Drive. Vui lòng thử lại.');
+                err.status = 502;
+                throw err;
+            }
+            const url = `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(cleanId)}?alt=media&supportsAllDrives=true&key=${encodeURIComponent(apiKey)}`;
             const response = await nativeFetch(url, { signal });
             if (!response.ok) {
-                throw new Error(`Không thể tải ảnh từ Drive (${response.status}).`);
+                const err = new Error(`Không thể tải ảnh từ Drive (${response.status}).`);
+                err.status = response.status;
+                throw err;
             }
             const blob = await response.blob();
             if (!blob || (blob.type && /text\/html/i.test(blob.type))) {
-                throw new Error('Google Drive trả về trang xác nhận thay vì tệp ảnh gốc.');
+                const err = new Error('Google Drive trả về trang xác nhận thay vì tệp ảnh gốc.');
+                err.status = 502;
+                throw err;
             }
             return blob;
         }
-        const response = await nativeFetch(`${CONFIG.endpoint}?drive_proxy=download&file_id=${encodeURIComponent(fileId)}`, { cache: 'no-store', signal });
+        const filenameQuery = filename ? `&filename=${encodeURIComponent(filename)}` : '';
+        const response = await nativeFetch(`${CONFIG.endpoint}?drive_proxy=download&file_id=${encodeURIComponent(cleanId)}${filenameQuery}`, { cache: 'no-store', signal });
         if (!response.ok) {
             const text = await response.text().catch(() => '');
-            throw new Error(text ? text.replace(/<.*?>/g, '').trim() : 'Không thể tải ảnh.');
+            const err = new Error(text ? text.replace(/<.*?>/g, '').trim() : 'Không thể tải ảnh.');
+            err.status = response.status;
+            throw err;
         }
         return response.blob();
     }
@@ -2704,8 +2762,20 @@
                 return new Response(JSON.stringify(result), { status: ok ? 200 : errStatus, headers: { 'Content-Type': 'application/json' } });
             }
             if (mode === 'download') {
-                const blob = await driveDownloadBlob(urlObj.searchParams.get('file_id') || '', init?.signal);
-                return new Response(blob, { status: 200, headers: { 'Content-Type': blob.type || 'image/jpeg' } });
+                try {
+                    const blob = await driveDownloadBlob(
+                        urlObj.searchParams.get('file_id') || '',
+                        init?.signal,
+                        urlObj.searchParams.get('filename') || ''
+                    );
+                    return new Response(blob, { status: 200, headers: { 'Content-Type': blob.type || 'image/jpeg' } });
+                } catch (err) {
+                    const status = Number(err?.status) >= 400 ? Number(err.status) : 502;
+                    return new Response(err?.message || 'Không thể tải ảnh.', {
+                        status,
+                        headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+                    });
+                }
             }
         }
 
@@ -2979,6 +3049,7 @@
         getActiveDriveApiKey,
         getDriveImageCandidates,
         getDriveOriginalDownloadUrl,
+        getDriveProxyDownloadUrl,
         bindDriveImage,
         syncWorkspaceNow: () => isLocalPreview ? ensureWorkspaceSynced(loadMockState(), true) : Promise.resolve(),
         clearStudioImpersonation,

@@ -58,11 +58,94 @@ function isTrustedDriveCaller(request) {
     const ref = request.headers.get('Referer') || request.headers.get('Origin') || '';
     if (!ref) return false;
     try {
-        const host = new URL(ref).hostname.toLowerCase();
-        return host === 'picflowpro.pages.dev' || host.endsWith('.picflowpro.pages.dev') || host === 'localhost' || host === '127.0.0.1';
+        const refHost = new URL(ref).hostname.toLowerCase();
+        const reqHost = new URL(request.url).hostname.toLowerCase();
+        return refHost === reqHost
+            || refHost === 'picflowpro.pages.dev'
+            || refHost.endsWith('.picflowpro.pages.dev')
+            || refHost === 'localhost'
+            || refHost === '127.0.0.1';
     } catch {
         return false;
     }
+}
+
+function extensionFromMimeType(mimeType) {
+    const lower = String(mimeType || '').split(';')[0].trim().toLowerCase();
+    if (lower === 'image/png') return '.png';
+    if (lower === 'image/webp') return '.webp';
+    if (lower === 'image/gif') return '.gif';
+    if (lower === 'image/heic' || lower === 'image/heif') return '.heic';
+    if (lower === 'image/bmp') return '.bmp';
+    if (lower === 'image/tiff') return '.tiff';
+    return '.jpg';
+}
+
+function sanitizeDownloadFilename(rawName, fileId, mimeType = '') {
+    let cleaned = String(rawName || '')
+        .replace(/[\r\n\u0000-\u001F]/g, '')
+        .replace(/[<>:"/\\|?*]+/g, '_')
+        .trim()
+        .replace(/^\.+/, '');
+    if (!cleaned) {
+        cleaned = `anh-${String(fileId || 'photo').slice(0, 10)}`;
+    }
+    if (!/\.[a-z0-9]{2,5}$/i.test(cleaned)) {
+        cleaned += extensionFromMimeType(mimeType);
+    }
+    if (cleaned.length > 160) {
+        const dotIdx = cleaned.lastIndexOf('.');
+        const ext = dotIdx > 0 ? cleaned.slice(dotIdx) : '';
+        cleaned = cleaned.slice(0, 160 - ext.length) + ext;
+    }
+    return cleaned;
+}
+
+function buildContentDisposition(filename) {
+    const asciiFallback = String(filename || 'photo.jpg')
+        .normalize('NFKD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^\x20-\x7E]/g, '_')
+        .replace(/["\\;]/g, '_')
+        .trim() || 'photo.jpg';
+    const utf8Encoded = encodeURIComponent(filename).replace(/['()*]/g, ch => `%${ch.charCodeAt(0).toString(16).toUpperCase()}`);
+    return `attachment; filename="${asciiFallback}"; filename*=UTF-8''${utf8Encoded}`;
+}
+
+function isHtmlResponse(res) {
+    const ct = (res?.headers?.get('content-type') || '').toLowerCase();
+    return ct.includes('text/html') || ct.includes('application/xhtml');
+}
+
+function extractDriveConfirmParams(html) {
+    const confirmMatch = html.match(/name=["']confirm["'][^>]*value=["']([^"']+)["']/i)
+        || html.match(/[?&]confirm=([0-9A-Za-z_-]+)/i);
+    const uuidMatch = html.match(/name=["']uuid["'][^>]*value=["']([^"']+)["']/i)
+        || html.match(/[?&]uuid=([0-9A-Za-z_-]+)/i);
+    return {
+        confirm: confirmMatch ? confirmMatch[1] : '',
+        uuid: uuidMatch ? uuidMatch[1] : ''
+    };
+}
+
+function buildDownloadBinaryResponse(upstreamRes, rawFilename, fileId) {
+    const upstreamType = (upstreamRes.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+    const filename = sanitizeDownloadFilename(rawFilename, fileId, upstreamType);
+    const resolvedType = (upstreamType && upstreamType !== 'application/octet-stream' && upstreamType !== 'text/plain')
+        ? upstreamType
+        : guessMimeType(filename, false);
+
+    const headers = new Headers({
+        'Content-Type': resolvedType,
+        'Content-Disposition': buildContentDisposition(filename),
+        'Cache-Control': 'private, max-age=60',
+        'X-Content-Type-Options': 'nosniff'
+    });
+    const contentLength = upstreamRes.headers.get('content-length');
+    if (contentLength && /^\d+$/.test(contentLength)) {
+        headers.set('Content-Length', contentLength);
+    }
+    return new Response(upstreamRes.body, { status: 200, headers });
 }
 
 export async function onRequest(context) {
@@ -123,11 +206,107 @@ export async function onRequest(context) {
         return json({ error: { message: 'Yêu cầu xác thực hoặc truy cập từ trang PicflowPro.' } }, 401);
     }
 
+    const apiKey = (env && env.GOOGLE_API_KEY) ? String(env.GOOGLE_API_KEY).trim() : '';
+
+    if (mode === 'download') {
+        const fileId = (url.searchParams.get('file_id') || '').trim();
+        const rawFilename = (url.searchParams.get('filename') || '').trim();
+        const isNavigationRequest = (request.headers.get('Sec-Fetch-Mode') || '').toLowerCase() === 'navigate'
+            || (request.headers.get('Accept') || '').toLowerCase().includes('text/html');
+
+        const downloadError = (code, message, status = 400) => {
+            if (isNavigationRequest) {
+                const escaped = String(message || 'Không thể tải ảnh.').replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+                return new Response(
+                    `<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Không thể tải ảnh</title><style>body{font-family:system-ui,-apple-system,sans-serif;background:#161310;color:#f5f0e6;display:grid;place-items:center;min-height:100dvh;margin:0;padding:1.5rem;text-align:center}.card{max-width:420px;background:#221e1a;border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:1.5rem}h2{margin:0 0 .6rem;font-size:1.15rem}p{margin:0 0 1.2rem;color:#c7bfb3;line-height:1.55}button{background:#d4af37;color:#161310;border:0;border-radius:999px;padding:.65rem 1.4rem;font-weight:700;font-size:.95rem;cursor:pointer}</style></head><body><div class="card"><h2>Không thể tải ảnh gốc</h2><p>${escaped}</p><button type="button" onclick="history.back()">Quay lại album</button></div></body></html>`,
+                    { status, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } }
+                );
+            }
+            return driveError(code, message, status);
+        };
+
+        if (!fileId || !/^[a-zA-Z0-9_-]{5,128}$/.test(fileId)) {
+            return downloadError('INVALID_FILE_ID', 'File ID không hợp lệ.', 400);
+        }
+
+        const driveHeaders = {
+            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+            'Accept': '*/*'
+        };
+        let lastStatus = 0;
+
+        // 1. Google Drive API v3 (ảnh gốc nguyên bản) nếu có GOOGLE_API_KEY
+        if (apiKey) {
+            try {
+                const res = await fetch(
+                    `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?alt=media&supportsAllDrives=true&key=${encodeURIComponent(apiKey)}`,
+                    { headers: driveHeaders, redirect: 'follow' }
+                );
+                if (res.ok && !isHtmlResponse(res)) {
+                    return buildDownloadBinaryResponse(res, rawFilename, fileId);
+                }
+                lastStatus = res.status;
+                if (res.status === 404) {
+                    return downloadError('DRIVE_NOT_FOUND', 'Ảnh trên Google Drive đã bị xóa hoặc không còn tồn tại.', 404);
+                }
+            } catch {}
+        }
+
+        // 2. Public direct download host của Google Drive (không cần API key)
+        try {
+            const directUrl = `https://drive.usercontent.google.com/download?id=${encodeURIComponent(fileId)}&export=download&confirm=t`;
+            const res = await fetch(directUrl, { headers: driveHeaders, redirect: 'follow' });
+            if (res.ok && !isHtmlResponse(res)) {
+                return buildDownloadBinaryResponse(res, rawFilename, fileId);
+            }
+            if (res.ok && isHtmlResponse(res)) {
+                const html = await res.text().catch(() => '');
+                if (/accounts\.google\.com|ServiceLogin/i.test(res.url || '') || /You need access|Request access|Sign in to continue|Bạn cần có quyền truy cập/i.test(html)) {
+                    lastStatus = 403;
+                } else {
+                    const { confirm, uuid } = extractDriveConfirmParams(html);
+                    if (confirm || uuid) {
+                        const confirmParams = new URLSearchParams({ id: fileId, export: 'download', confirm: confirm || 't' });
+                        if (uuid) confirmParams.set('uuid', uuid);
+                        const retryRes = await fetch(
+                            `https://drive.usercontent.google.com/download?${confirmParams.toString()}`,
+                            { headers: driveHeaders, redirect: 'follow' }
+                        );
+                        if (retryRes.ok && !isHtmlResponse(retryRes)) {
+                            return buildDownloadBinaryResponse(retryRes, rawFilename, fileId);
+                        }
+                        lastStatus = retryRes.status || lastStatus;
+                    }
+                }
+            } else {
+                lastStatus = res.status || lastStatus;
+            }
+        } catch {}
+
+        // 3. Fallback CDN ảnh gốc full-res (=s0) của Google
+        try {
+            const lh3Res = await fetch(
+                `https://lh3.googleusercontent.com/d/${encodeURIComponent(fileId)}=s0`,
+                { headers: driveHeaders, redirect: 'follow' }
+            );
+            if (lh3Res.ok && !isHtmlResponse(lh3Res)) {
+                return buildDownloadBinaryResponse(lh3Res, rawFilename, fileId);
+            }
+            if (!lastStatus) lastStatus = lh3Res.status;
+        } catch {}
+
+        if (lastStatus === 404) {
+            return downloadError('DRIVE_NOT_FOUND', 'Ảnh trên Google Drive đã bị xóa hoặc không còn tồn tại.', 404);
+        }
+        if (lastStatus === 401 || lastStatus === 403) {
+            return downloadError('DRIVE_FORBIDDEN', 'Ảnh trên Google Drive đang ở chế độ riêng tư hoặc đã bị thu hồi quyền chia sẻ.', 403);
+        }
+        return downloadError('DRIVE_DOWNLOAD_FAILED', 'Không thể tải ảnh gốc từ Google Drive. Vui lòng thử lại sau.', lastStatus >= 400 ? lastStatus : 502);
+    }
+
     if (!folderId || !/^[a-zA-Z0-9_-]{5,}$/.test(folderId)) {
         return json({ error: { message: 'Folder ID không hợp lệ.' } }, 400);
     }
-
-    const apiKey = (env && env.GOOGLE_API_KEY) ? String(env.GOOGLE_API_KEY).trim() : '';
 
     if (mode === 'meta') {
         if (apiKey) {
