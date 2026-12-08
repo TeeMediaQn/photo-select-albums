@@ -3500,12 +3500,6 @@ function updateStats() {
                 showToast(okMsg, { force: true });
             } catch (error) {
                 console.warn('Tải ảnh gốc qua proxy gặp lỗi:', error);
-                const proxyUrl = getSameOriginProxyDownloadUrl(photo, filename);
-                if (proxyUrl) {
-                    triggerDirectProxyDownload(proxyUrl, filename);
-                    showToast(`⬇️ Đang tải ảnh gốc: ${filename}`, { force: true });
-                    return;
-                }
                 if (statusEl) statusEl.textContent = '❌ Không thể tải ảnh gốc. Vui lòng thử lại.';
                 showToast('❌ Không thể tải ảnh gốc. Vui lòng thử lại.', { force: true });
             } finally {
@@ -3617,30 +3611,24 @@ function updateStats() {
             session.promise.catch(() => {});
         }
 
-        async function deliverPhotoDirectly(blob, filename, proxyUrl = '') {
+        async function deliverPhotoDirectly(blob, filename) {
             const file = buildShareableImageFile(blob, filename);
             const ios = isIOSDevice();
             const inApp = isInAppMobileBrowser();
 
-            // 1. iOS Safari / WebView hỗ trợ Web Share Files: mở thẳng sheet hệ thống để chọn "Lưu hình ảnh" vào Thư viện ảnh
+            // 1. iOS Safari / trình duyệt di động hỗ trợ Web Share Files:
+            // Mở thẳng bảng lưu hệ thống (chọn "Lưu hình ảnh" vào Thư viện ảnh) mà KHÔNG chuyển trang
             if ((ios || inApp) && canShareImageFile(file)) {
                 try {
                     await navigator.share({ files: [file], title: filename });
                     return 'saved';
                 } catch (err) {
                     if (err?.name === 'AbortError') return 'cancelled';
-                    // Nếu share quá hạn user gesture hoặc trình duyệt không cho share -> tự fallback tải thẳng qua server proxy bên dưới
+                    // Fallback tải blob cục bộ ngay bên dưới (tuyệt đối không chuyển trang sang /api/drive hay drive.google.com)
                 }
             }
 
-            // 2. Trong Zalo/Messenger WebView hoặc iOS sau khi share fallback: gọi thẳng endpoint same-origin (/api/drive?mode=download)
-            // trả về Content-Disposition: attachment (KHÔNG cần app Google Drive, KHÔNG rời trang album)
-            if ((ios || inApp) && proxyUrl) {
-                window.location.assign(proxyUrl);
-                return 'saved';
-            }
-
-            // 3. Android Chrome, Samsung Internet & Desktop: lưu thẳng file gốc từ blob đã tải vào Downloads / Thư viện ảnh
+            // 2. Tải trực tiếp file gốc từ blob trong bộ nhớ — giữ nguyên trang album, không chuyển hướng
             triggerBrowserBlobDownload(blob, filename);
             return 'saved';
         }
@@ -3760,16 +3748,16 @@ function updateStats() {
                 startSinglePhotoPrefetch(session);
             }
 
-            // 1. Ảnh gốc đã pre-fetch xong -> lưu thẳng vào máy / Thư viện ảnh ngay trong cú chạm này (không qua bước trung gian)
+            // 1. Ảnh gốc đã pre-fetch xong -> lưu thẳng vào máy / Thư viện ảnh ngay trong cú chạm này và tự đóng popup
             if (session.resolvedBlob) {
                 const blob = session.resolvedBlob;
-                const outcome = await deliverPhotoDirectly(blob, session.filename, session.proxyUrl);
+                const outcome = await deliverPhotoDirectly(blob, session.filename);
+                closeDownloadConfirmModal();
                 if (outcome === 'cancelled') {
                     showToast('Đã hủy lưu ảnh.', { force: true });
                 } else {
-                    showToast(`✅ Đã lưu ảnh gốc (${formatPhotoBytes(blob.size) || 'Full'})`, { force: true });
+                    showToast(`✅ Đã tải ảnh gốc (${formatPhotoBytes(blob.size) || 'Full'})`, { force: true });
                 }
-                closeDownloadConfirmModal();
                 return;
             }
 
@@ -3784,13 +3772,13 @@ function updateStats() {
                 const blob = await session.promise;
                 if (!pendingDownloadSession || pendingDownloadSession.id !== session.id) return;
 
-                const outcome = await deliverPhotoDirectly(blob, session.filename, session.proxyUrl);
+                const outcome = await deliverPhotoDirectly(blob, session.filename);
+                closeDownloadConfirmModal();
                 if (outcome === 'cancelled') {
                     showToast('Đã hủy lưu ảnh.', { force: true });
                 } else {
-                    showToast(`✅ Đã lưu ảnh gốc (${formatPhotoBytes(blob.size) || 'Full'})`, { force: true });
+                    showToast(`✅ Đã tải ảnh gốc (${formatPhotoBytes(blob.size) || 'Full'})`, { force: true });
                 }
-                closeDownloadConfirmModal();
             } catch (error) {
                 if (!pendingDownloadSession || pendingDownloadSession.id !== session.id) return;
                 if (error?.name === 'AbortError') return;
@@ -4681,13 +4669,13 @@ function updateStats() {
             } finally {
                 if (button) button.disabled = false;
                 resetActionCounter();
-                // Trên máy tính tự đóng sau 2.2s; trên điện thoại giữ popup mở để khách bấm nút "Tải file ZIP" nếu trình duyệt chặn tự động tải.
-                if (progressModal && zipSucceeded && !isMobileDownloadBlocked()) {
+                // Tự động đóng popup ngay sau khi tải ZIP xong trên cả điện thoại và máy tính
+                if (progressModal && zipSucceeded) {
                     window.setTimeout(() => {
                         if (currentZipSession === zipDownloadSessionId) {
                             closeZipProgressModal();
                         }
-                    }, 2200);
+                    }, 1200);
                 }
             }
         }
