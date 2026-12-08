@@ -3530,8 +3530,9 @@ function updateStats() {
             pendingDownloadSession = null;
         }
 
-        function setDownloadConfirmVisualState({ mode = 'confirm', progressText = '', percent = null, errorText = '' } = {}) {
+        function setDownloadConfirmVisualState({ mode = 'confirm', progressText = '', percent = null, errorText = '', readyMessage = '' } = {}) {
             const iconWrap = document.getElementById('downloadConfirmIcon');
+            const msgEl = document.getElementById('downloadConfirmMessage');
             const progressBox = document.getElementById('downloadConfirmProgress');
             const progressTextEl = document.getElementById('downloadConfirmProgressText');
             const trackEl = document.getElementById('downloadConfirmTrack');
@@ -3547,6 +3548,9 @@ function updateStats() {
                 if (mode === 'error') {
                     iconWrap.classList.add('is-error');
                     if (sym) sym.textContent = 'error';
+                } else if (mode === 'tap-to-save') {
+                    iconWrap.classList.add('is-success');
+                    if (sym) sym.textContent = 'check_circle';
                 } else if (sym) {
                     sym.textContent = pendingDownloadSession?.photo ? 'download' : 'folder_zip';
                 }
@@ -3569,6 +3573,10 @@ function updateStats() {
                 }
                 if (proceedBtn) proceedBtn.disabled = true;
                 if (proceedLabel) proceedLabel.textContent = 'Đang lưu...';
+            } else if (mode === 'tap-to-save') {
+                if (msgEl && readyMessage) msgEl.textContent = readyMessage;
+                if (proceedBtn) proceedBtn.disabled = false;
+                if (proceedLabel) proceedLabel.textContent = 'Lưu vào Thư viện ảnh';
             } else if (mode === 'error') {
                 if (errorTextEl) errorTextEl.textContent = errorText || 'Không thể tải ảnh gốc. Vui lòng thử lại.';
                 if (proceedBtn) proceedBtn.disabled = false;
@@ -3598,6 +3606,11 @@ function updateStats() {
                             ? `Đang tải ảnh gốc... ${formatPhotoBytes(loaded)} / ${formatPhotoBytes(total)} (${percent ?? 0}%)`
                             : (loaded > 0 ? `Đang tải ảnh gốc... ${formatPhotoBytes(loaded)}` : 'Đang tải ảnh gốc...');
                         setDownloadConfirmVisualState({ mode: 'loading', progressText: label, percent });
+                    } else {
+                        const sizeEl = document.getElementById('downloadConfirmSubmeta');
+                        if (sizeEl && typeof percent === 'number' && percent > 0 && percent < 100) {
+                            sizeEl.textContent = `Đang chuẩn bị ảnh gốc... ${percent}%`;
+                        }
                     }
                 }
             }).then(blob => {
@@ -3623,7 +3636,9 @@ function updateStats() {
             const ios = isIOSDevice();
 
             // 1. CHỈ dùng Web Share Files trên iPhone/iPad (Safari) để mở bảng "Lưu hình ảnh" thẳng vào app Ảnh (Photos).
-            // KHÔNG dùng navigator.share trên Android vì Android chỉ mở hộp thoại "Chia sẻ / Mở bằng ứng dụng..." chứ không lưu vào Bộ sưu tập.
+            // Khi WiFi yếu làm quá trình tải kéo dài > 5 giây, iOS Safari hết hạn user-gesture và báo NotAllowedError:
+            // tuyệt đối KHÔNG chuyển sang mở link /api/drive (sẽ làm nhảy trang & tải lại từ đầu), mà trả về 'needs-tap'
+            // để khách chạm 1 lần trên nút "Lưu vào Thư viện ảnh" (ảnh đã sẵn trong RAM -> mở bảng lưu ngay trong 0ms).
             if (ios) {
                 const file = buildShareableImageFile(blob, filename);
                 if (canShareImageFile(file)) {
@@ -3632,12 +3647,11 @@ function updateStats() {
                         return 'saved';
                     } catch (err) {
                         if (err?.name === 'AbortError') return 'cancelled';
+                        return 'needs-tap';
                     }
                 }
-                if (proxyUrl) {
-                    triggerDirectProxyDownload(proxyUrl, filename);
-                    return 'saved';
-                }
+                triggerBrowserBlobDownload(blob, filename);
+                return 'saved';
             }
 
             // 2. Android & Desktop: ưu tiên tải trực tiếp qua endpoint HTTPS chuẩn (Content-Type ảnh đã kiểm định magic bytes + đuôi .jpg/.png)
@@ -3786,6 +3800,14 @@ function updateStats() {
             if (session.resolvedBlob) {
                 const blob = session.resolvedBlob;
                 const outcome = await deliverPhotoDirectly(blob, session.filename, session.proxyUrl);
+                if (outcome === 'needs-tap') {
+                    const sizeLabel = formatPhotoBytes(blob.size);
+                    setDownloadConfirmVisualState({
+                        mode: 'tap-to-save',
+                        readyMessage: `Ảnh gốc đã tải xong${sizeLabel ? ` (${sizeLabel})` : ''}. Chạm nút bên dưới để mở bảng Lưu vào Thư viện ảnh.`
+                    });
+                    return;
+                }
                 closeDownloadConfirmModal();
                 if (outcome === 'cancelled') {
                     showToast('Đã hủy lưu ảnh.', { force: true });
@@ -3806,6 +3828,14 @@ function updateStats() {
                 if (!pendingDownloadSession || pendingDownloadSession.id !== session.id) return;
 
                 const outcome = await deliverPhotoDirectly(blob, session.filename, session.proxyUrl);
+                if (outcome === 'needs-tap') {
+                    const sizeLabel = formatPhotoBytes(blob.size);
+                    setDownloadConfirmVisualState({
+                        mode: 'tap-to-save',
+                        readyMessage: `Ảnh gốc đã tải xong${sizeLabel ? ` (${sizeLabel})` : ''}. Do mạng tải chậm, hãy chạm 1 lần vào nút bên dưới để lưu vào Thư viện ảnh.`
+                    });
+                    return;
+                }
                 closeDownloadConfirmModal();
                 if (outcome === 'cancelled') {
                     showToast('Đã hủy lưu ảnh.', { force: true });
