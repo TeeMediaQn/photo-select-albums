@@ -20,7 +20,7 @@
     <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
     <link rel="stylesheet" href="css/picflow-brand-tokens.css">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;family=Cormorant+Garamond:wght@500;600;700&amp;family=JetBrains+Mono:wght@500&amp;family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0&amp;display=swap">
-    <link rel="stylesheet" href="css/home.css?v=20261208-dlfix1">
+    <link rel="stylesheet" href="css/home.css?v=20261208-dlfix2">
     <script src="js/theme-init.js?v=20261207-smooth2"></script>
     <style>
         .btn-icon { font-family: var(--font-icon); font-size: var(--text-md); line-height: 1; font-weight: normal; font-style: normal; font-feature-settings: "liga"; vertical-align: middle; }
@@ -680,75 +680,160 @@
         </div>
     </div>
 
-    <div class="modal" id="downloadConfirmModal" role="dialog" aria-modal="true" aria-labelledby="downloadConfirmTitle">
-        <div class="modal-content zip-setup-content">
-            <button class="auth-close" id="downloadConfirmClose" type="button" aria-label="Đóng"><span class="pf-symbol" aria-hidden="true">close</span> </button>
-            <h3 id="downloadConfirmTitle">Xác nhận tải ảnh</h3>
-            <p class="zip-setup-note" id="downloadConfirmMessage">Bạn có chắc chắn muốn tải ảnh chất lượng gốc về máy không?</p>
-            <div class="modal-buttons">
-                <button class="modal-btn-cancel" id="downloadConfirmCancelBtn" type="button">Đóng</button>
-                <button class="modal-btn-confirm" id="downloadConfirmProceedBtn" type="button">✅ Xác nhận tải</button>
+    <div class="modal pf-dl-modal" id="downloadConfirmModal" role="dialog" aria-modal="true" aria-labelledby="downloadConfirmTitle">
+        <div class="modal-content pf-dl-card">
+            <button class="pf-dl-close" id="downloadConfirmClose" type="button" aria-label="Đóng"><span class="pf-symbol" aria-hidden="true">close</span></button>
+            <div class="pf-dl-head">
+                <div class="pf-dl-icon" id="downloadConfirmIcon" aria-hidden="true"><span class="pf-symbol">download</span></div>
+                <div class="pf-dl-head-copy">
+                    <span class="pf-dl-eyebrow" id="downloadConfirmEyebrow">PicFlow · Chất lượng gốc</span>
+                    <h3 id="downloadConfirmTitle">Xác nhận tải ảnh gốc</h3>
+                </div>
+            </div>
+
+            <div class="pf-dl-preview-card" id="downloadConfirmPreviewCard" hidden>
+                <img class="pf-dl-preview-thumb" id="downloadConfirmThumb" src="" alt="" referrerpolicy="no-referrer">
+                <div class="pf-dl-preview-meta">
+                    <div class="pf-dl-preview-badges">
+                        <span class="pf-dl-badge-num" id="downloadConfirmPhotoNum">#1</span>
+                        <span class="pf-dl-badge-quality" id="downloadConfirmQuality">Ảnh gốc HD</span>
+                    </div>
+                    <strong class="pf-dl-filename" id="downloadConfirmFilename">photo.jpg</strong>
+                    <small class="pf-dl-submeta" id="downloadConfirmSubmeta">Giữ nguyên độ phân giải gốc từ Google Drive</small>
+                </div>
+            </div>
+
+            <p class="pf-dl-message" id="downloadConfirmMessage">Bạn có chắc chắn muốn tải ảnh chất lượng gốc về máy không?</p>
+
+            <div class="pf-dl-progress" id="downloadConfirmProgress" hidden>
+                <div class="pf-dl-progress-head">
+                    <span class="pf-dl-spinner" aria-hidden="true"></span>
+                    <span id="downloadConfirmProgressText">Đang tải ảnh gốc từ Google Drive...</span>
+                </div>
+                <div class="pf-dl-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="downloadConfirmTrack">
+                    <div class="pf-dl-fill" id="downloadConfirmFill"></div>
+                </div>
+            </div>
+
+            <div class="pf-dl-ready" id="downloadConfirmReady" hidden>
+                <div class="pf-dl-ready-frame">
+                    <img class="pf-dl-ready-img" id="downloadConfirmReadyImg" src="" alt="Ảnh gốc đã sẵn sàng lưu">
+                </div>
+                <div class="pf-dl-ready-tip" id="downloadConfirmReadyTip">
+                    <span class="pf-symbol" aria-hidden="true">check_circle</span>
+                    <span>Ảnh gốc đã sẵn sàng! Bấm <strong>Lưu ảnh vào máy</strong> hoặc <strong>nhấn giữ vào ảnh</strong> phía trên để lưu vào Thư viện ảnh.</span>
+                </div>
+            </div>
+
+            <div class="pf-dl-error" id="downloadConfirmError" hidden role="alert">
+                <span class="pf-symbol" aria-hidden="true">error</span>
+                <span id="downloadConfirmErrorText">Không thể tải ảnh gốc. Vui lòng thử lại.</span>
+            </div>
+
+            <div class="pf-dl-actions" id="downloadConfirmActions">
+                <button class="pf-dl-btn pf-dl-btn-secondary" id="downloadConfirmCancelBtn" type="button">Đóng</button>
+                <button class="pf-dl-btn pf-dl-btn-primary" id="downloadConfirmProceedBtn" type="button">
+                    <span class="pf-symbol" aria-hidden="true">download</span>
+                    <span id="downloadConfirmProceedLabel">Tải ảnh gốc</span>
+                </button>
+            </div>
+
+            <div class="pf-dl-ready-actions" id="downloadConfirmReadyActions" hidden>
+                <button class="pf-dl-btn pf-dl-btn-primary" id="downloadConfirmSaveNowBtn" type="button">
+                    <span class="pf-symbol" aria-hidden="true">ios_share</span>
+                    <span>Lưu ảnh vào máy</span>
+                </button>
+                <a class="pf-dl-btn pf-dl-btn-secondary" id="downloadConfirmDirectLink" href="#" download>
+                    <span class="pf-symbol" aria-hidden="true">file_download</span>
+                    <span>Tải về Tệp</span>
+                </a>
             </div>
         </div>
     </div>
 
-    <div class="modal" id="zipProgressModal" role="dialog" aria-modal="true" aria-labelledby="zipProgressTitle">
-        <div class="modal-content zip-progress-content">
-            <button class="auth-close" id="zipProgressClose" type="button" aria-label="Đóng"><span class="pf-symbol" aria-hidden="true">close</span> </button>
-            <div class="zip-progress-icon">📁</div>
-            <h3 id="zipProgressTitle">Đang đóng gói ảnh yêu thích</h3>
-            <p class="zip-progress-status" id="zipProgressStatus">Đang bắt đầu...</p>
-            <p class="zip-progress-warning" id="zipProgressWarning">Ảnh sẽ được đóng gói thành một file ZIP và giữ nguyên tên file gốc.</p>
-            <div class="zip-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="zipProgressTrack">
-                <div class="zip-progress-fill" id="zipProgressFill"></div>
+    <div class="modal pf-dl-modal" id="zipProgressModal" role="dialog" aria-modal="true" aria-labelledby="zipProgressTitle">
+        <div class="modal-content pf-dl-card pf-dl-card-center">
+            <button class="pf-dl-close" id="zipProgressClose" type="button" aria-label="Đóng"><span class="pf-symbol" aria-hidden="true">close</span></button>
+            <div class="pf-dl-icon pf-dl-icon-lg" id="zipProgressIcon" aria-hidden="true"><span class="pf-symbol">folder_zip</span></div>
+            <span class="pf-dl-eyebrow">PicFlow · Đóng gói album</span>
+            <h3 id="zipProgressTitle">Đang đóng gói ảnh</h3>
+            <p class="pf-dl-message" id="zipProgressStatus">Đang bắt đầu...</p>
+            <div class="pf-dl-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="zipProgressTrack">
+                <div class="pf-dl-fill" id="zipProgressFill"></div>
             </div>
-            <div class="zip-progress-percent" id="zipProgressPercent">0%</div>
-            <div class="modal-buttons" style="margin-top: 0.9rem;">
-                <button class="modal-btn-cancel" id="zipProgressCloseBtn" type="button">Đóng</button>
-            </div>
-        </div>
-    </div>
-
-    <div class="modal" id="mobileDownloadNoticeModal" role="dialog" aria-modal="true" aria-labelledby="mobileDownloadNoticeTitle">
-        <div class="modal-content">
-            <button class="auth-close" id="mobileDownloadNoticeTopClose" type="button" aria-label="Đóng"><span class="pf-symbol" aria-hidden="true">close</span> </button>
-            <h3 id="mobileDownloadNoticeTitle" style="margin-bottom:0.7rem;color:var(--primary);">Tải toàn album trên máy tính</h3>
-            <p style="color:var(--secondary);line-height:1.55;">Trên điện thoại, bạn vẫn có thể tải từng ảnh đang xem. Tải toàn bộ album hiện chỉ hỗ trợ trên máy tính.</p>
-            <div class="modal-buttons">
-                <button class="modal-btn-confirm" id="mobileDownloadNoticeClose" type="button">Đã hiểu</button>
+            <div class="pf-dl-percent" id="zipProgressPercent">0%</div>
+            <p class="pf-dl-note" id="zipProgressWarning">Ảnh gốc và cấu trúc thư mục con sẽ được giữ nguyên trong một file ZIP.</p>
+            <div class="pf-dl-actions">
+                <button class="pf-dl-btn pf-dl-btn-secondary" id="zipProgressCloseBtn" type="button">Đóng</button>
+                <a class="pf-dl-btn pf-dl-btn-primary" id="zipProgressManualBtn" href="#" download hidden>
+                    <span class="pf-symbol" aria-hidden="true">download</span>
+                    <span>Tải file ZIP</span>
+                </a>
             </div>
         </div>
     </div>
 
-    <div class="modal" id="albumFolderDownloadModal" role="dialog" aria-modal="true" aria-labelledby="albumFolderDownloadTitle">
-        <div class="modal-content zip-setup-content">
-            <button class="auth-close" id="albumFolderDownloadClose" type="button" aria-label="Đóng"><span class="pf-symbol" aria-hidden="true">close</span> </button>
-            <h3 id="albumFolderDownloadTitle">Chọn thư mục con cần tải</h3>
-            <p class="zip-setup-note">Ảnh ở thư mục album luôn được thêm vào ZIP. Chọn một thư mục cha để bao gồm cả các thư mục con bên trong.</p>
+    <div class="modal pf-dl-modal" id="mobileDownloadNoticeModal" role="dialog" aria-modal="true" aria-labelledby="mobileDownloadNoticeTitle">
+        <div class="modal-content pf-dl-card">
+            <button class="pf-dl-close" id="mobileDownloadNoticeTopClose" type="button" aria-label="Đóng"><span class="pf-symbol" aria-hidden="true">close</span></button>
+            <div class="pf-dl-head">
+                <div class="pf-dl-icon" aria-hidden="true"><span class="pf-symbol">devices</span></div>
+                <div class="pf-dl-head-copy">
+                    <span class="pf-dl-eyebrow">PicFlow · Lưu ý thiết bị</span>
+                    <h3 id="mobileDownloadNoticeTitle">Tải album trên điện thoại</h3>
+                </div>
+            </div>
+            <p class="pf-dl-message">Bạn có thể tải từng ảnh hoặc đóng gói ZIP các ảnh đã chọn ngay trên điện thoại. Với album rất lớn, nên tải trên máy tính để ổn định hơn.</p>
+            <div class="pf-dl-actions pf-dl-actions-single">
+                <button class="pf-dl-btn pf-dl-btn-primary" id="mobileDownloadNoticeClose" type="button">Đã hiểu</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal pf-dl-modal" id="albumFolderDownloadModal" role="dialog" aria-modal="true" aria-labelledby="albumFolderDownloadTitle">
+        <div class="modal-content pf-dl-card">
+            <button class="pf-dl-close" id="albumFolderDownloadClose" type="button" aria-label="Đóng"><span class="pf-symbol" aria-hidden="true">close</span></button>
+            <div class="pf-dl-head">
+                <div class="pf-dl-icon" aria-hidden="true"><span class="pf-symbol">topic</span></div>
+                <div class="pf-dl-head-copy">
+                    <span class="pf-dl-eyebrow">PicFlow · Tải theo thư mục</span>
+                    <h3 id="albumFolderDownloadTitle">Chọn thư mục con cần tải</h3>
+                </div>
+            </div>
+            <p class="pf-dl-message">Ảnh ở thư mục chính luôn được thêm vào ZIP. Chọn các thư mục con bạn muốn tải kèm bên dưới.</p>
             <label class="album-folder-select-all">
                 <input id="albumFolderSelectAll" type="checkbox" checked>
                 <span>Chọn tất cả thư mục con</span>
             </label>
             <div class="album-folder-list" id="albumFolderList"></div>
             <p class="album-folder-selection-status" id="albumFolderSelectionStatus" role="status"></p>
-            <div class="modal-buttons">
-                <button class="modal-btn-cancel" id="albumFolderDownloadCancel" type="button">Hủy</button>
-                <button class="modal-btn-confirm" id="albumFolderDownloadStart" type="button">Đóng gói và tải ZIP</button>
+            <div class="pf-dl-actions">
+                <button class="pf-dl-btn pf-dl-btn-secondary" id="albumFolderDownloadCancel" type="button">Hủy</button>
+                <button class="pf-dl-btn pf-dl-btn-primary" id="albumFolderDownloadStart" type="button">
+                    <span class="pf-symbol" aria-hidden="true">folder_zip</span>
+                    <span>Đóng gói &amp; Tải ZIP</span>
+                </button>
             </div>
         </div>
     </div>
 
-    <div class="modal" id="zipSetupModal" role="dialog" aria-modal="true" aria-labelledby="zipSetupTitle">
-        <div class="modal-content zip-setup-content">
-            <button class="auth-close" id="zipSetupClose" type="button" aria-label="Đóng"><span class="pf-symbol" aria-hidden="true">close</span> </button>
-            <h3 id="zipSetupTitle">Xác nhận tải ảnh yêu thích</h3>
-            
-            <p class="zip-setup-note">Hệ thống sẽ đóng gói toàn bộ ảnh đã chọn thành một file ZIP rồi tải vào Downloads mặc định của trình duyệt.</p>
-            <p class="zip-setup-warning">Lưu ý: Ảnh được tải trực tiếp từ Google Drive, là ảnh gốc.</p>
-            
-            <div class="modal-buttons">
-                <button class="modal-btn-cancel" id="zipSetupCancel" type="button">Đóng</button>
-                <button class="modal-btn-confirm" id="zipSetupStart" type="button">✅ Xác nhận tải ZIP</button>
+    <div class="modal pf-dl-modal" id="zipSetupModal" role="dialog" aria-modal="true" aria-labelledby="zipSetupTitle">
+        <div class="modal-content pf-dl-card">
+            <button class="pf-dl-close" id="zipSetupClose" type="button" aria-label="Đóng"><span class="pf-symbol" aria-hidden="true">close</span></button>
+            <div class="pf-dl-head">
+                <div class="pf-dl-icon" aria-hidden="true"><span class="pf-symbol">folder_zip</span></div>
+                <div class="pf-dl-head-copy">
+                    <span class="pf-dl-eyebrow">PicFlow · Ảnh yêu thích</span>
+                    <h3 id="zipSetupTitle">Xác nhận tải ảnh đã chọn</h3>
+                </div>
+            </div>
+            <p class="pf-dl-message">Hệ thống sẽ đóng gói toàn bộ ảnh đã thả tim thành một file ZIP (giữ nguyên chất lượng gốc từ Google Drive).</p>
+            <div class="pf-dl-actions">
+                <button class="pf-dl-btn pf-dl-btn-secondary" id="zipSetupCancel" type="button">Đóng</button>
+                <button class="pf-dl-btn pf-dl-btn-primary" id="zipSetupStart" type="button">
+                    <span class="pf-symbol" aria-hidden="true">download</span>
+                    <span>Xác nhận tải ZIP</span>
+                </button>
             </div>
         </div>
     </div>
@@ -826,9 +911,9 @@
         </div>
     </div>
 
-    <script src="js/api.js?v=20261208-dlfix1"></script>
+    <script src="js/api.js?v=20261208-dlfix2"></script>
     <script src="js/local-filter.js?v=20261129k"></script>
-    <script src="photowedding/index.js?v=20261208-dlfix1"></script>
+    <script src="photowedding/index.js?v=20261208-dlfix2"></script>
     <script src="js/portfolio-setup.js?v=20261202-shared-r2"></script>
 </body>
 </html>

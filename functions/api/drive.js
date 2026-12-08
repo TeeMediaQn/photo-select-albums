@@ -52,6 +52,16 @@ function parseEmbeddedFolderHtml(html) {
 
 import { extractSessionToken, getJwtSecret, verifyAccountSession } from './_security.js';
 
+function isAllowedDriveHost(host, reqHost = '') {
+    const clean = String(host || '').toLowerCase();
+    if (!clean) return false;
+    return clean === String(reqHost || '').toLowerCase()
+        || clean === 'picflowpro.pages.dev'
+        || clean.endsWith('.picflowpro.pages.dev')
+        || clean === 'localhost'
+        || clean === '127.0.0.1';
+}
+
 function isTrustedDriveCaller(request) {
     const fetchSite = (request.headers.get('Sec-Fetch-Site') || '').toLowerCase();
     if (fetchSite === 'same-origin') return true;
@@ -60,14 +70,28 @@ function isTrustedDriveCaller(request) {
     try {
         const refHost = new URL(ref).hostname.toLowerCase();
         const reqHost = new URL(request.url).hostname.toLowerCase();
-        return refHost === reqHost
-            || refHost === 'picflowpro.pages.dev'
-            || refHost.endsWith('.picflowpro.pages.dev')
-            || refHost === 'localhost'
-            || refHost === '127.0.0.1';
+        return isAllowedDriveHost(refHost, reqHost);
     } catch {
         return false;
     }
+}
+
+function isExplicitCrossSiteRequest(request) {
+    const fetchSite = (request.headers.get('Sec-Fetch-Site') || '').toLowerCase();
+    if (fetchSite === 'cross-site') return true;
+    let reqHost = '';
+    try { reqHost = new URL(request.url).hostname.toLowerCase(); } catch {}
+    for (const headerName of ['Origin', 'Referer']) {
+        const val = request.headers.get(headerName) || '';
+        if (!val) continue;
+        try {
+            const host = new URL(val).hostname.toLowerCase();
+            if (!isAllowedDriveHost(host, reqHost)) return true;
+        } catch {
+            return true;
+        }
+    }
+    return false;
 }
 
 function extensionFromMimeType(mimeType) {
@@ -101,7 +125,7 @@ function sanitizeDownloadFilename(rawName, fileId, mimeType = '') {
     return cleaned;
 }
 
-function buildContentDisposition(filename) {
+function buildContentDisposition(filename, inline = false) {
     const asciiFallback = String(filename || 'photo.jpg')
         .normalize('NFKD')
         .replace(/[\u0300-\u036f]/g, '')
@@ -109,7 +133,8 @@ function buildContentDisposition(filename) {
         .replace(/["\\;]/g, '_')
         .trim() || 'photo.jpg';
     const utf8Encoded = encodeURIComponent(filename).replace(/['()*]/g, ch => `%${ch.charCodeAt(0).toString(16).toUpperCase()}`);
-    return `attachment; filename="${asciiFallback}"; filename*=UTF-8''${utf8Encoded}`;
+    const dispositionType = inline ? 'inline' : 'attachment';
+    return `${dispositionType}; filename="${asciiFallback}"; filename*=UTF-8''${utf8Encoded}`;
 }
 
 function isHtmlResponse(res) {
@@ -128,7 +153,7 @@ function extractDriveConfirmParams(html) {
     };
 }
 
-function buildDownloadBinaryResponse(upstreamRes, rawFilename, fileId) {
+function buildDownloadBinaryResponse(upstreamRes, rawFilename, fileId, inline = false) {
     const upstreamType = (upstreamRes.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
     const filename = sanitizeDownloadFilename(rawFilename, fileId, upstreamType);
     const resolvedType = (upstreamType && upstreamType !== 'application/octet-stream' && upstreamType !== 'text/plain')
@@ -137,7 +162,7 @@ function buildDownloadBinaryResponse(upstreamRes, rawFilename, fileId) {
 
     const headers = new Headers({
         'Content-Type': resolvedType,
-        'Content-Disposition': buildContentDisposition(filename),
+        'Content-Disposition': buildContentDisposition(filename, inline),
         'Cache-Control': 'private, max-age=60',
         'X-Content-Type-Options': 'nosniff'
     });
@@ -202,15 +227,18 @@ export async function onRequest(context) {
         }
     } catch {}
 
-    if (!hasSession && !isTrustedDriveCaller(request)) {
-        return json({ error: { message: 'Yêu cầu xác thực hoặc truy cập từ trang PicflowPro.' } }, 401);
-    }
-
     const apiKey = (env && env.GOOGLE_API_KEY) ? String(env.GOOGLE_API_KEY).trim() : '';
 
     if (mode === 'download') {
+        // Chỉ chặn request cross-site từ tên miền ngoài; cho phép trình quản lý tải xuống gốc của iOS/Android
+        // (vốn thường lược bỏ Referer/Sec-Fetch-Site khi tải file attachment).
+        if (!hasSession && isExplicitCrossSiteRequest(request)) {
+            return json({ error: { message: 'Yêu cầu xác thực hoặc truy cập từ trang PicflowPro.' } }, 401);
+        }
+
         const fileId = (url.searchParams.get('file_id') || '').trim();
         const rawFilename = (url.searchParams.get('filename') || '').trim();
+        const inlineMode = url.searchParams.get('inline') === '1';
         const isNavigationRequest = (request.headers.get('Sec-Fetch-Mode') || '').toLowerCase() === 'navigate'
             || (request.headers.get('Accept') || '').toLowerCase().includes('text/html');
 
@@ -243,7 +271,7 @@ export async function onRequest(context) {
                     { headers: driveHeaders, redirect: 'follow' }
                 );
                 if (res.ok && !isHtmlResponse(res)) {
-                    return buildDownloadBinaryResponse(res, rawFilename, fileId);
+                    return buildDownloadBinaryResponse(res, rawFilename, fileId, inlineMode);
                 }
                 lastStatus = res.status;
                 if (res.status === 404) {
@@ -257,7 +285,7 @@ export async function onRequest(context) {
             const directUrl = `https://drive.usercontent.google.com/download?id=${encodeURIComponent(fileId)}&export=download&confirm=t`;
             const res = await fetch(directUrl, { headers: driveHeaders, redirect: 'follow' });
             if (res.ok && !isHtmlResponse(res)) {
-                return buildDownloadBinaryResponse(res, rawFilename, fileId);
+                return buildDownloadBinaryResponse(res, rawFilename, fileId, inlineMode);
             }
             if (res.ok && isHtmlResponse(res)) {
                 const html = await res.text().catch(() => '');
@@ -273,7 +301,7 @@ export async function onRequest(context) {
                             { headers: driveHeaders, redirect: 'follow' }
                         );
                         if (retryRes.ok && !isHtmlResponse(retryRes)) {
-                            return buildDownloadBinaryResponse(retryRes, rawFilename, fileId);
+                            return buildDownloadBinaryResponse(retryRes, rawFilename, fileId, inlineMode);
                         }
                         lastStatus = retryRes.status || lastStatus;
                     }
@@ -283,14 +311,26 @@ export async function onRequest(context) {
             }
         } catch {}
 
-        // 3. Fallback CDN ảnh gốc full-res (=s0) của Google
+        // 3. Fallback uc?export=download (đề phòng drive.usercontent.google.com chặn tạm)
+        try {
+            const ucRes = await fetch(
+                `https://drive.google.com/uc?export=download&confirm=t&id=${encodeURIComponent(fileId)}`,
+                { headers: driveHeaders, redirect: 'follow' }
+            );
+            if (ucRes.ok && !isHtmlResponse(ucRes)) {
+                return buildDownloadBinaryResponse(ucRes, rawFilename, fileId, inlineMode);
+            }
+            if (!lastStatus) lastStatus = ucRes.status;
+        } catch {}
+
+        // 4. Fallback CDN ảnh gốc full-res (=s0) của Google
         try {
             const lh3Res = await fetch(
                 `https://lh3.googleusercontent.com/d/${encodeURIComponent(fileId)}=s0`,
                 { headers: driveHeaders, redirect: 'follow' }
             );
             if (lh3Res.ok && !isHtmlResponse(lh3Res)) {
-                return buildDownloadBinaryResponse(lh3Res, rawFilename, fileId);
+                return buildDownloadBinaryResponse(lh3Res, rawFilename, fileId, inlineMode);
             }
             if (!lastStatus) lastStatus = lh3Res.status;
         } catch {}
@@ -302,6 +342,10 @@ export async function onRequest(context) {
             return downloadError('DRIVE_FORBIDDEN', 'Ảnh trên Google Drive đang ở chế độ riêng tư hoặc đã bị thu hồi quyền chia sẻ.', 403);
         }
         return downloadError('DRIVE_DOWNLOAD_FAILED', 'Không thể tải ảnh gốc từ Google Drive. Vui lòng thử lại sau.', lastStatus >= 400 ? lastStatus : 502);
+    }
+
+    if (!hasSession && !isTrustedDriveCaller(request)) {
+        return json({ error: { message: 'Yêu cầu xác thực hoặc truy cập từ trang PicflowPro.' } }, 401);
     }
 
     if (!folderId || !/^[a-zA-Z0-9_-]{5,}$/.test(folderId)) {
