@@ -563,8 +563,26 @@
             document.getElementById('albumFolderDownloadClose')?.addEventListener('click', closeAlbumFolderDownloadChooser);
             document.getElementById('albumFolderDownloadCancel').addEventListener('click', closeAlbumFolderDownloadChooser);
             document.getElementById('albumFolderDownloadStart').addEventListener('click', startAlbumFolderDownload);
-            document.getElementById('zipProgressClose')?.addEventListener('click', closeZipProgressModal);
+            document.getElementById('zipProgressClose')?.addEventListener('click', handleZipModalDismiss);
             document.getElementById('zipProgressCloseBtn')?.addEventListener('click', closeZipProgressModal);
+            document.getElementById('zipProgressMinimizeBtn')?.addEventListener('click', minimizeZipProgressToBackground);
+            document.getElementById('zipProgressModal')?.addEventListener('click', event => {
+                if (event.target.id === 'zipProgressModal') handleZipModalDismiss();
+            });
+            document.getElementById('zipDockExpandBtn')?.addEventListener('click', event => {
+                event.stopPropagation();
+                expandZipProgressFromBackground();
+            });
+            document.getElementById('zipDockCancelBtn')?.addEventListener('click', event => {
+                event.stopPropagation();
+                closeZipProgressModal();
+            });
+            document.getElementById('zipBackgroundDock')?.addEventListener('click', expandZipProgressFromBackground);
+            window.addEventListener('beforeunload', event => {
+                if (!zipDownloadInProgress) return;
+                event.preventDefault();
+                event.returnValue = '';
+            });
             document.getElementById('downloadConfirmClose')?.addEventListener('click', closeDownloadConfirmModal);
             document.getElementById('downloadConfirmCancelBtn')?.addEventListener('click', closeDownloadConfirmModal);
             document.getElementById('downloadConfirmProceedBtn')?.addEventListener('click', proceedConfirmedDownload);
@@ -3894,8 +3912,38 @@ function updateStats() {
             }
         }
 
+        let zipDownloadInProgress = false;
+        let zipRunningInBackground = false;
+
+        function minimizeZipProgressToBackground() {
+            if (!zipDownloadInProgress || isMobileDownloadBlocked()) return;
+            zipRunningInBackground = true;
+            document.getElementById('zipProgressModal')?.classList.remove('active');
+            const dock = document.getElementById('zipBackgroundDock');
+            if (dock) dock.hidden = false;
+            showToast('📦 Đang đóng gói ZIP chạy nền — bạn có thể tiếp tục xem ảnh.', { force: true });
+        }
+
+        function expandZipProgressFromBackground() {
+            zipRunningInBackground = false;
+            const dock = document.getElementById('zipBackgroundDock');
+            if (dock) dock.hidden = true;
+            document.getElementById('zipProgressModal')?.classList.add('active');
+        }
+
+        function handleZipModalDismiss() {
+            if (zipDownloadInProgress && !isMobileDownloadBlocked()) {
+                minimizeZipProgressToBackground();
+                return;
+            }
+            closeZipProgressModal();
+        }
+
         function closeZipProgressModal() {
+            const wasRunning = zipDownloadInProgress;
             zipDownloadSessionId += 1;
+            zipDownloadInProgress = false;
+            zipRunningInBackground = false;
             if (activeZipBlobUrl) {
                 try { URL.revokeObjectURL(activeZipBlobUrl); } catch {}
                 activeZipBlobUrl = '';
@@ -3905,9 +3953,18 @@ function updateStats() {
                 manualBtn.hidden = true;
                 manualBtn.href = '#';
             }
+            const minBtn = document.getElementById('zipProgressMinimizeBtn');
+            if (minBtn) minBtn.hidden = true;
+            const closeBtn = document.getElementById('zipProgressCloseBtn');
+            if (closeBtn) closeBtn.textContent = 'Đóng';
+            const dock = document.getElementById('zipBackgroundDock');
+            if (dock) dock.hidden = true;
             document.getElementById('zipProgressModal')?.classList.remove('active');
             const btn = document.getElementById('toolbarZipBtn');
             if (btn) btn.disabled = false;
+            if (wasRunning) {
+                showToast('Đã hủy đóng gói ZIP.', { force: true });
+            }
         }
 
         function downloadCurrentLightboxPhoto() {
@@ -4612,20 +4669,42 @@ function updateStats() {
 
         async function downloadSelectedPhotosAsZip(selected) {
             if (!selected.length) return;
+            if (zipDownloadInProgress) {
+                expandZipProgressFromBackground();
+                showToast('⏳ Đang có một tiến trình đóng gói ZIP đang chạy.', { force: true });
+                return;
+            }
 
             const currentZipSession = ++zipDownloadSessionId;
+            zipDownloadInProgress = true;
+            zipRunningInBackground = false;
+            const isDesktop = !isMobileDownloadBlocked();
             const button = document.getElementById('toolbarZipBtn');
             const progressModal = document.getElementById('zipProgressModal');
             const zipIconWrap = document.getElementById('zipProgressIcon');
             const manualZipBtn = document.getElementById('zipProgressManualBtn');
+            const minimizeBtn = document.getElementById('zipProgressMinimizeBtn');
+            const closeBtn = document.getElementById('zipProgressCloseBtn');
+            const dock = document.getElementById('zipBackgroundDock');
+            const dockIcon = document.getElementById('zipDockIcon');
+            const dockTitle = document.getElementById('zipDockTitle');
+
             if (activeZipBlobUrl) {
                 try { URL.revokeObjectURL(activeZipBlobUrl); } catch {}
                 activeZipBlobUrl = '';
+            }
+            if (dock) dock.hidden = true;
+            if (dockIcon) {
+                dockIcon.classList.remove('is-success', 'is-error');
+                const dSym = dockIcon.querySelector('.pf-symbol');
+                if (dSym) dSym.textContent = 'folder_zip';
             }
             if (manualZipBtn) {
                 manualZipBtn.hidden = true;
                 manualZipBtn.href = '#';
             }
+            if (minimizeBtn) minimizeBtn.hidden = !isDesktop;
+            if (closeBtn) closeBtn.textContent = 'Hủy tải';
             if (zipIconWrap) {
                 zipIconWrap.classList.remove('is-success', 'is-error');
                 const sym = zipIconWrap.querySelector('.pf-symbol');
@@ -4634,7 +4713,10 @@ function updateStats() {
             const albumName = (document.getElementById('customerAlbumTitle')?.textContent || CONFIG.ALBUM_NAME || '').trim() || 'album';
             const archiveName = `${sanitizeZipEntrySegment(albumName, 'album')}.zip`;
             document.getElementById('zipProgressTitle').textContent = 'Đang đóng gói ảnh';
-            document.getElementById('zipProgressWarning').textContent = 'Ảnh gốc và cấu trúc thư mục con sẽ được giữ nguyên trong một file ZIP.';
+            if (dockTitle) dockTitle.textContent = `Đang nén ${selected.length} ảnh`;
+            document.getElementById('zipProgressWarning').textContent = isDesktop
+                ? 'Ảnh gốc và cấu trúc thư mục con sẽ được giữ nguyên. Bạn có thể bấm "Thu nhỏ chạy nền" để tiếp tục xem album.'
+                : 'Ảnh gốc và cấu trúc thư mục con sẽ được giữ nguyên trong một file ZIP.';
             if (button) button.disabled = true;
             if (progressModal) progressModal.classList.add('active');
             updateZipProgress(0, 'Đang chuẩn bị đóng gói ảnh...');
@@ -4755,11 +4837,20 @@ function updateStats() {
                 link.click();
                 window.setTimeout(() => link.remove(), 4000);
                 zipSucceeded = true;
+                zipDownloadInProgress = false;
+                if (minimizeBtn) minimizeBtn.hidden = true;
+                if (closeBtn) closeBtn.textContent = 'Đóng';
                 if (zipIconWrap) {
                     zipIconWrap.classList.add('is-success');
                     const sym = zipIconWrap.querySelector('.pf-symbol');
                     if (sym) sym.textContent = 'check_circle';
                 }
+                if (dockIcon) {
+                    dockIcon.classList.add('is-success');
+                    const dSym = dockIcon.querySelector('.pf-symbol');
+                    if (dSym) dSym.textContent = 'check_circle';
+                }
+                if (dockTitle) dockTitle.textContent = 'Đã tải xong ZIP';
                 document.getElementById('zipProgressTitle').textContent = 'Đóng gói hoàn tất';
                 updateZipProgress(100, `Đã sẵn sàng ${archiveName} (${formatPhotoBytes(archive.size) || 'ZIP'})`);
                 if (manualZipBtn) {
@@ -4770,24 +4861,40 @@ function updateStats() {
                 showToast(`✅ Đã tải file ${archiveName}`, { force: true });
             } catch (error) {
                 console.error(error);
+                zipDownloadInProgress = false;
+                if (minimizeBtn) minimizeBtn.hidden = true;
+                if (closeBtn) closeBtn.textContent = 'Đóng';
                 if (zipIconWrap) {
                     zipIconWrap.classList.add('is-error');
                     const sym = zipIconWrap.querySelector('.pf-symbol');
                     if (sym) sym.textContent = 'error';
                 }
+                if (dockIcon) {
+                    dockIcon.classList.add('is-error');
+                    const dSym = dockIcon.querySelector('.pf-symbol');
+                    if (dSym) dSym.textContent = 'error';
+                }
+                if (dockTitle) dockTitle.textContent = 'Lỗi đóng gói ZIP';
                 document.getElementById('zipProgressTitle').textContent = 'Không thể đóng gói ZIP';
                 document.getElementById('zipProgressStatus').textContent = error.message || 'Đã xảy ra lỗi không xác định.';
+                if (zipRunningInBackground) {
+                    expandZipProgressFromBackground();
+                }
                 showToast(`❌ Không thể tải ZIP: ${error.message || 'vui lòng thử lại'}`, { force: true });
             } finally {
+                if (currentZipSession === zipDownloadSessionId) {
+                    zipDownloadInProgress = false;
+                }
                 if (button) button.disabled = false;
                 resetActionCounter();
-                // Tự động đóng popup ngay sau khi tải ZIP xong trên cả điện thoại và máy tính
-                if (progressModal && zipSucceeded) {
+                // Tự động đóng popup / thanh chạy nền sau khi tải ZIP xong
+                if (zipSucceeded) {
+                    const closeDelay = zipRunningInBackground ? 2800 : 1400;
                     window.setTimeout(() => {
                         if (currentZipSession === zipDownloadSessionId) {
                             closeZipProgressModal();
                         }
-                    }, 1200);
+                    }, closeDelay);
                 }
             }
         }
@@ -4912,6 +5019,10 @@ function updateStats() {
             document.getElementById('zipProgressPercent').textContent = `${progress}%`;
             document.getElementById('zipProgressStatus').textContent = status;
             document.getElementById('zipProgressTrack').setAttribute('aria-valuenow', progress);
+            const dockFill = document.getElementById('zipDockFill');
+            const dockStatus = document.getElementById('zipDockStatus');
+            if (dockFill) dockFill.style.width = `${progress}%`;
+            if (dockStatus) dockStatus.textContent = `${progress}% · ${status}`;
         }
 
         function showToast(msg, { force = false } = {}) {

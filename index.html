@@ -20,7 +20,7 @@
     <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
     <link rel="stylesheet" href="css/picflow-brand-tokens.css">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;family=Cormorant+Garamond:wght@500;600;700&amp;family=JetBrains+Mono:wght@500&amp;family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0&amp;display=swap">
-    <link rel="stylesheet" href="css/home.css?v=20261208-dlfix2">
+    <link rel="stylesheet" href="css/home.css?v=20261211-bgzip1">
     <script src="js/theme-init.js?v=20261207-smooth2"></script>
     <style>
         .btn-icon { font-family: var(--font-icon); font-size: var(--text-md); line-height: 1; font-weight: normal; font-style: normal; font-feature-settings: "liga"; vertical-align: middle; }
@@ -744,11 +744,38 @@
             <p class="pf-dl-note" id="zipProgressWarning">Ảnh gốc và cấu trúc thư mục con sẽ được giữ nguyên trong một file ZIP.</p>
             <div class="pf-dl-actions">
                 <button class="pf-dl-btn pf-dl-btn-secondary" id="zipProgressCloseBtn" type="button">Đóng</button>
+                <button class="pf-dl-btn pf-dl-btn-primary" id="zipProgressMinimizeBtn" type="button" hidden>
+                    <span class="pf-symbol" aria-hidden="true">picture_in_picture_alt</span>
+                    <span>Thu nhỏ chạy nền</span>
+                </button>
                 <a class="pf-dl-btn pf-dl-btn-primary" id="zipProgressManualBtn" href="#" download hidden>
                     <span class="pf-symbol" aria-hidden="true">download</span>
                     <span>Tải file ZIP</span>
                 </a>
             </div>
+        </div>
+    </div>
+
+    <div class="pf-zip-dock" id="zipBackgroundDock" role="status" aria-live="polite" hidden>
+        <div class="pf-zip-dock-top">
+            <div class="pf-zip-dock-icon" id="zipDockIcon" aria-hidden="true">
+                <span class="pf-symbol">folder_zip</span>
+            </div>
+            <div class="pf-zip-dock-info">
+                <strong id="zipDockTitle">Đang đóng gói ZIP</strong>
+                <small id="zipDockStatus">0% · Đang chuẩn bị...</small>
+            </div>
+            <div class="pf-zip-dock-actions">
+                <button class="pf-zip-dock-btn" id="zipDockExpandBtn" type="button" title="Mở rộng tiến trình" aria-label="Mở rộng tiến trình">
+                    <span class="pf-symbol" aria-hidden="true">open_in_full</span>
+                </button>
+                <button class="pf-zip-dock-btn is-danger" id="zipDockCancelBtn" type="button" title="Hủy tải ZIP" aria-label="Hủy tải ZIP">
+                    <span class="pf-symbol" aria-hidden="true">close</span>
+                </button>
+            </div>
+        </div>
+        <div class="pf-zip-dock-track">
+            <div class="pf-zip-dock-fill" id="zipDockFill"></div>
         </div>
     </div>
 
@@ -890,9 +917,9 @@
         </div>
     </div>
 
-    <script src="js/api.js?v=20261211-streamfix1"></script>
+    <script src="js/api.js?v=20261211-bgzip1"></script>
     <script src="js/local-filter.js?v=20261129k"></script>
-    <script src="photowedding/index.js?v=20261211-streamfix1"></script>
+    <script src="photowedding/index.js?v=20261211-bgzip1"></script>
     <script src="js/portfolio-setup.js?v=20261202-shared-r2"></script>
 </body>
 </html>
