@@ -2665,6 +2665,51 @@
         return `${CONFIG.endpoint}?drive_proxy=download&file_id=${encodeURIComponent(fileId)}${filenameQuery}`;
     }
 
+    async function verifyDownloadedBlobIntegrity(blob, expectedLength = 0, filename = '') {
+        if (!blob || blob.size === 0) {
+            const err = new Error('Tệp ảnh tải về bị rỗng.');
+            err.status = 502;
+            throw err;
+        }
+        if (blob.type && /text\/html/i.test(blob.type)) {
+            const err = new Error('Google Drive trả về trang xác nhận thay vì tệp ảnh gốc.');
+            err.status = 502;
+            throw err;
+        }
+        if (expectedLength > 0 && blob.size < expectedLength) {
+            const err = new Error(`Ảnh tải thiếu dữ liệu (${blob.size}/${expectedLength} bytes).`);
+            err.status = 502;
+            throw err;
+        }
+        const isJpeg = (blob.type && blob.type.toLowerCase().includes('jpeg')) || /\.jpe?g$/i.test(String(filename || ''));
+        if (isJpeg && expectedLength === 0 && blob.size > 4096) {
+            const tail = new Uint8Array(await blob.slice(Math.max(0, blob.size - 8192)).arrayBuffer());
+            let hasEoi = false;
+            for (let i = tail.length - 2; i >= 0; i -= 1) {
+                if (tail[i] === 0xff && tail[i + 1] === 0xd9) {
+                    hasEoi = true;
+                    break;
+                }
+            }
+            if (!hasEoi) {
+                let hasMp4 = false;
+                for (let i = 0; i <= tail.length - 4; i += 1) {
+                    if ((tail[i] === 0x66 && tail[i + 1] === 0x74 && tail[i + 2] === 0x79 && tail[i + 3] === 0x70)
+                        || (tail[i] === 0x6d && tail[i + 1] === 0x6f && tail[i + 2] === 0x6f && tail[i + 3] === 0x76)) {
+                        hasMp4 = true;
+                        break;
+                    }
+                }
+                if (!hasMp4) {
+                    const err = new Error('Ảnh JPEG bị cắt cụt giữa chừng.');
+                    err.status = 502;
+                    throw err;
+                }
+            }
+        }
+        return blob;
+    }
+
     async function driveDownloadBlob(fileId, signal, filename = '') {
         const cleanId = String(fileId || '').trim();
         if (await ensureBackendMode()) {
@@ -2680,13 +2725,9 @@
                 const proxyUrl = `/api/drive?mode=download&file_id=${encodeURIComponent(cleanId)}${filenameQuery}`;
                 const response = await nativeFetch(proxyUrl, { cache: 'no-store', signal, credentials: 'same-origin' });
                 if (response.ok) {
+                    const expectedLength = Number(response.headers.get('content-length') || 0);
                     const blob = await response.blob();
-                    if (blob && !(blob.type && /text\/html/i.test(blob.type))) {
-                        return blob;
-                    }
-                    const err = new Error('Google Drive trả về trang xác nhận thay vì tệp ảnh gốc.');
-                    err.status = 502;
-                    throw err;
+                    return verifyDownloadedBlobIntegrity(blob, expectedLength, filename);
                 }
                 let serverMsg = '';
                 try {
@@ -2719,13 +2760,9 @@
                 err.status = response.status;
                 throw err;
             }
+            const expectedLength = Number(response.headers.get('content-length') || 0);
             const blob = await response.blob();
-            if (!blob || (blob.type && /text\/html/i.test(blob.type))) {
-                const err = new Error('Google Drive trả về trang xác nhận thay vì tệp ảnh gốc.');
-                err.status = 502;
-                throw err;
-            }
-            return blob;
+            return verifyDownloadedBlobIntegrity(blob, expectedLength, filename);
         }
         const filenameQuery = filename ? `&filename=${encodeURIComponent(filename)}` : '';
         const response = await nativeFetch(`${CONFIG.endpoint}?drive_proxy=download&file_id=${encodeURIComponent(cleanId)}${filenameQuery}`, { cache: 'no-store', signal });
@@ -2735,7 +2772,9 @@
             err.status = response.status;
             throw err;
         }
-        return response.blob();
+        const expectedLength = Number(response.headers.get('content-length') || 0);
+        const blob = await response.blob();
+        return verifyDownloadedBlobIntegrity(blob, expectedLength, filename);
     }
 
     // Intercept fetch('photowedding/app.php...') for legacy inline scripts (index.js, login, contracts, photographers) on static hosts

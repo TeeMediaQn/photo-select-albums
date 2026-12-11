@@ -131,9 +131,28 @@
             global.setTimeout(() => button.classList.remove('is-active'), 350);
         }
     });
-    document.getElementById('viewerZipProgressClose').addEventListener('click', () => {
+    document.getElementById('viewerZipProgressClose')?.addEventListener('click', () => {
+        Export.handleViewerZipDismiss();
+    });
+    document.getElementById('viewerZipCancelBtn')?.addEventListener('click', () => {
         Export.closeViewerZipProgress();
-        document.getElementById('albumViewerStatus').textContent = 'Đã hủy quá trình tải xuống.';
+    });
+    document.getElementById('viewerZipMinimizeBtn')?.addEventListener('click', () => {
+        Export.minimizeViewerZipProgress();
+    });
+    document.getElementById('viewerZipProgressModal')?.addEventListener('click', event => {
+        if (event.target.id === 'viewerZipProgressModal') Export.handleViewerZipDismiss();
+    });
+    document.getElementById('viewerZipDockExpandBtn')?.addEventListener('click', event => {
+        event.stopPropagation();
+        Export.expandViewerZipProgress();
+    });
+    document.getElementById('viewerZipDockCancelBtn')?.addEventListener('click', event => {
+        event.stopPropagation();
+        Export.closeViewerZipProgress();
+    });
+    document.getElementById('viewerZipBackgroundDock')?.addEventListener('click', () => {
+        Export.expandViewerZipProgress();
     });
     document.getElementById('viewerExportBtn').addEventListener('click', Export.openViewerExportDialog);
     document.getElementById('viewerExportCancel').addEventListener('click', Export.closeViewerExportDialog);

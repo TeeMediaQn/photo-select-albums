@@ -16,7 +16,7 @@
     <link rel="stylesheet" href="css/layout.css?v=20261201fix2">
     <link rel="stylesheet" href="css/albums.css?v=20261203toast1">
     <link rel="stylesheet" href="css/viewer.css?v=20261202lightbox1">
-    <link rel="stylesheet" href="css/modals.css?v=20261203menu3">
+    <link rel="stylesheet" href="css/modals.css?v=20261211-bgzip2">
     <link rel="stylesheet" href="css/responsive.css?v=20261202lightbox1">
     <link rel="stylesheet" href="css/redesign.css?v=20261201a">
     <link rel="stylesheet" href="css/shell.css?v=20261207-smooth2">
@@ -256,15 +256,50 @@
 
     <div class="viewer-zip-progress" id="viewerZipProgressModal" role="dialog" aria-modal="true" aria-labelledby="viewerZipProgressTitle">
         <div class="viewer-zip-progress-dialog">
-            <div class="viewer-zip-progress-header">
-                <h3 id="viewerZipProgressTitle">Đang đóng gói ảnh</h3>
-                <button class="viewer-zip-progress-close" id="viewerZipProgressClose" type="button" aria-label="Đóng hộp thoại">×</button>
-            </div>
+            <button class="viewer-zip-progress-close" id="viewerZipProgressClose" type="button" aria-label="Thu nhỏ / Đóng"><span class="pf-symbol" aria-hidden="true">close</span></button>
+            <div class="viewer-zip-icon" id="viewerZipProgressIcon" aria-hidden="true"><span class="pf-symbol">folder_zip</span></div>
+            <span class="viewer-zip-eyebrow">PicFlow · Đóng gói album</span>
+            <h3 id="viewerZipProgressTitle">Đang đóng gói ảnh</h3>
             <p class="viewer-zip-progress-status" id="viewerZipProgressStatus">Đang chuẩn bị quá trình tải xuống...</p>
-            <div class="viewer-zip-progress-bar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div class="viewer-zip-progress-bar" id="viewerZipProgressBar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
                 <span class="viewer-zip-progress-fill" id="viewerZipProgressFill"></span>
             </div>
             <div class="viewer-zip-progress-percent" id="viewerZipProgressPercent">0%</div>
+            <p class="viewer-zip-note" id="viewerZipProgressNote">Ảnh gốc chất lượng cao sẽ được đóng gói thành một file ZIP. Bạn có thể thu nhỏ chạy nền để tiếp tục quản lý album.</p>
+            <div class="viewer-zip-actions">
+                <button class="viewer-zip-btn viewer-zip-btn-secondary" id="viewerZipCancelBtn" type="button">Hủy tải</button>
+                <button class="viewer-zip-btn viewer-zip-btn-primary" id="viewerZipMinimizeBtn" type="button" hidden>
+                    <span class="pf-symbol" aria-hidden="true">picture_in_picture_alt</span>
+                    <span>Thu nhỏ chạy nền</span>
+                </button>
+                <a class="viewer-zip-btn viewer-zip-btn-primary" id="viewerZipManualBtn" href="#" download hidden>
+                    <span class="pf-symbol" aria-hidden="true">download</span>
+                    <span>Tải file ZIP</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="pf-zip-dock" id="viewerZipBackgroundDock" role="status" aria-live="polite" hidden>
+        <div class="pf-zip-dock-top">
+            <div class="pf-zip-dock-icon" id="viewerZipDockIcon" aria-hidden="true">
+                <span class="pf-symbol">folder_zip</span>
+            </div>
+            <div class="pf-zip-dock-info">
+                <strong id="viewerZipDockTitle">Đang đóng gói ZIP</strong>
+                <small id="viewerZipDockStatus">0% · Đang chuẩn bị...</small>
+            </div>
+            <div class="pf-zip-dock-actions">
+                <button class="pf-zip-dock-btn" id="viewerZipDockExpandBtn" type="button" title="Mở rộng tiến trình" aria-label="Mở rộng tiến trình">
+                    <span class="pf-symbol" aria-hidden="true">open_in_full</span>
+                </button>
+                <button class="pf-zip-dock-btn is-danger" id="viewerZipDockCancelBtn" type="button" title="Hủy tải ZIP" aria-label="Hủy tải ZIP">
+                    <span class="pf-symbol" aria-hidden="true">close</span>
+                </button>
+            </div>
+        </div>
+        <div class="pf-zip-dock-track">
+            <div class="pf-zip-dock-fill" id="viewerZipDockFill"></div>
         </div>
     </div>
 
@@ -386,7 +421,7 @@
 
     <div class="pf-toast" id="status" role="status" aria-live="polite" aria-atomic="true"></div>
 
-    <script src="js/api.js?v=20261207-smooth2"></script>
+    <script src="js/api.js?v=20261211-bgzip2"></script>
     <script src="js/state.js?v=20261203toast1"></script>
     <script src="js/theme.js?v=20261202-d1-workspace"></script>
     <script src="js/notifications.js?v=20261201sync3"></script>
@@ -394,7 +429,7 @@
     <script src="js/albums.js?v=20261203menu3"></script>
     <script src="js/viewer.js?v=20261202-shared-r2"></script>
     <script src="js/local-filter.js?v=20261129m"></script>
-    <script src="js/export.js?v=20261129m"></script>
-    <script src="js/main.js?v=20261207-smooth2"></script>
+    <script src="js/export.js?v=20261211-bgzip2"></script>
+    <script src="js/main.js?v=20261211-bgzip2"></script>
 </body>
 </html>

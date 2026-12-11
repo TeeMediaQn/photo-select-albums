@@ -129,26 +129,108 @@
         closeViewerExportDialog();
     }
 
-    function updateViewerZipProgress(percent, status) {
+    let viewerZipSessionId = 0;
+    let viewerZipInProgress = false;
+    let viewerZipInBackground = false;
+    let activeViewerZipBlobUrl = '';
+
+    function isMobileViewportDevice() {
+        return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '')
+            || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    }
+
+    function formatZipBytes(bytes) {
+        const num = Number(bytes || 0);
+        if (!Number.isFinite(num) || num <= 0) return '';
+        if (num >= 1024 * 1024) return `${(num / (1024 * 1024)).toFixed(1)} MB`;
+        if (num >= 1024) return `${Math.round(num / 1024)} KB`;
+        return `${num} B`;
+    }
+
+    function updateViewerZipProgress(percent, status, { openModal = false } = {}) {
+        const progress = Math.max(0, Math.min(100, Math.round(percent)));
         const modal = document.getElementById('viewerZipProgressModal');
         const fill = document.getElementById('viewerZipProgressFill');
+        const bar = document.getElementById('viewerZipProgressBar');
         const label = document.getElementById('viewerZipProgressStatus');
         const percentText = document.getElementById('viewerZipProgressPercent');
-        if (modal) modal.classList.add('is-open');
-        if (fill) fill.style.width = `${Math.max(0, Math.min(100, percent))}%`;
+        const dockFill = document.getElementById('viewerZipDockFill');
+        const dockStatus = document.getElementById('viewerZipDockStatus');
+
+        if (openModal && modal && !viewerZipInBackground) {
+            modal.classList.add('is-open');
+        }
+        if (fill) fill.style.width = `${progress}%`;
+        if (bar) bar.setAttribute('aria-valuenow', String(progress));
         if (label) label.textContent = status || 'Đang xử lý...';
-        if (percentText) percentText.textContent = `${Math.round(percent)}%`;
+        if (percentText) percentText.textContent = `${progress}%`;
+        if (dockFill) dockFill.style.width = `${progress}%`;
+        if (dockStatus) dockStatus.textContent = `${progress}% · ${status || 'Đang xử lý...'}`;
+    }
+
+    function minimizeViewerZipProgress() {
+        if (!viewerZipInProgress || isMobileViewportDevice()) return;
+        viewerZipInBackground = true;
+        document.getElementById('viewerZipProgressModal')?.classList.remove('is-open');
+        const dock = document.getElementById('viewerZipBackgroundDock');
+        if (dock) dock.hidden = false;
+    }
+
+    function expandViewerZipProgress() {
+        viewerZipInBackground = false;
+        const dock = document.getElementById('viewerZipBackgroundDock');
+        if (dock) dock.hidden = true;
+        document.getElementById('viewerZipProgressModal')?.classList.add('is-open');
+    }
+
+    function handleViewerZipDismiss() {
+        if (viewerZipInProgress && !isMobileViewportDevice()) {
+            minimizeViewerZipProgress();
+            return;
+        }
+        closeViewerZipProgress();
     }
 
     function closeViewerZipProgress() {
+        const wasRunning = viewerZipInProgress;
+        viewerZipSessionId += 1;
+        viewerZipInProgress = false;
+        viewerZipInBackground = false;
         state.viewerZipDownloadCancelled = true;
         if (state.viewerZipDownloadController) {
-            state.viewerZipDownloadController.abort();
+            try { state.viewerZipDownloadController.abort(); } catch {}
             state.viewerZipDownloadController = null;
         }
+        if (activeViewerZipBlobUrl) {
+            try { URL.revokeObjectURL(activeViewerZipBlobUrl); } catch {}
+            activeViewerZipBlobUrl = '';
+        }
+        const manualBtn = document.getElementById('viewerZipManualBtn');
+        if (manualBtn) {
+            manualBtn.hidden = true;
+            manualBtn.href = '#';
+        }
+        const minBtn = document.getElementById('viewerZipMinimizeBtn');
+        if (minBtn) minBtn.hidden = true;
+        const cancelBtn = document.getElementById('viewerZipCancelBtn');
+        if (cancelBtn) cancelBtn.textContent = 'Đóng';
+        const dock = document.getElementById('viewerZipBackgroundDock');
+        if (dock) dock.hidden = true;
         const modal = document.getElementById('viewerZipProgressModal');
         if (modal) modal.classList.remove('is-open');
+        const button = document.getElementById('viewerDownloadBtn');
+        if (button) button.disabled = false;
+        if (wasRunning) {
+            const albumViewerStatus = document.getElementById('albumViewerStatus');
+            if (albumViewerStatus) albumViewerStatus.textContent = 'Đã hủy quá trình tải xuống.';
+        }
     }
+
+    global.addEventListener('beforeunload', event => {
+        if (!viewerZipInProgress) return;
+        event.preventDefault();
+        event.returnValue = '';
+    });
 
     function getUploadTimestamp(file) {
         const value = file?.createdTime || file?.uploadedAt || file?.modifiedTime || file?.created_at || file?.uploaded_at || null;
@@ -175,6 +257,10 @@
     async function downloadViewerSelection() {
         const albumViewerStatus = document.getElementById('albumViewerStatus');
         const albumViewerTitle = document.getElementById('albumViewerTitle');
+        if (viewerZipInProgress) {
+            expandViewerZipProgress();
+            return;
+        }
         const filesToDownload = sortFilesByUploadTime(
             state.viewerFiles.filter(file => state.selectedViewerFiles.has(String(file.id)))
         );
@@ -184,74 +270,213 @@
             return;
         }
 
+        const currentSession = ++viewerZipSessionId;
+        const isDesktop = !isMobileViewportDevice();
         const button = document.getElementById('viewerDownloadBtn');
+        const iconWrap = document.getElementById('viewerZipProgressIcon');
+        const dockIcon = document.getElementById('viewerZipDockIcon');
+        const dockTitle = document.getElementById('viewerZipDockTitle');
+        const titleEl = document.getElementById('viewerZipProgressTitle');
+        const noteEl = document.getElementById('viewerZipProgressNote');
+        const minBtn = document.getElementById('viewerZipMinimizeBtn');
+        const cancelBtn = document.getElementById('viewerZipCancelBtn');
+        const manualBtn = document.getElementById('viewerZipManualBtn');
+        const dock = document.getElementById('viewerZipBackgroundDock');
+
+        if (activeViewerZipBlobUrl) {
+            try { URL.revokeObjectURL(activeViewerZipBlobUrl); } catch {}
+            activeViewerZipBlobUrl = '';
+        }
+        if (dock) dock.hidden = true;
+        if (manualBtn) {
+            manualBtn.hidden = true;
+            manualBtn.href = '#';
+        }
+        if (minBtn) minBtn.hidden = !isDesktop;
+        if (cancelBtn) cancelBtn.textContent = 'Hủy tải';
+        if (iconWrap) {
+            iconWrap.classList.remove('is-success', 'is-error');
+            const sym = iconWrap.querySelector('.pf-symbol');
+            if (sym) sym.textContent = 'folder_zip';
+        }
+        if (dockIcon) {
+            dockIcon.classList.remove('is-success', 'is-error');
+            const dSym = dockIcon.querySelector('.pf-symbol');
+            if (dSym) dSym.textContent = 'folder_zip';
+        }
+        if (titleEl) titleEl.textContent = 'Đang đóng gói ảnh';
+        if (dockTitle) dockTitle.textContent = `Đang nén ${filesToDownload.length} ảnh`;
+        if (noteEl) {
+            noteEl.textContent = isDesktop
+                ? 'Ảnh gốc chất lượng cao sẽ được giữ nguyên trong file ZIP. Bạn có thể bấm "Thu nhỏ chạy nền" để tiếp tục quản lý album.'
+                : 'Ảnh gốc chất lượng cao sẽ được đóng gói thành một file ZIP.';
+        }
+
         button.disabled = true;
+        viewerZipInProgress = true;
+        viewerZipInBackground = false;
         state.viewerZipDownloadCancelled = false;
         state.viewerZipDownloadController = new AbortController();
-        updateViewerZipProgress(0, 'Đang chuẩn bị dialog tải ảnh...');
+        updateViewerZipProgress(0, 'Đang chuẩn bị đóng gói ảnh...', { openModal: true });
         albumViewerStatus.textContent = 'Đang đóng gói file ZIP...';
 
+        let zipSucceeded = false;
         try {
             if (typeof global.JSZip !== 'function') {
                 throw new Error('Thư viện ZIP chưa sẵn sàng. Vui lòng thử lại.');
             }
 
-            const zip = new global.JSZip();
-            for (const [index, file] of filesToDownload.entries()) {
-                if (state.viewerZipDownloadCancelled) {
-                    albumViewerStatus.textContent = 'Đã hủy quá trình tải xuống.';
-                    updateViewerZipProgress(0, 'Đã hủy quá trình tải xuống.');
-                    return;
-                }
-                const blob = await API.driveDownloadBlob(file.id, state.viewerZipDownloadController.signal);
-                const blobType = String(blob.type || '').toLowerCase();
-                const fileName = String(file.name || '').toLowerCase();
-                const isAllowedRaw = IMAGE_FILE_EXTENSION_RE.test(fileName);
-                if (!blobType.startsWith('image/') && !isAllowedRaw && blobType !== 'application/octet-stream') {
-                    throw new Error(`Google Drive không trả về file ảnh cho ${file.name || 'ảnh'}.`);
-                }
-                const entryName = String(file.name || `anh-${index + 1}`).replace(/[<>:"/\\|?*\u0000-\u001F]/g, '_');
-                zip.file(entryName, blob, { date: getViewerFileDate(file) });
+            const results = new Array(filesToDownload.length);
+            let downloaded = 0;
+            let nextIndex = 0;
+            const concurrency = Math.min(isDesktop ? 4 : 2, filesToDownload.length);
 
-                const progress = Math.round(((index + 1) / filesToDownload.length) * 80);
-                updateViewerZipProgress(progress, `Đang đóng gói ${index + 1}/${filesToDownload.length} ảnh...`);
-                albumViewerStatus.textContent = `Đang đóng gói ${index + 1}/${filesToDownload.length} ảnh...`;
-            }
+            const downloadOneWithRetry = async file => {
+                for (let attempt = 0; attempt < 3; attempt += 1) {
+                    if (state.viewerZipDownloadCancelled || currentSession !== viewerZipSessionId) return null;
+                    try {
+                        const blob = await API.driveDownloadBlob(
+                            file.id,
+                            state.viewerZipDownloadController.signal,
+                            file.name || ''
+                        );
+                        const blobType = String(blob.type || '').toLowerCase();
+                        const fileName = String(file.name || '').toLowerCase();
+                        const isAllowedRaw = IMAGE_FILE_EXTENSION_RE.test(fileName);
+                        if (!blobType.startsWith('image/') && !isAllowedRaw && blobType !== 'application/octet-stream') {
+                            throw new Error(`Google Drive không trả về file ảnh cho ${file.name || 'ảnh'}.`);
+                        }
+                        return blob;
+                    } catch (err) {
+                        if (err?.name === 'AbortError' || state.viewerZipDownloadCancelled) throw err;
+                        const status = Number(err?.status || 0);
+                        const nonRetryable = status === 404 || status === 403 || status === 401;
+                        if (nonRetryable || attempt === 2) throw err;
+                        await new Promise(resolve => global.setTimeout(resolve, 450 * (2 ** attempt)));
+                    }
+                }
+                throw new Error(`Không thể tải ${file.name || 'ảnh'}.`);
+            };
 
-            updateViewerZipProgress(85, 'Đang tạo file ZIP...');
-            const archive = await zip.generateAsync({ type: 'blob', compression: 'STORE' }, metadata => {
-                updateViewerZipProgress(85 + Math.round(metadata.percent * 0.15), 'Đang hoàn tất file ZIP...');
+            const workers = Array.from({ length: concurrency }, async () => {
+                while (true) {
+                    if (state.viewerZipDownloadCancelled || currentSession !== viewerZipSessionId) return;
+                    const idx = nextIndex++;
+                    if (idx >= filesToDownload.length) return;
+                    const file = filesToDownload[idx];
+                    const blob = await downloadOneWithRetry(file);
+                    if (!blob || state.viewerZipDownloadCancelled || currentSession !== viewerZipSessionId) return;
+                    results[idx] = { file, blob };
+                    downloaded += 1;
+                    const progress = Math.round((downloaded / filesToDownload.length) * 80);
+                    const statusMsg = `Đã tải ${downloaded}/${filesToDownload.length} ảnh gốc`;
+                    updateViewerZipProgress(progress, statusMsg);
+                    albumViewerStatus.textContent = statusMsg;
+                }
             });
 
+            await Promise.all(workers);
+            if (state.viewerZipDownloadCancelled || currentSession !== viewerZipSessionId) return;
+
+            const zip = new global.JSZip();
+            const usedNames = new Set();
+            results.forEach((item, idx) => {
+                if (!item || !item.blob) return;
+                const baseName = String(item.file?.name || `anh-${idx + 1}`).replace(/[<>:"/\\|?*\u0000-\u001F]/g, '_');
+                const dotIdx = baseName.lastIndexOf('.');
+                const stem = dotIdx > 0 ? baseName.slice(0, dotIdx) : baseName;
+                const ext = dotIdx > 0 ? baseName.slice(dotIdx) : '';
+                let entryName = baseName;
+                let suffix = 1;
+                while (usedNames.has(entryName.toLocaleLowerCase())) {
+                    entryName = `${stem}_${suffix}${ext}`;
+                    suffix += 1;
+                }
+                usedNames.add(entryName.toLocaleLowerCase());
+                zip.file(entryName, item.blob, { date: getViewerFileDate(item.file) });
+            });
+
+            updateViewerZipProgress(85, 'Đang tạo file ZIP...');
+            const archive = await zip.generateAsync({ type: 'blob', mimeType: 'application/zip', compression: 'STORE' }, metadata => {
+                updateViewerZipProgress(85 + Math.round(metadata.percent * 0.15), 'Đang hoàn tất file ZIP...');
+            });
+            if (state.viewerZipDownloadCancelled || currentSession !== viewerZipSessionId) return;
+
+            const archiveName = `${sanitizeFilename(albumViewerTitle.textContent, 'album')}.zip`;
             const url = URL.createObjectURL(archive);
+            activeViewerZipBlobUrl = url;
             const link = document.createElement('a');
             link.href = url;
-            link.download = `${sanitizeFilename(albumViewerTitle.textContent, 'album')}.zip`;
+            link.download = archiveName;
+            link.rel = 'noopener';
+            link.style.display = 'none';
             document.body.appendChild(link);
             link.click();
-            link.remove();
-            global.setTimeout(() => URL.revokeObjectURL(url), 1200);
+            global.setTimeout(() => link.remove(), 4000);
 
-            updateViewerZipProgress(100, `Đã tải xuống ZIP gồm ${filesToDownload.length} ảnh.`);
-            albumViewerStatus.textContent = `Đã tải xuống ZIP gồm ${filesToDownload.length} ảnh.`;
-            global.setTimeout(() => {
-                const modal = document.getElementById('viewerZipProgressModal');
-                if (modal) modal.classList.remove('is-open');
-            }, 850);
+            zipSucceeded = true;
+            viewerZipInProgress = false;
+            if (minBtn) minBtn.hidden = true;
+            if (cancelBtn) cancelBtn.textContent = 'Đóng';
+            if (iconWrap) {
+                iconWrap.classList.add('is-success');
+                const sym = iconWrap.querySelector('.pf-symbol');
+                if (sym) sym.textContent = 'check_circle';
+            }
+            if (dockIcon) {
+                dockIcon.classList.add('is-success');
+                const dSym = dockIcon.querySelector('.pf-symbol');
+                if (dSym) dSym.textContent = 'check_circle';
+            }
+            if (titleEl) titleEl.textContent = 'Đóng gói hoàn tất';
+            if (dockTitle) dockTitle.textContent = 'Đã tải xong ZIP';
+            if (manualBtn) {
+                manualBtn.href = url;
+                manualBtn.download = archiveName;
+                manualBtn.hidden = false;
+            }
+            const doneMsg = `Đã tải ${archiveName} (${formatZipBytes(archive.size) || `${filesToDownload.length} ảnh`})`;
+            updateViewerZipProgress(100, doneMsg);
+            albumViewerStatus.textContent = doneMsg;
         } catch (error) {
             if (error?.name === 'AbortError' && state.viewerZipDownloadCancelled) {
                 albumViewerStatus.textContent = 'Đã hủy quá trình tải xuống.';
                 return;
             }
+            viewerZipInProgress = false;
+            if (minBtn) minBtn.hidden = true;
+            if (cancelBtn) cancelBtn.textContent = 'Đóng';
+            if (iconWrap) {
+                iconWrap.classList.add('is-error');
+                const sym = iconWrap.querySelector('.pf-symbol');
+                if (sym) sym.textContent = 'error';
+            }
+            if (dockIcon) {
+                dockIcon.classList.add('is-error');
+                const dSym = dockIcon.querySelector('.pf-symbol');
+                if (dSym) dSym.textContent = 'error';
+            }
+            if (titleEl) titleEl.textContent = 'Không thể đóng gói ZIP';
+            if (dockTitle) dockTitle.textContent = 'Lỗi đóng gói ZIP';
             albumViewerStatus.textContent = error.message || 'Không thể tải ảnh.';
             updateViewerZipProgress(0, error.message || 'Không thể tải ảnh.');
-            global.setTimeout(() => {
-                const modal = document.getElementById('viewerZipProgressModal');
-                if (modal) modal.classList.remove('is-open');
-            }, 1200);
+            if (viewerZipInBackground) {
+                expandViewerZipProgress();
+            }
         } finally {
-            state.viewerZipDownloadController = null;
+            if (currentSession === viewerZipSessionId) {
+                viewerZipInProgress = false;
+                state.viewerZipDownloadController = null;
+            }
             button.disabled = false;
+            if (zipSucceeded) {
+                const closeDelay = viewerZipInBackground ? 2800 : 1400;
+                global.setTimeout(() => {
+                    if (currentSession === viewerZipSessionId) {
+                        closeViewerZipProgress();
+                    }
+                }, closeDelay);
+            }
         }
     }
 
@@ -448,6 +673,9 @@
         copyViewerExportText,
         exportViewerText,
         closeViewerZipProgress,
+        minimizeViewerZipProgress,
+        expandViewerZipProgress,
+        handleViewerZipDismiss,
         downloadViewerSelection,
         openQuickFilter,
         chooseQuickFilterFolder,
