@@ -183,10 +183,36 @@ function concatUint8Arrays(chunks) {
     return out;
 }
 
-async function validateAndStreamImageResponse(upstreamRes, rawFilename, fileId, inline = false) {
+function buildDirectImageResponse(upstreamRes, rawFilename, fileId, detectedMime, inline = false) {
+    const filename = sanitizeDownloadFilename(rawFilename, fileId, detectedMime);
+    const headers = new Headers({
+        'Content-Type': detectedMime,
+        'Content-Disposition': buildContentDisposition(filename, inline),
+        'Cache-Control': 'private, max-age=60',
+        'X-Content-Type-Options': 'nosniff'
+    });
+    const contentLength = upstreamRes.headers.get('content-length');
+    if (contentLength && /^\d+$/.test(contentLength)) {
+        headers.set('Content-Length', contentLength);
+    }
+    // Pass-through native body trực tiếp (0ms JS CPU trên Cloudflare Workers — không bao giờ cắt cụt ảnh gốc dung lượng lớn)
+    return new Response(upstreamRes.body, { status: 200, headers });
+}
+
+async function validateAndStreamImageResponse(upstreamRes, rawFilename, fileId, inline = false, waitUntil = null) {
     if (!upstreamRes || !upstreamRes.ok || isHtmlResponse(upstreamRes) || !upstreamRes.body) {
         return null;
     }
+
+    // 1. Fast-path native zero-copy: khi Google Drive đã trả đúng Content-Type image/* (JPEG/PNG/WebP/HEIC...)
+    // KHÔNG bọc qua JS ReadableStream.pull() vì ảnh cưới gốc 10–30MB sẽ vượt giới hạn 10ms CPU của Cloudflare Workers và bị xám nửa dưới!
+    const upstreamType = (upstreamRes.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+    if (upstreamType.startsWith('image/')) {
+        return buildDirectImageResponse(upstreamRes, rawFilename, fileId, upstreamType, inline);
+    }
+
+    // 2. Chỉ kiểm tra 16 magic bytes đầu khi upstream trả về Content-Type mơ hồ (vd: application/octet-stream)
+    // Sau đó giải phóng lock và dùng TransformStream + pipeTo() native thay vì vòng lặp JS pull()!
     const reader = upstreamRes.body.getReader();
     const initialChunks = [];
     let bufferedBytes = 0;
@@ -233,37 +259,30 @@ async function validateAndStreamImageResponse(upstreamRes, rawFilename, fileId, 
         headers.set('Content-Length', contentLength);
     }
 
-    const bodyStream = new ReadableStream({
-        start(controller) {
-            for (const chunk of initialChunks) {
-                controller.enqueue(chunk);
-            }
-            if (streamDone) {
-                controller.close();
-            }
-        },
-        async pull(controller) {
-            if (streamDone) return;
-            try {
-                const { done, value } = await reader.read();
-                if (done) {
-                    streamDone = true;
-                    controller.close();
-                    return;
-                }
-                if (value && value.byteLength > 0) {
-                    controller.enqueue(value);
-                }
-            } catch (err) {
-                controller.error(err);
-            }
-        },
-        cancel() {
-            try { reader.cancel(); } catch {}
+    if (streamDone) {
+        reader.releaseLock();
+        return new Response(head, { status: 200, headers });
+    }
+
+    reader.releaseLock();
+    const { readable, writable } = new TransformStream();
+    const pipeTask = (async () => {
+        const writer = writable.getWriter();
+        try {
+            await writer.write(head);
+        } finally {
+            writer.releaseLock();
         }
+        await upstreamRes.body.pipeTo(writable);
+    })().catch(() => {
+        try { writable.abort(); } catch {}
     });
 
-    return new Response(bodyStream, { status: 200, headers });
+    if (typeof waitUntil === 'function') {
+        waitUntil(pipeTask);
+    }
+
+    return new Response(readable, { status: 200, headers });
 }
 
 function buildContentDisposition(filename, inline = false) {
@@ -400,8 +419,10 @@ export async function onRequest(context) {
 
         const driveHeaders = {
             'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
-            'Accept': '*/*'
+            'Accept': '*/*',
+            'Accept-Encoding': 'identity'
         };
+        const waitUntil = typeof context.waitUntil === 'function' ? context.waitUntil.bind(context) : null;
         let lastStatus = 0;
 
         // 1. Google Drive API v3 (ảnh gốc nguyên bản) nếu có GOOGLE_API_KEY
@@ -411,7 +432,7 @@ export async function onRequest(context) {
                     `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?alt=media&supportsAllDrives=true&key=${encodeURIComponent(apiKey)}`,
                     { headers: driveHeaders, redirect: 'follow' }
                 );
-                const validRes = await validateAndStreamImageResponse(res, rawFilename, fileId, inlineMode);
+                const validRes = await validateAndStreamImageResponse(res, rawFilename, fileId, inlineMode, waitUntil);
                 if (validRes) return validRes;
                 lastStatus = res.status;
                 if (res.status === 404) {
@@ -425,7 +446,7 @@ export async function onRequest(context) {
             const directUrl = `https://drive.usercontent.google.com/download?id=${encodeURIComponent(fileId)}&export=download&confirm=t`;
             const res = await fetch(directUrl, { headers: driveHeaders, redirect: 'follow' });
             if (res.ok && !isHtmlResponse(res)) {
-                const validRes = await validateAndStreamImageResponse(res, rawFilename, fileId, inlineMode);
+                const validRes = await validateAndStreamImageResponse(res, rawFilename, fileId, inlineMode, waitUntil);
                 if (validRes) return validRes;
             } else if (res.ok && isHtmlResponse(res)) {
                 const html = await res.text().catch(() => '');
@@ -440,7 +461,7 @@ export async function onRequest(context) {
                             `https://drive.usercontent.google.com/download?${confirmParams.toString()}`,
                             { headers: driveHeaders, redirect: 'follow' }
                         );
-                        const validRetry = await validateAndStreamImageResponse(retryRes, rawFilename, fileId, inlineMode);
+                        const validRetry = await validateAndStreamImageResponse(retryRes, rawFilename, fileId, inlineMode, waitUntil);
                         if (validRetry) return validRetry;
                         lastStatus = retryRes.status || lastStatus;
                     }
@@ -456,7 +477,7 @@ export async function onRequest(context) {
                 `https://drive.google.com/uc?export=download&confirm=t&id=${encodeURIComponent(fileId)}`,
                 { headers: driveHeaders, redirect: 'follow' }
             );
-            const validUc = await validateAndStreamImageResponse(ucRes, rawFilename, fileId, inlineMode);
+            const validUc = await validateAndStreamImageResponse(ucRes, rawFilename, fileId, inlineMode, waitUntil);
             if (validUc) return validUc;
             if (!lastStatus) lastStatus = ucRes.status;
         } catch {}
@@ -467,7 +488,7 @@ export async function onRequest(context) {
                 `https://lh3.googleusercontent.com/d/${encodeURIComponent(fileId)}=s0`,
                 { headers: driveHeaders, redirect: 'follow' }
             );
-            const validLh3 = await validateAndStreamImageResponse(lh3Res, rawFilename, fileId, inlineMode);
+            const validLh3 = await validateAndStreamImageResponse(lh3Res, rawFilename, fileId, inlineMode, waitUntil);
             if (validLh3) return validLh3;
             if (!lastStatus) lastStatus = lh3Res.status;
         } catch {}

@@ -3410,8 +3410,51 @@ function updateStats() {
                     onProgress?.({ loaded, total, percent });
                 }
             }
+            if (total > 0 && loaded < total) {
+                throw new Error(`Ảnh bị tải thiếu dữ liệu (${formatPhotoBytes(loaded)}/${formatPhotoBytes(total)}). Vui lòng thử lại.`);
+            }
             onProgress?.({ loaded, total: total || loaded, percent: 100 });
             return new Blob(chunks, { type: contentType.split(';')[0].trim() || 'image/jpeg' });
+        }
+
+        async function verifyCompleteImageBlob(blob, expectedLength = 0, filename = '') {
+            if (!blob || blob.size === 0) {
+                throw new Error(`Ảnh ${filename || ''} bị trống dữ liệu.`);
+            }
+            if (blob.type && /text\/html/i.test(blob.type)) {
+                throw new Error(`Google Drive trả về trang xác nhận thay vì ảnh: ${filename || 'ảnh'}`);
+            }
+            if (expectedLength > 0 && blob.size < expectedLength) {
+                throw new Error(`Ảnh ${filename || ''} bị ngắt giữa chừng (${blob.size}/${expectedLength} bytes).`);
+            }
+            // Kiểm tra JPEG EOI (FF D9) khi không có Content-Length để phát hiện ảnh bị cắt cụt (xám nửa dưới)
+            const isJpeg = (blob.type && blob.type.toLowerCase().includes('jpeg')) || /\.jpe?g$/i.test(String(filename || ''));
+            if (isJpeg && expectedLength === 0 && blob.size > 4096) {
+                const tailBuf = await blob.slice(Math.max(0, blob.size - 8192)).arrayBuffer();
+                const tail = new Uint8Array(tailBuf);
+                let hasEoi = false;
+                for (let i = tail.length - 2; i >= 0; i -= 1) {
+                    if (tail[i] === 0xff && tail[i + 1] === 0xd9) {
+                        hasEoi = true;
+                        break;
+                    }
+                }
+                if (!hasEoi) {
+                    // Cho phép bỏ qua nếu là ảnh Motion Photo có đuôi MP4 ('ftyp'/'moov')
+                    let hasMp4Marker = false;
+                    for (let i = 0; i <= tail.length - 4; i += 1) {
+                        if ((tail[i] === 0x66 && tail[i + 1] === 0x74 && tail[i + 2] === 0x79 && tail[i + 3] === 0x70)
+                            || (tail[i] === 0x6d && tail[i + 1] === 0x6f && tail[i + 2] === 0x6f && tail[i + 3] === 0x76)) {
+                            hasMp4Marker = true;
+                            break;
+                        }
+                    }
+                    if (!hasMp4Marker) {
+                        throw new Error(`Ảnh ${filename || ''} bị cắt cụt dữ liệu giữa chừng.`);
+                    }
+                }
+            }
+            return blob;
         }
 
         async function fetchOriginalDrivePhotoBlob(photo, { signal, onProgress } = {}) {
@@ -3443,11 +3486,9 @@ function updateStats() {
                 if (/text\/html/i.test(contentType)) {
                     throw new Error('Google Drive trả về trang xác nhận thay vì ảnh gốc.');
                 }
+                const expectedLength = Number(response.headers.get('content-length') || 0);
                 const blob = await readResponseBlobWithProgress(response, onProgress);
-                if (!blob || blob.size === 0 || (blob.type && /text\/html/i.test(blob.type))) {
-                    throw new Error('Dữ liệu ảnh tải về không hợp lệ.');
-                }
-                return blob;
+                return verifyCompleteImageBlob(blob, expectedLength, filename);
             }
             if (window.PhotoSelectAPI?.isMockMode && window.PhotoSelectAPI.isMockMode()) {
                 return window.PhotoSelectAPI.driveDownloadBlob(photo.id, signal, filename);
@@ -4605,7 +4646,7 @@ function updateStats() {
                 const results = new Array(selected.length);
                 let downloaded = 0;
                 let nextIndex = 0;
-                const maxConcurrency = isMobileDownloadBlocked() ? 3 : 6;
+                const maxConcurrency = isMobileDownloadBlocked() ? 2 : 4;
                 const concurrency = Math.min(maxConcurrency, selected.length);
                 const fetchZipPhoto = async photo => {
                     if (typeof photo?.fullUrl === 'string' && photo.fullUrl.startsWith('data:')) {
@@ -4632,7 +4673,15 @@ function updateStats() {
                             if (/text\/html/i.test(contentType)) {
                                 throw new Error(`Google Drive trả về trang xác nhận thay vì ảnh: ${photo.name || 'ảnh'}`);
                             }
-                            return response.blob();
+                            const expectedLength = Number(response.headers.get('content-length') || 0);
+                            try {
+                                const blob = await response.blob();
+                                return await verifyCompleteImageBlob(blob, expectedLength, photo.name || '');
+                            } catch (integrityErr) {
+                                if (attempt === 2) throw integrityErr;
+                                await new Promise(resolve => window.setTimeout(resolve, 500 * (2 ** attempt)));
+                                continue;
+                            }
                         }
 
                         let errorText = '';
