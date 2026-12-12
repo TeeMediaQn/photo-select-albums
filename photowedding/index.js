@@ -579,9 +579,17 @@
             });
             document.getElementById('zipBackgroundDock')?.addEventListener('click', expandZipProgressFromBackground);
             window.addEventListener('beforeunload', event => {
-                if (!zipDownloadInProgress) return;
+                if (!zipDownloadInProgress && !mobileBatchState?.active) return;
                 event.preventDefault();
                 event.returnValue = '';
+            });
+            document.getElementById('mobileBatchCloseX')?.addEventListener('click', closeMobileBatchDownloadModal);
+            document.getElementById('mobileBatchSecondaryBtn')?.addEventListener('click', handleMobileBatchSecondaryAction);
+            document.getElementById('mobileBatchPrimaryBtn')?.addEventListener('click', handleMobileBatchPrimaryAction);
+            document.getElementById('mobileBatchDownloadModal')?.addEventListener('click', event => {
+                if (event.target.id === 'mobileBatchDownloadModal' && !mobileBatchState?.busy) {
+                    closeMobileBatchDownloadModal();
+                }
             });
             document.getElementById('downloadConfirmClose')?.addEventListener('click', closeDownloadConfirmModal);
             document.getElementById('downloadConfirmCancelBtn')?.addEventListener('click', closeDownloadConfirmModal);
@@ -3408,6 +3416,15 @@ function updateStats() {
             }
         }
 
+        function canShareImageFiles(files) {
+            if (!Array.isArray(files) || !files.length || typeof navigator.share !== 'function') return false;
+            try {
+                return typeof navigator.canShare === 'function' ? navigator.canShare({ files }) : false;
+            } catch {
+                return false;
+            }
+        }
+
         async function readResponseBlobWithProgress(response, onProgress) {
             const total = Number(response.headers.get('content-length') || 0);
             const contentType = response.headers.get('content-type') || 'image/jpeg';
@@ -3982,10 +3999,672 @@ function updateStats() {
             });
         }
 
+        // =========================================================================
+        // MOBILE DIRECT MULTI-PHOTO DOWNLOAD (NO ZIP)
+        // - Zalo / Messenger In-App Browser: hướng dẫn mở Safari / Chrome + copy link
+        // - iOS Safari: chia từng đợt 6 ảnh -> Web Share API (lưu thẳng vào app Ảnh)
+        // - Android Chrome/Edge: tải tuần tự từng ảnh gốc qua /api/drive?mode=download
+        // =========================================================================
+        const MOBILE_IOS_BATCH_SIZE = 6;
+        const MOBILE_ANDROID_STEP_DELAY_MS = 850;
+        const MOBILE_FETCH_TIMEOUT_MS = 45000;
+        let mobileBatchSessionId = 0;
+        let mobileBatchState = {
+            sessionId: 0,
+            active: false,
+            busy: false,
+            mode: 'idle',
+            photos: [],
+            batches: [],
+            batchIndex: 0,
+            readyFiles: null,
+            singleFallbackIndex: 0,
+            savedCount: 0,
+            failedNames: [],
+            abortController: null,
+            wakeLock: null
+        };
+
+        async function acquireMobileWakeLock() {
+            try {
+                if (navigator.wakeLock && typeof navigator.wakeLock.request === 'function') {
+                    mobileBatchState.wakeLock = await navigator.wakeLock.request('screen');
+                }
+            } catch {}
+        }
+
+        function releaseMobileWakeLock() {
+            if (!mobileBatchState.wakeLock) return;
+            try { mobileBatchState.wakeLock.release(); } catch {}
+            mobileBatchState.wakeLock = null;
+        }
+
+        function setMobileGuestDownloadButtonsDisabled(disabled) {
+            [
+                document.getElementById('guestDownloadSelectedBtn'),
+                document.getElementById('guestDownloadAllBtn'),
+                document.getElementById('toolbarZipBtn')
+            ].forEach(btn => {
+                if (btn) btn.disabled = Boolean(disabled) || !getCurrentAlbumPermission();
+            });
+        }
+
+        function updateMobileBatchModalUI({
+            icon = 'photo_library',
+            iconState = '',
+            eyebrow = 'PicFlow · Lưu ảnh gốc (Không nén ZIP)',
+            title = 'Lưu ảnh gốc vào máy',
+            message = '',
+            pillText = '',
+            showProgress = true,
+            percent = 0,
+            tipText = '',
+            errorText = '',
+            primaryLabel = '',
+            primaryIcon = 'download',
+            primaryDisabled = false,
+            secondaryLabel = 'Hủy tải'
+        } = {}) {
+            const modal = document.getElementById('mobileBatchDownloadModal');
+            if (!modal) return;
+            const iconWrap = document.getElementById('mobileBatchIcon');
+            if (iconWrap) {
+                iconWrap.classList.remove('is-success', 'is-error');
+                if (iconState === 'success') iconWrap.classList.add('is-success');
+                if (iconState === 'error') iconWrap.classList.add('is-error');
+                const sym = iconWrap.querySelector('.pf-symbol');
+                if (sym) sym.textContent = icon;
+            }
+            const eyebrowEl = document.getElementById('mobileBatchEyebrow');
+            if (eyebrowEl) eyebrowEl.textContent = eyebrow;
+            const titleEl = document.getElementById('mobileBatchDownloadTitle');
+            if (titleEl) titleEl.textContent = title;
+            const msgEl = document.getElementById('mobileBatchMessage');
+            if (msgEl) msgEl.textContent = message;
+
+            const pillEl = document.getElementById('mobileBatchPill');
+            if (pillEl) {
+                pillEl.hidden = !pillText;
+                if (pillText) pillEl.textContent = pillText;
+            }
+
+            const trackEl = document.getElementById('mobileBatchTrack');
+            const fillEl = document.getElementById('mobileBatchFill');
+            const percentEl = document.getElementById('mobileBatchPercent');
+            const clamped = Math.max(0, Math.min(100, Math.round(percent || 0)));
+            if (trackEl) {
+                trackEl.hidden = !showProgress;
+                trackEl.setAttribute('aria-valuenow', String(clamped));
+            }
+            if (fillEl) fillEl.style.width = `${clamped}%`;
+            if (percentEl) {
+                percentEl.hidden = !showProgress;
+                percentEl.textContent = `${clamped}%`;
+            }
+
+            const tipBox = document.getElementById('mobileBatchTip');
+            const tipTextEl = document.getElementById('mobileBatchTipText');
+            if (tipBox && tipTextEl) {
+                tipBox.hidden = !tipText;
+                tipTextEl.textContent = tipText || '';
+            }
+
+            const errBox = document.getElementById('mobileBatchError');
+            const errTextEl = document.getElementById('mobileBatchErrorText');
+            if (errBox && errTextEl) {
+                errBox.hidden = !errorText;
+                errTextEl.textContent = errorText || '';
+            }
+
+            const primaryBtn = document.getElementById('mobileBatchPrimaryBtn');
+            const primaryIconEl = document.getElementById('mobileBatchPrimaryIcon');
+            const primaryLabelEl = document.getElementById('mobileBatchPrimaryLabel');
+            const secondaryBtn = document.getElementById('mobileBatchSecondaryBtn');
+            const actionsWrap = document.getElementById('mobileBatchActions');
+
+            if (primaryBtn) {
+                primaryBtn.hidden = !primaryLabel;
+                primaryBtn.disabled = Boolean(primaryDisabled);
+                if (primaryIconEl) primaryIconEl.textContent = primaryIcon;
+                if (primaryLabelEl) primaryLabelEl.textContent = primaryLabel;
+            }
+            if (secondaryBtn) {
+                secondaryBtn.textContent = secondaryLabel;
+            }
+            if (actionsWrap) {
+                actionsWrap.classList.toggle('pf-dl-actions-single', !primaryLabel);
+            }
+
+            modal.classList.add('active');
+        }
+
+        function closeMobileBatchDownloadModal() {
+            const wasBusy = mobileBatchState.busy;
+            mobileBatchSessionId += 1;
+            try { mobileBatchState.abortController?.abort(); } catch {}
+            releaseMobileWakeLock();
+            mobileBatchState = {
+                sessionId: mobileBatchSessionId,
+                active: false,
+                busy: false,
+                mode: 'idle',
+                photos: [],
+                batches: [],
+                batchIndex: 0,
+                readyFiles: null,
+                singleFallbackIndex: 0,
+                savedCount: 0,
+                failedNames: [],
+                abortController: null,
+                wakeLock: null
+            };
+            document.getElementById('mobileBatchDownloadModal')?.classList.remove('active');
+            setMobileGuestDownloadButtonsDisabled(false);
+            if (wasBusy) {
+                showToast('Đã dừng quá trình lưu ảnh.', { force: true });
+            }
+        }
+
+        async function copyCurrentAlbumUrlForMobileBrowser() {
+            const url = window.location.href;
+            try {
+                if (navigator.clipboard?.writeText) {
+                    await navigator.clipboard.writeText(url);
+                } else {
+                    const ta = document.createElement('textarea');
+                    ta.value = url;
+                    ta.style.position = 'fixed';
+                    ta.style.opacity = '0';
+                    document.body.appendChild(ta);
+                    ta.select();
+                    document.execCommand('copy');
+                    ta.remove();
+                }
+                showToast('✅ Đã sao chép link! Hãy dán vào Safari hoặc Chrome để tải ảnh.', { force: true });
+            } catch {
+                showToast('Hãy bấm dấu ⋯ ở góc trên → chọn Mở bằng Safari / Chrome.', { force: true });
+            }
+        }
+
+        async function fetchPhotoBlobWithTimeoutAndRetry(photo, sessionId, parentSignal, fallbackIndex = 1) {
+            for (let attempt = 0; attempt < 3; attempt += 1) {
+                if (sessionId !== mobileBatchSessionId || parentSignal?.aborted) return null;
+                const reqController = new AbortController();
+                const onParentAbort = () => reqController.abort();
+                parentSignal?.addEventListener('abort', onParentAbort, { once: true });
+                const timeoutId = window.setTimeout(() => reqController.abort(), MOBILE_FETCH_TIMEOUT_MS);
+                try {
+                    const blob = await fetchOriginalDrivePhotoBlob(photo, { signal: reqController.signal });
+                    window.clearTimeout(timeoutId);
+                    parentSignal?.removeEventListener('abort', onParentAbort);
+                    return blob;
+                } catch (err) {
+                    window.clearTimeout(timeoutId);
+                    parentSignal?.removeEventListener('abort', onParentAbort);
+                    if (sessionId !== mobileBatchSessionId || parentSignal?.aborted) return null;
+                    const status = Number(err?.status || 0);
+                    const nonRetryable = status === 404 || status === 403 || status === 401;
+                    if (nonRetryable || attempt === 2) throw err;
+                    await new Promise(resolve => window.setTimeout(resolve, 450 * (2 ** attempt)));
+                }
+            }
+            throw new Error(`Không thể tải ${buildSanitizedPhotoFilename(photo, fallbackIndex)}`);
+        }
+
+        function makeUniqueMobileFilename(photo, index, usedNames) {
+            const base = buildSanitizedPhotoFilename(photo, index + 1);
+            const dotIdx = base.lastIndexOf('.');
+            const stem = dotIdx > 0 ? base.slice(0, dotIdx) : base;
+            const ext = dotIdx > 0 ? base.slice(dotIdx) : '.jpg';
+            let candidate = base;
+            let suffix = 1;
+            while (usedNames.has(candidate.toLowerCase())) {
+                candidate = `${stem}_${suffix}${ext}`;
+                suffix += 1;
+            }
+            usedNames.add(candidate.toLowerCase());
+            return candidate;
+        }
+
+        function finishMobileBatchSuccess() {
+            const total = mobileBatchState.photos.length;
+            const saved = mobileBatchState.savedCount;
+            const failed = mobileBatchState.failedNames;
+            mobileBatchState.busy = false;
+            mobileBatchState.mode = 'done';
+            mobileBatchState.readyFiles = null;
+            releaseMobileWakeLock();
+            setMobileGuestDownloadButtonsDisabled(false);
+
+            const isAndroid = !isIOSDevice();
+            const failedNote = failed.length
+                ? `Có ${failed.length} ảnh không tải được do lỗi mạng (${failed.slice(0, 3).join(', ')}${failed.length > 3 ? '...' : ''}).`
+                : '';
+
+            updateMobileBatchModalUI({
+                icon: 'check_circle',
+                iconState: 'success',
+                title: isAndroid ? `Đã gửi lệnh tải ${saved}/${total} ảnh` : `Đã lưu xong ${saved}/${total} ảnh gốc`,
+                message: isAndroid
+                    ? 'Toàn bộ ảnh .jpg chất lượng gốc đã được gửi về trình tải của máy và sẽ hiển thị trực tiếp trong Bộ sưu tập ảnh (Tải xuống).'
+                    : 'Toàn bộ ảnh chất lượng gốc đã được lưu thẳng vào Thư viện ảnh (Photos) mà không cần giải nén ZIP.',
+                showProgress: true,
+                percent: 100,
+                tipText: isAndroid
+                    ? 'Nếu trình duyệt lúc nãy chặn tải nhiều tệp, hãy cấp quyền "Tải xuống nhiều tệp" rồi bấm Tải lại từ đầu.'
+                    : '',
+                errorText: failedNote,
+                primaryLabel: isAndroid ? 'Tải lại từ đầu' : '',
+                primaryIcon: 'refresh',
+                secondaryLabel: 'Đóng'
+            });
+            showToast(`✅ Hoàn tất lưu ${saved}/${total} ảnh gốc!`, { force: true });
+        }
+
+        async function loadIOSMobileBatch(batchIdx) {
+            const sessionId = mobileBatchState.sessionId;
+            const batches = mobileBatchState.batches;
+            if (sessionId !== mobileBatchSessionId) return;
+            if (batchIdx >= batches.length) {
+                finishMobileBatchSuccess();
+                return;
+            }
+
+            const batchPhotos = batches[batchIdx];
+            const totalBatches = batches.length;
+            mobileBatchState.batchIndex = batchIdx;
+            mobileBatchState.readyFiles = null;
+            mobileBatchState.singleFallbackIndex = 0;
+            mobileBatchState.busy = true;
+            mobileBatchState.mode = 'ios-loading';
+            try { mobileBatchState.abortController?.abort(); } catch {}
+            const controller = new AbortController();
+            mobileBatchState.abortController = controller;
+
+            const pillText = totalBatches > 1
+                ? `Đợt ${batchIdx + 1} / ${totalBatches} · ${batchPhotos.length} ảnh`
+                : `${batchPhotos.length} ảnh gốc`;
+
+            updateMobileBatchModalUI({
+                icon: 'photo_library',
+                title: `Đang tải ảnh đợt ${batchIdx + 1}/${totalBatches}`,
+                message: `Đang tải 0/${batchPhotos.length} ảnh gốc từ Google Drive (không nén ZIP)...`,
+                pillText,
+                showProgress: true,
+                percent: 4,
+                tipText: 'Giữ màn hình sáng trong giây lát. Tải xong đợt này bạn chỉ cần chạm 1 nút để lưu thẳng vào app Ảnh.',
+                primaryLabel: '',
+                secondaryLabel: 'Hủy tải'
+            });
+
+            const results = new Array(batchPhotos.length);
+            const usedNames = new Set();
+            let completed = 0;
+            let nextIdx = 0;
+            const concurrency = Math.min(2, batchPhotos.length);
+
+            const workers = Array.from({ length: concurrency }, async () => {
+                while (true) {
+                    if (sessionId !== mobileBatchSessionId || controller.signal.aborted) return;
+                    const localIdx = nextIdx++;
+                    if (localIdx >= batchPhotos.length) return;
+                    const photo = batchPhotos[localIdx];
+                    const globalIdx = batchIdx * MOBILE_IOS_BATCH_SIZE + localIdx;
+                    const filename = makeUniqueMobileFilename(photo, globalIdx, usedNames);
+                    try {
+                        const blob = await fetchPhotoBlobWithTimeoutAndRetry(photo, sessionId, controller.signal, globalIdx + 1);
+                        if (sessionId !== mobileBatchSessionId || controller.signal.aborted) return;
+                        if (blob) {
+                            const file = buildShareableImageFile(blob, filename);
+                            results[localIdx] = { file, blob, filename };
+                        }
+                    } catch {
+                        mobileBatchState.failedNames.push(filename);
+                    } finally {
+                        completed += 1;
+                        if (sessionId === mobileBatchSessionId && !controller.signal.aborted) {
+                            const pct = Math.max(8, Math.round((completed / batchPhotos.length) * 100));
+                            updateMobileBatchModalUI({
+                                icon: 'photo_library',
+                                title: `Đang tải ảnh đợt ${batchIdx + 1}/${totalBatches}`,
+                                message: `Đã tải ${completed}/${batchPhotos.length} ảnh gốc (Đợt ${batchIdx + 1}/${totalBatches})...`,
+                                pillText,
+                                showProgress: true,
+                                percent: pct,
+                                tipText: 'Giữ màn hình sáng trong giây lát. Tải xong đợt này bạn chỉ cần chạm 1 nút để lưu thẳng vào app Ảnh.',
+                                primaryLabel: '',
+                                secondaryLabel: 'Hủy tải'
+                            });
+                        }
+                    }
+                }
+            });
+
+            await Promise.all(workers);
+            if (sessionId !== mobileBatchSessionId || controller.signal.aborted) return;
+
+            const readyItems = results.filter(Boolean);
+            mobileBatchState.busy = false;
+
+            if (!readyItems.length) {
+                mobileBatchState.mode = 'error';
+                updateMobileBatchModalUI({
+                    icon: 'error',
+                    iconState: 'error',
+                    title: `Không thể tải đợt ${batchIdx + 1}/${totalBatches}`,
+                    message: 'Kết nối mạng không ổn định nên chưa tải được ảnh trong đợt này.',
+                    pillText,
+                    showProgress: false,
+                    errorText: 'Kiểm tra lại kết nối Wi-Fi / 4G rồi bấm Thử tải lại đợt này.',
+                    primaryLabel: 'Thử tải lại đợt này',
+                    primaryIcon: 'refresh',
+                    secondaryLabel: batchIdx + 1 < totalBatches ? 'Bỏ qua sang đợt sau' : 'Đóng'
+                });
+                return;
+            }
+
+            const shareFiles = readyItems.map(item => item.file).filter(Boolean);
+            if (shareFiles.length && canShareImageFiles(shareFiles)) {
+                // Giải phóng tham chiếu blob thừa, chỉ giữ đúng mảng File[] để mở bảng Lưu ảnh trong 0ms
+                mobileBatchState.readyFiles = shareFiles;
+                mobileBatchState.mode = 'ios-ready';
+                const totalBytes = shareFiles.reduce((sum, f) => sum + (f.size || 0), 0);
+                updateMobileBatchModalUI({
+                    icon: 'check_circle',
+                    iconState: 'success',
+                    title: `Sẵn sàng lưu đợt ${batchIdx + 1}/${totalBatches}`,
+                    message: `Đã tải xong ${shareFiles.length} ảnh gốc${totalBytes ? ` (${formatPhotoBytes(totalBytes)})` : ''}. Chạm nút bên dưới rồi chọn "Lưu ${shareFiles.length} hình ảnh" để lưu thẳng vào app Ảnh.`,
+                    pillText,
+                    showProgress: true,
+                    percent: 100,
+                    tipText: 'Ảnh được lưu trực tiếp vào Thư viện ảnh (Photos), không cần giải nén ZIP.',
+                    primaryLabel: `Lưu ${shareFiles.length} ảnh vào Thư viện ảnh`,
+                    primaryIcon: 'ios_share',
+                    secondaryLabel: 'Hủy'
+                });
+            } else {
+                // Fallback cho iOS/trình duyệt cũ không hỗ trợ share nhiều file cùng lúc: lưu từng ảnh trong đợt
+                mobileBatchState.readyFiles = readyItems;
+                mobileBatchState.singleFallbackIndex = 0;
+                mobileBatchState.mode = 'ios-single-fallback';
+                updateMobileBatchModalUI({
+                    icon: 'check_circle',
+                    iconState: 'success',
+                    title: `Sẵn sàng lưu ${readyItems.length} ảnh`,
+                    message: 'Trình duyệt này chỉ hỗ trợ lưu từng tấm một. Chạm nút bên dưới để lưu lần lượt từng ảnh gốc (không cần giải nén ZIP).',
+                    pillText,
+                    showProgress: true,
+                    percent: 100,
+                    primaryLabel: `Lưu ảnh 1/${readyItems.length} (${readyItems[0].filename})`,
+                    primaryIcon: 'download',
+                    secondaryLabel: 'Đóng'
+                });
+            }
+        }
+
+        async function runAndroidSequentialDownload(photos) {
+            const sessionId = mobileBatchState.sessionId;
+            mobileBatchState.busy = true;
+            mobileBatchState.mode = 'android-running';
+            const usedNames = new Set();
+
+            updateMobileBatchModalUI({
+                icon: 'download',
+                title: `Đang tải ${photos.length} ảnh gốc`,
+                message: `Đang bắt đầu gửi lệnh tải 0/${photos.length} ảnh (không nén ZIP)...`,
+                pillText: `${photos.length} ảnh .jpg gốc`,
+                showProgress: true,
+                percent: 2,
+                tipText: 'Nếu Chrome hỏi "Cho phép tải xuống nhiều tệp", hãy bấm Cho phép. Toàn bộ ảnh sẽ lưu thẳng vào Bộ sưu tập ảnh.',
+                primaryLabel: '',
+                secondaryLabel: 'Hủy tải'
+            });
+
+            for (let i = 0; i < photos.length; i += 1) {
+                if (sessionId !== mobileBatchSessionId) return;
+                const photo = photos[i];
+                const filename = makeUniqueMobileFilename(photo, i, usedNames);
+                const proxyUrl = getSameOriginProxyDownloadUrl(photo, filename);
+                try {
+                    if (proxyUrl) {
+                        triggerDirectProxyDownload(proxyUrl, filename);
+                    } else {
+                        const blob = await fetchPhotoBlobWithTimeoutAndRetry(photo, sessionId, mobileBatchState.abortController?.signal, i + 1);
+                        if (sessionId !== mobileBatchSessionId) return;
+                        if (blob) triggerBrowserBlobDownload(blob, filename);
+                    }
+                    mobileBatchState.savedCount += 1;
+                } catch {
+                    mobileBatchState.failedNames.push(filename);
+                }
+
+                if (sessionId !== mobileBatchSessionId) return;
+                const pct = Math.round(((i + 1) / photos.length) * 100);
+                updateMobileBatchModalUI({
+                    icon: 'download',
+                    title: `Đang tải ${photos.length} ảnh gốc`,
+                    message: `Đã gửi lệnh tải ${i + 1}/${photos.length} ảnh gốc: ${filename}`,
+                    pillText: `${i + 1} / ${photos.length} ảnh`,
+                    showProgress: true,
+                    percent: pct,
+                    tipText: 'Nếu Chrome hỏi "Cho phép tải xuống nhiều tệp", hãy bấm Cho phép. Ảnh sẽ xuất hiện trực tiếp trong Bộ sưu tập ảnh.',
+                    primaryLabel: '',
+                    secondaryLabel: 'Hủy tải'
+                });
+
+                if (i < photos.length - 1) {
+                    await new Promise(resolve => window.setTimeout(resolve, MOBILE_ANDROID_STEP_DELAY_MS));
+                }
+            }
+
+            if (sessionId !== mobileBatchSessionId) return;
+            finishMobileBatchSuccess();
+        }
+
+        async function startMobileDirectBatchDownload(photos, { bypassInAppWarning = false } = {}) {
+            if (!Array.isArray(photos) || !photos.length) return;
+            if (!ensureAlbumAllowsSave('tải ảnh')) return;
+            if (photos.length === 1) {
+                await downloadOriginalPhotoFile(photos[0]);
+                return;
+            }
+
+            const sessionId = ++mobileBatchSessionId;
+            try { mobileBatchState.abortController?.abort(); } catch {}
+            releaseMobileWakeLock();
+
+            const batches = [];
+            for (let i = 0; i < photos.length; i += MOBILE_IOS_BATCH_SIZE) {
+                batches.push(photos.slice(i, i + MOBILE_IOS_BATCH_SIZE));
+            }
+
+            mobileBatchState = {
+                sessionId,
+                active: true,
+                busy: false,
+                mode: 'idle',
+                photos: [...photos],
+                batches,
+                batchIndex: 0,
+                readyFiles: null,
+                singleFallbackIndex: 0,
+                savedCount: 0,
+                failedNames: [],
+                abortController: new AbortController(),
+                wakeLock: null
+            };
+            setMobileGuestDownloadButtonsDisabled(true);
+
+            // 1. Trình duyệt nhúng Zalo / Messenger / Facebook thường chặn lưu nhiều ảnh cùng lúc
+            if (isInAppMobileBrowser() && !bypassInAppWarning) {
+                mobileBatchState.mode = 'inapp';
+                setMobileGuestDownloadButtonsDisabled(false);
+                updateMobileBatchModalUI({
+                    icon: 'open_in_browser',
+                    title: 'Mở bằng Safari / Chrome để lưu nhanh',
+                    message: `Bạn đang mở link trong Zalo/Messenger nên không thể lưu ${photos.length} ảnh cùng lúc vào Thư viện ảnh.`,
+                    pillText: `${photos.length} ảnh đã chọn`,
+                    showProgress: false,
+                    tipText: 'Cách làm (5 giây): Bấm "Sao chép link album" bên dưới rồi dán vào Safari (iPhone) hoặc Chrome (Android), hoặc bấm dấu ⋯ ở góc trên → Mở bằng trình duyệt.',
+                    primaryLabel: 'Sao chép link album',
+                    primaryIcon: 'content_copy',
+                    secondaryLabel: 'Vẫn thử tải tại đây'
+                });
+                return;
+            }
+
+            await acquireMobileWakeLock();
+            if (sessionId !== mobileBatchSessionId) return;
+
+            if (isIOSDevice()) {
+                await loadIOSMobileBatch(0);
+            } else {
+                await runAndroidSequentialDownload(photos);
+            }
+        }
+
+        async function handleMobileBatchPrimaryAction() {
+            const st = mobileBatchState;
+            if (!st.active) return;
+
+            if (st.mode === 'inapp') {
+                await copyCurrentAlbumUrlForMobileBrowser();
+                return;
+            }
+
+            if (st.mode === 'done' && !isIOSDevice()) {
+                await startMobileDirectBatchDownload(st.photos, { bypassInAppWarning: true });
+                return;
+            }
+
+            if (st.mode === 'error') {
+                await loadIOSMobileBatch(st.batchIndex);
+                return;
+            }
+
+            if (st.mode === 'ios-ready' && Array.isArray(st.readyFiles) && st.readyFiles.length) {
+                const files = st.readyFiles;
+                const batchNum = st.batchIndex + 1;
+                const totalBatches = st.batches.length;
+                const pillText = totalBatches > 1 ? `Đợt ${batchNum} / ${totalBatches} · ${files.length} ảnh` : `${files.length} ảnh gốc`;
+                try {
+                    await navigator.share({
+                        files,
+                        title: `Lưu ${files.length} ảnh gốc`
+                    });
+                    // Giải phóng RAM đợt vừa lưu xong rồi tự tải đợt kế tiếp
+                    st.savedCount += files.length;
+                    st.readyFiles = null;
+                    if (st.batchIndex + 1 < totalBatches) {
+                        showToast(`✅ Đã lưu đợt ${batchNum}/${totalBatches}. Đang tải tiếp đợt sau...`, { force: true });
+                        await loadIOSMobileBatch(st.batchIndex + 1);
+                    } else {
+                        finishMobileBatchSuccess();
+                    }
+                } catch (err) {
+                    if (st.sessionId !== mobileBatchSessionId) return;
+                    if (err?.name === 'AbortError') {
+                        updateMobileBatchModalUI({
+                            icon: 'photo_library',
+                            title: `Chưa lưu đợt ${batchNum}/${totalBatches}`,
+                            message: `Bạn vừa đóng bảng Chia sẻ. Chạm nút bên dưới để mở lại bảng "Lưu ${files.length} hình ảnh" (không cần tải lại từ đầu).`,
+                            pillText,
+                            showProgress: true,
+                            percent: 100,
+                            primaryLabel: `Mở lại bảng Lưu ${files.length} ảnh`,
+                            primaryIcon: 'ios_share',
+                            secondaryLabel: st.batchIndex + 1 < totalBatches ? 'Bỏ qua sang đợt sau' : 'Đóng'
+                        });
+                    } else {
+                        updateMobileBatchModalUI({
+                            icon: 'error',
+                            iconState: 'error',
+                            title: 'Chạm lại để lưu vào Thư viện ảnh',
+                            message: 'Trình duyệt cần một lần chạm trực tiếp để mở bảng Lưu hình ảnh.',
+                            pillText,
+                            showProgress: true,
+                            percent: 100,
+                            primaryLabel: `Lưu ${files.length} ảnh vào Thư viện ảnh`,
+                            primaryIcon: 'ios_share',
+                            secondaryLabel: 'Đóng'
+                        });
+                    }
+                }
+                return;
+            }
+
+            if (st.mode === 'ios-single-fallback' && Array.isArray(st.readyFiles) && st.readyFiles.length) {
+                const items = st.readyFiles;
+                const idx = st.singleFallbackIndex;
+                const current = items[idx];
+                if (!current) {
+                    st.readyFiles = null;
+                    await loadIOSMobileBatch(st.batchIndex + 1);
+                    return;
+                }
+                if (current.file && canShareImageFile(current.file)) {
+                    try {
+                        await navigator.share({ files: [current.file], title: current.filename });
+                    } catch (err) {
+                        if (err?.name === 'AbortError') return;
+                        triggerBrowserBlobDownload(current.blob, current.filename);
+                    }
+                } else {
+                    triggerBrowserBlobDownload(current.blob, current.filename);
+                }
+                st.savedCount += 1;
+                items[idx] = null;
+                st.singleFallbackIndex += 1;
+                if (st.singleFallbackIndex >= items.length) {
+                    st.readyFiles = null;
+                    await loadIOSMobileBatch(st.batchIndex + 1);
+                } else {
+                    const nextItem = items[st.singleFallbackIndex];
+                    updateMobileBatchModalUI({
+                        icon: 'check_circle',
+                        iconState: 'success',
+                        title: `Đang lưu từng ảnh (${st.singleFallbackIndex}/${items.length})`,
+                        message: 'Chạm nút bên dưới để lưu tiếp tấm ảnh gốc tiếp theo.',
+                        pillText: `Đợt ${st.batchIndex + 1} / ${st.batches.length}`,
+                        showProgress: true,
+                        percent: Math.round((st.singleFallbackIndex / items.length) * 100),
+                        primaryLabel: `Lưu ảnh ${st.singleFallbackIndex + 1}/${items.length} (${nextItem.filename})`,
+                        primaryIcon: 'download',
+                        secondaryLabel: 'Đóng'
+                    });
+                }
+            }
+        }
+
+        async function handleMobileBatchSecondaryAction() {
+            const st = mobileBatchState;
+            if (!st.active) {
+                closeMobileBatchDownloadModal();
+                return;
+            }
+            if (st.mode === 'inapp') {
+                await startMobileDirectBatchDownload(st.photos, { bypassInAppWarning: true });
+                return;
+            }
+            if ((st.mode === 'ios-ready' || st.mode === 'error') && st.batchIndex + 1 < st.batches.length) {
+                const label = document.getElementById('mobileBatchSecondaryBtn')?.textContent || '';
+                if (label.includes('Bỏ qua')) {
+                    st.readyFiles = null;
+                    await loadIOSMobileBatch(st.batchIndex + 1);
+                    return;
+                }
+            }
+            closeMobileBatchDownloadModal();
+        }
+
         async function executeGuestSelectedDownload(selected) {
             if (selected.length === 1) {
                 const btn = document.getElementById('guestDownloadSelectedBtn');
                 await downloadOriginalPhotoFile(selected[0], { triggerButton: btn });
+                return;
+            }
+            if (isMobileDownloadBlocked()) {
+                await startMobileDirectBatchDownload(selected);
                 return;
             }
             await downloadSelectedPhotosAsZip(selected);
@@ -4010,14 +4689,26 @@ function updateStats() {
                 });
                 return;
             }
-            const mobileNote = isMobileDownloadBlocked() && selected.length > 30
-                ? ' Lưu ý: nhiều ảnh gốc trên điện thoại sẽ cần một chút thời gian đóng gói ZIP.'
-                : '';
+            if (isMobileDownloadBlocked()) {
+                const ios = isIOSDevice();
+                const batchCount = Math.ceil(selected.length / MOBILE_IOS_BATCH_SIZE);
+                const mobileMessage = ios
+                    ? `Hệ thống sẽ tải ${selected.length} ảnh gốc theo ${batchCount > 1 ? `${batchCount} đợt (${MOBILE_IOS_BATCH_SIZE} ảnh/đợt)` : '1 đợt'} để bạn lưu thẳng vào Thư viện ảnh (Photos), không cần giải nén file ZIP.`
+                    : `Hệ thống sẽ tải trực tiếp từng ảnh .jpg gốc (${selected.length} ảnh) vào Bộ sưu tập ảnh trên điện thoại, không cần giải nén file ZIP.`;
+                requestDownloadConfirmation({
+                    title: `Lưu ${selected.length} ảnh đã chọn`,
+                    eyebrow: 'PicFlow · Lưu ảnh gốc (Không nén ZIP)',
+                    confirmLabel: 'Lưu ảnh vào điện thoại',
+                    message: mobileMessage,
+                    onConfirm: () => executeGuestSelectedDownload(selected)
+                });
+                return;
+            }
             requestDownloadConfirmation({
                 title: `Tải ${selected.length} ảnh đã chọn`,
                 eyebrow: 'PicFlow · Đóng gói ZIP',
                 confirmLabel: 'Đóng gói & Tải ZIP',
-                message: `Hệ thống sẽ đóng gói ${selected.length} ảnh gốc bạn đã thả tim thành một file ZIP.${mobileNote}`,
+                message: `Hệ thống sẽ đóng gói ${selected.length} ảnh gốc bạn đã thả tim thành một file ZIP.`,
                 onConfirm: () => executeGuestSelectedDownload(selected)
             });
         }
@@ -4107,6 +4798,10 @@ function updateStats() {
                 await downloadOriginalPhotoFile(photos[0]);
                 return;
             }
+            if (isMobileDownloadBlocked()) {
+                await startMobileDirectBatchDownload(photos);
+                return;
+            }
             document.getElementById('zipProgressModal').classList.add('active');
             await downloadSelectedPhotosAsZip(photos);
         }
@@ -4131,14 +4826,26 @@ function updateStats() {
                 showAlbumFolderDownloadChooser(folderPaths);
                 return;
             }
-            const mobileNote = isMobileDownloadBlocked() && state.photos.length > 40
-                ? ' Lưu ý: album có nhiều ảnh gốc nên trên điện thoại quá trình đóng gói ZIP có thể mất một lúc.'
-                : '';
+            if (isMobileDownloadBlocked()) {
+                const ios = isIOSDevice();
+                const batchCount = Math.ceil(state.photos.length / MOBILE_IOS_BATCH_SIZE);
+                const mobileMessage = ios
+                    ? `Hệ thống sẽ tải toàn bộ ${state.photos.length} ảnh gốc theo ${batchCount > 1 ? `${batchCount} đợt (${MOBILE_IOS_BATCH_SIZE} ảnh/đợt)` : '1 đợt'} để bạn lưu thẳng vào Thư viện ảnh (Photos), không cần giải nén ZIP.`
+                    : `Hệ thống sẽ tải trực tiếp từng ảnh .jpg gốc (${state.photos.length} ảnh) vào Bộ sưu tập ảnh trên điện thoại, không cần giải nén ZIP.`;
+                requestDownloadConfirmation({
+                    title: `Lưu toàn bộ ${state.photos.length} ảnh`,
+                    eyebrow: 'PicFlow · Lưu ảnh gốc (Không nén ZIP)',
+                    confirmLabel: 'Lưu ảnh vào điện thoại',
+                    message: mobileMessage,
+                    onConfirm: () => startMobileDirectBatchDownload(state.photos)
+                });
+                return;
+            }
             requestDownloadConfirmation({
                 title: `Tải toàn bộ ${state.photos.length} ảnh`,
                 eyebrow: 'PicFlow · Đóng gói ZIP',
                 confirmLabel: 'Đóng gói & Tải ZIP',
-                message: `Hệ thống sẽ đóng gói toàn bộ ${state.photos.length} ảnh gốc trong album này thành một file ZIP.${mobileNote}`,
+                message: `Hệ thống sẽ đóng gói toàn bộ ${state.photos.length} ảnh gốc trong album này thành một file ZIP.`,
                 onConfirm: () => {
                     document.getElementById('zipProgressModal').classList.add('active');
                     downloadSelectedPhotosAsZip(state.photos);
@@ -4642,6 +5349,10 @@ function updateStats() {
                 showToast('⚠️ Chưa có ảnh nào được chọn để tải', { force: true });
                 return;
             }
+            if (isMobileDownloadBlocked()) {
+                downloadGuestSelectedPhotos();
+                return;
+            }
             document.getElementById('zipSetupModal').classList.add('active');
         }
 
@@ -4661,6 +5372,10 @@ function updateStats() {
             document.getElementById('zipSetupModal').classList.remove('active');
             if (selected.length === 1) {
                 await downloadOriginalPhotoFile(selected[0]);
+                return;
+            }
+            if (isMobileDownloadBlocked()) {
+                await startMobileDirectBatchDownload(selected);
                 return;
             }
             document.getElementById('zipProgressModal').classList.add('active');

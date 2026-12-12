@@ -20,7 +20,7 @@
     <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
     <link rel="stylesheet" href="css/picflow-brand-tokens.css">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;family=Cormorant+Garamond:wght@500;600;700&amp;family=JetBrains+Mono:wght@500&amp;family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0&amp;display=swap">
-    <link rel="stylesheet" href="css/home.css?v=20261211-bgzip1">
+    <link rel="stylesheet" href="css/home.css?v=20261212-mobiledl1">
     <script src="js/theme-init.js?v=20261207-smooth2"></script>
     <style>
         .btn-icon { font-family: var(--font-icon); font-size: var(--text-md); line-height: 1; font-weight: normal; font-style: normal; font-feature-settings: "liga"; vertical-align: middle; }
@@ -779,6 +779,41 @@
         </div>
     </div>
 
+    <div class="modal pf-dl-modal" id="mobileBatchDownloadModal" role="dialog" aria-modal="true" aria-labelledby="mobileBatchDownloadTitle">
+        <div class="modal-content pf-dl-card pf-dl-card-center">
+            <button class="pf-dl-close" id="mobileBatchCloseX" type="button" aria-label="Đóng"><span class="pf-symbol" aria-hidden="true">close</span></button>
+            <div class="pf-dl-icon pf-dl-icon-lg" id="mobileBatchIcon" aria-hidden="true"><span class="pf-symbol">photo_library</span></div>
+            <span class="pf-dl-eyebrow" id="mobileBatchEyebrow">PicFlow · Lưu trực tiếp vào điện thoại</span>
+            <h3 id="mobileBatchDownloadTitle">Lưu ảnh gốc vào máy</h3>
+            <p class="pf-dl-message" id="mobileBatchMessage">Đang chuẩn bị tải ảnh gốc (không cần giải nén ZIP)...</p>
+
+            <div class="pf-dl-batch-pill" id="mobileBatchPill" hidden>Đợt 1 / 1</div>
+
+            <div class="pf-dl-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="mobileBatchTrack">
+                <div class="pf-dl-fill" id="mobileBatchFill"></div>
+            </div>
+            <div class="pf-dl-percent" id="mobileBatchPercent">0%</div>
+
+            <div class="pf-dl-ready-tip pf-dl-mobile-tip" id="mobileBatchTip" hidden>
+                <span class="pf-symbol" aria-hidden="true">info</span>
+                <span id="mobileBatchTipText"></span>
+            </div>
+
+            <div class="pf-dl-error" id="mobileBatchError" hidden role="alert">
+                <span class="pf-symbol" aria-hidden="true">error</span>
+                <span id="mobileBatchErrorText"></span>
+            </div>
+
+            <div class="pf-dl-actions" id="mobileBatchActions">
+                <button class="pf-dl-btn pf-dl-btn-secondary" id="mobileBatchSecondaryBtn" type="button">Hủy tải</button>
+                <button class="pf-dl-btn pf-dl-btn-primary" id="mobileBatchPrimaryBtn" type="button" hidden>
+                    <span class="pf-symbol" id="mobileBatchPrimaryIcon" aria-hidden="true">download</span>
+                    <span id="mobileBatchPrimaryLabel">Lưu vào Thư viện ảnh</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
     <div class="modal pf-dl-modal" id="mobileDownloadNoticeModal" role="dialog" aria-modal="true" aria-labelledby="mobileDownloadNoticeTitle">
         <div class="modal-content pf-dl-card">
             <button class="pf-dl-close" id="mobileDownloadNoticeTopClose" type="button" aria-label="Đóng"><span class="pf-symbol" aria-hidden="true">close</span></button>
@@ -919,7 +954,7 @@
 
     <script src="js/api.js?v=20261211-bgzip2"></script>
     <script src="js/local-filter.js?v=20261129k"></script>
-    <script src="photowedding/index.js?v=20261211-bgzip1"></script>
+    <script src="photowedding/index.js?v=20261212-mobiledl1"></script>
     <script src="js/portfolio-setup.js?v=20261202-shared-r2"></script>
 </body>
 </html>

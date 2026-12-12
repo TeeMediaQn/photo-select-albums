@@ -8156,3 +8156,34 @@ body[data-theme="dark"] .pf-zip-dock-btn {
         display: none !important;
     }
 }
+
+/* Mobile Direct No-ZIP Batch Download Helpers */
+.pf-dl-batch-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 0.75rem;
+    padding: 0.28rem 0.85rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--gold) 18%, transparent);
+    border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent);
+    color: var(--gold-ink);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+
+.pf-dl-batch-pill[hidden],
+.pf-dl-mobile-tip[hidden] {
+    display: none !important;
+}
+
+.pf-dl-mobile-tip {
+    text-align: left;
+    margin: 0.75rem 0 0.9rem;
+}
+
+#mobileBatchDownloadModal .pf-dl-track[hidden],
+#mobileBatchDownloadModal .pf-dl-percent[hidden] {
+    display: none !important;
+}
