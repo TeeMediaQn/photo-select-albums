@@ -8187,3 +8187,27 @@ body[data-theme="dark"] .pf-zip-dock-btn {
 #mobileBatchDownloadModal .pf-dl-percent[hidden] {
     display: none !important;
 }
+
+/* Streamlined Customer View: hide duplicate download/filter/category/sort controls */
+body.customer-view #toolbarZipBtn,
+body.customer-view #categorySelect,
+body.customer-view #sortSelect,
+body.customer-view .filter-status-pills,
+body.customer-view .filter-controls {
+    display: none !important;
+}
+
+body.customer-view .toolbar {
+    padding: 0.55rem 0.65rem;
+}
+
+body.customer-view .toolbar .search-box {
+    flex: 1 1 100%;
+    width: 100%;
+    max-width: 100%;
+}
+
+body.customer-view .stat-item.active {
+    border-color: var(--gold-ink) !important;
+    box-shadow: 0 0 0 1px var(--gold-ink), 0 8px 18px rgba(17, 17, 17, 0.1) !important;
+}
