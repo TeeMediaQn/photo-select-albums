@@ -2253,12 +2253,27 @@
         const response = await fetchWorkspaceJson('/api/studio/drive-albums', { ...payload, studio_slug: studioSlug });
         if (payload.action === 'create_share_link' && response.ok && response.result.success) {
             const album = response.result.data;
-            const share = { f: album.folder_id, n: album.album_name, a: album.allow_save, o: user.name, p: album.share_key };
+            const ownerStudio = response.result.studio || null;
+            const shareOwnerName = String(ownerStudio?.name || user.name || 'PicFlow Studio').trim();
+            const share = {
+                f: album.folder_id,
+                n: album.album_name,
+                a: album.allow_save,
+                o: shareOwnerName,
+                p: album.share_key
+            };
+            if (ownerStudio?.phone) share.ph = String(ownerStudio.phone).trim();
+            if (ownerStudio?.slug) share.ss = String(ownerStudio.slug).trim();
             const code = String(payload.access_code || '').trim();
             if (code) share.ch = await sha256Hex(code);
             const token = `v1.${encodeBase64Url(share)}`;
-            response.result = { success: true, token, requires_code: Boolean(code),
-                url: `${global.location.origin}/?share=${encodeURIComponent(token)}` };
+            response.result = {
+                success: true,
+                token,
+                requires_code: Boolean(code),
+                studio: ownerStudio,
+                url: `${global.location.origin}/?share=${encodeURIComponent(token)}`
+            };
         }
         return response;
     }
@@ -2974,15 +2989,18 @@
                 }
             }
 
+            const shareSearch = new URLSearchParams(global.location.search);
+            const isSharedCustomerView = shareSearch.has('share') || shareSearch.has('a') || shareSearch.has('s') || Boolean(global.__SHARED_FOLDER_ID__);
+
             const brandLogoEl = document.querySelector('header .brand-logo, header .header-logo');
-            if (brandLogoEl) {
+            if (!isSharedCustomerView && brandLogoEl) {
                 const logoSource = studioLogo || DEFAULT_BRAND_LOGO;
                 if (brandLogoEl.getAttribute('src') !== logoSource) brandLogoEl.src = logoSource;
                 brandLogoEl.style.objectFit = studioLogo ? 'cover' : 'contain';
             }
 
             const brandEl = document.querySelector('header .brand, header .header-left');
-            if (brandEl) {
+            if (!isSharedCustomerView && brandEl) {
                 const spanEl = brandEl.querySelector('span');
                 if (spanEl) {
                     spanEl.textContent = studioName;

@@ -94,8 +94,9 @@
                     document.body.classList.remove('studio-auth-pending');
                 }
 
+                const isSharedGuestLink = /[?&](share|a|s)=/.test(window.location.search);
                 const brandEl = document.querySelector('header .brand, header .header-left');
-                if (brandEl) {
+                if (!isSharedGuestLink && brandEl) {
                     const spanEl = brandEl.querySelector('span');
                     if (spanEl) {
                         spanEl.textContent = studioName;
@@ -105,7 +106,7 @@
                     }
                 }
                 const logoEl = document.querySelector('header .brand-logo, header .header-logo');
-                if (logoEl && studioLogo) {
+                if (!isSharedGuestLink && logoEl && studioLogo) {
                     logoEl.src = studioLogo;
                     logoEl.style.objectFit = 'cover';
                 }

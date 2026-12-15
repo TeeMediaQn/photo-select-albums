@@ -63,7 +63,31 @@ export async function onRequestPost({ request, env, data }) {
                 const album = await db.prepare(`SELECT ${columns}, share_key FROM drive_albums
                     WHERE owner_key = ? AND folder_id = ? AND deleted_at IS NULL`).bind(owner, payload.folder_id || '').first();
                 if (!album) return jsonResponse({ success: false, message: 'Không tìm thấy album.' }, 404);
-                return jsonResponse({ success: true, data: album });
+                let studio = null;
+                const [kind, rawOwnerId] = String(owner || '').split(':');
+                const ownerId = Number(rawOwnerId || 0);
+                if (kind === 'studio' && ownerId > 0) {
+                    const sRow = await db.prepare('SELECT name, slug, phone, logo_url FROM studios WHERE id = ?').bind(ownerId).first();
+                    if (sRow) {
+                        studio = {
+                            name: String(sRow.name || '').trim(),
+                            slug: String(sRow.slug || '').trim(),
+                            phone: String(sRow.phone || '').trim(),
+                            logo: String(sRow.logo_url || '').trim()
+                        };
+                    }
+                } else if (kind === 'admin' && ownerId > 0) {
+                    const aRow = await db.prepare('SELECT name, phone, logo_url FROM admin_users WHERE id = ?').bind(ownerId).first();
+                    if (aRow) {
+                        studio = {
+                            name: String(aRow.name || '').trim(),
+                            slug: '',
+                            phone: String(aRow.phone || '').trim(),
+                            logo: String(aRow.logo_url || '').trim()
+                        };
+                    }
+                }
+                return jsonResponse({ success: true, data: album, studio });
             }
             case 'update_album_permission':
             case 'delete_album':

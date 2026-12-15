@@ -8211,3 +8211,198 @@ body.customer-view .stat-item.active {
     border-color: var(--gold-ink) !important;
     box-shadow: 0 0 0 1px var(--gold-ink), 0 8px 18px rgba(17, 17, 17, 0.1) !important;
 }
+
+
+/* =========================================================
+   STUDIO BRAND IDENTITY ON SHARED CUSTOMER ALBUM VIEW
+   ========================================================= */
+body.guest-brand-pending header .pf-brand,
+body.guest-brand-pending #guestHeroStudioPill {
+    opacity: 0;
+}
+
+body.customer-view header .pf-brand {
+    transition: opacity 0.16s ease;
+}
+
+body.customer-view .guest-hero-studio-pill {
+    gap: 0.45rem;
+    padding: 0.3rem 0.78rem 0.3rem 0.34rem;
+    max-width: min(100%, 340px);
+    transition: opacity 0.16s ease;
+}
+
+body.customer-view .guest-hero-studio-logo {
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    object-fit: cover;
+    flex: 0 0 24px;
+    background: rgba(24, 21, 18, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.34);
+    display: block;
+}
+
+body.customer-view .guest-hero-studio-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+body.customer-view .guest-hero-studio-sep,
+body.customer-view .guest-hero-studio-tag {
+    flex: 0 0 auto;
+    opacity: 0.78;
+}
+
+body.customer-view .guest-hero-studio-phone {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.32rem;
+    min-height: 32px;
+    padding: 0.32rem 0.74rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    background: rgba(15, 23, 42, 0.42);
+    backdrop-filter: blur(10px);
+    color: #f8fafc !important;
+    text-decoration: none;
+    font-size: var(--text-xs);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    transition: background 0.2s ease, transform 0.15s ease;
+}
+
+body.customer-view .guest-hero-studio-phone:hover {
+    background: rgba(15, 23, 42, 0.64);
+    transform: translateY(-1px);
+}
+
+/* Studio-Branded Passcode Gate */
+.guest-share-gate-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: grid;
+    place-items: center;
+    padding: 1rem;
+    background: rgba(15, 13, 11, 0.92);
+    backdrop-filter: blur(10px);
+}
+
+.guest-share-gate-card {
+    width: min(100%, 400px);
+    padding: 1.7rem 1.6rem 1.55rem;
+    border-radius: 20px;
+    background: #1b1815;
+    border: 1px solid rgba(212, 175, 55, 0.34);
+    color: #f7f3ea;
+    box-shadow: 0 26px 56px rgba(0, 0, 0, 0.52);
+}
+
+.guest-share-gate-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.82rem;
+    margin-bottom: 1.15rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.guest-share-gate-logo {
+    width: 46px;
+    height: 46px;
+    border-radius: 13px;
+    flex: 0 0 46px;
+    background: #12100e;
+    border: 1px solid rgba(212, 175, 55, 0.38);
+    display: block;
+}
+
+.guest-share-gate-studio-meta {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.16rem;
+}
+
+.guest-share-gate-eyebrow {
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #d8b668;
+}
+
+.guest-share-gate-studio-meta strong {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.15;
+    color: #fbf7ef;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.guest-share-gate-title {
+    margin: 0 0 0.42rem;
+    font-size: 1.12rem;
+    font-weight: 700;
+    color: #f7f3ea;
+}
+
+.guest-share-gate-desc {
+    margin: 0 0 1rem;
+    color: #c8c1b4;
+    font-size: 0.86rem;
+    line-height: 1.55;
+}
+
+.guest-share-gate-input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0.78rem 0.9rem;
+    border-radius: 11px;
+    border: 1px solid rgba(212, 175, 55, 0.36);
+    background: #12100e;
+    color: #ffffff;
+    font: inherit;
+    margin-bottom: 0.78rem;
+    outline: none;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.guest-share-gate-input:focus {
+    border-color: #e8c76d;
+    box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.2);
+}
+
+.guest-share-gate-submit {
+    width: 100%;
+    padding: 0.82rem;
+    border: 0;
+    border-radius: 11px;
+    background: linear-gradient(135deg, #d4af37, #f0cb5f);
+    color: #171510;
+    font: inherit;
+    font-weight: 800;
+    cursor: pointer;
+    transition: filter 0.18s ease, transform 0.14s ease;
+}
+
+.guest-share-gate-submit:hover {
+    filter: brightness(1.06);
+}
+
+.guest-share-gate-submit:active {
+    transform: scale(0.99);
+}
+
+.guest-share-gate-err {
+    min-height: 1.1rem;
+    margin: 0.62rem 0 0;
+    color: #ff8f86;
+    font-size: 0.82rem;
+}

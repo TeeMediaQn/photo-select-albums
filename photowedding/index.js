@@ -14,6 +14,10 @@
             COPY_SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbzCFPLM9KB95wXEnGlSoCtHv3JVHnBdUciKD7-kx6fmRkxPfG8S7WiJL4AptLUkwSl0/exec',
             DRIVE_FOLDER_ID: window.__SHARED_FOLDER_ID__ || '',
             ALBUM_NAME: 'Album Wedding 2026',
+            OWNER_NAME: '',
+            OWNER_LOGO: '',
+            OWNER_PHONE: '',
+            OWNER_SLUG: '',
             CURRENT_USER_ID: '',
             IS_SHARED_ALBUM: Boolean(window.__SHARED_FOLDER_ID__),
             SHARED_OWNER_USER_ID: Number(window.__SHARED_OWNER_USER_ID__ || 0),
@@ -69,6 +73,183 @@
 
         document.addEventListener('DOMContentLoaded', init);
 
+        function normalizeSharedStudioName(rawName) {
+            const cleaned = String(rawName || '').trim();
+            return cleaned || 'PicFlow Studio';
+        }
+
+        function getStudioInitials(studioName) {
+            const cleaned = String(studioName || '').trim();
+            if (!cleaned) return 'PF';
+            const words = cleaned.split(/[\s\-_·]+/).filter(Boolean);
+            if (words.length >= 2) {
+                const first = Array.from(words[0])[0] || '';
+                const second = Array.from(words[1])[0] || '';
+                const pair = (first + second).toUpperCase();
+                if (pair) return pair;
+            }
+            const chars = Array.from(cleaned.replace(/[^0-9A-Za-zÀ-ỹ]/g, '')).slice(0, 2).join('').toUpperCase();
+            return chars || 'PF';
+        }
+
+        function buildStudioMonogramDataUrl(studioName) {
+            const initials = getStudioInitials(studioName)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"><rect x="2" y="2" width="60" height="60" rx="16" fill="#181512" stroke="#D8B668" stroke-width="2.5"/><text x="32" y="34" text-anchor="middle" dominant-baseline="central" fill="#F5E6C4" font-family="Georgia,'Times New Roman',serif" font-size="25" font-weight="700" letter-spacing="1">${initials}</text></svg>`;
+            return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+        }
+
+        function setDocumentFavicon(href) {
+            if (!href) return;
+            let iconLink = document.querySelector('link[rel="icon"]');
+            if (!iconLink) {
+                iconLink = document.createElement('link');
+                iconLink.rel = 'icon';
+                document.head.appendChild(iconLink);
+            }
+            if (href.startsWith('data:image/svg+xml') || /\.svg(\?|$)/i.test(href)) {
+                iconLink.type = 'image/svg+xml';
+            } else {
+                iconLink.removeAttribute('type');
+            }
+            if (iconLink.getAttribute('href') !== href) {
+                iconLink.href = href;
+            }
+        }
+
+        function applySharedStudioBranding(brand = {}) {
+            if (brand && typeof brand === 'object') {
+                if (brand.name && String(brand.name).trim()) {
+                    CONFIG.OWNER_NAME = normalizeSharedStudioName(brand.name);
+                }
+                if (typeof brand.logo === 'string') {
+                    CONFIG.OWNER_LOGO = brand.logo.trim();
+                }
+                if (typeof brand.phone === 'string') {
+                    CONFIG.OWNER_PHONE = brand.phone.trim();
+                }
+                if (typeof brand.slug === 'string') {
+                    CONFIG.OWNER_SLUG = brand.slug.trim();
+                }
+                if (brand.albumName && String(brand.albumName).trim()) {
+                    CONFIG.ALBUM_NAME = String(brand.albumName).trim();
+                }
+            }
+
+            const brandName = normalizeSharedStudioName(CONFIG.OWNER_NAME);
+            const customLogo = String(CONFIG.OWNER_LOGO || '').trim();
+            const brandPhone = String(CONFIG.OWNER_PHONE || '').trim();
+            const brandSlug = String(CONFIG.OWNER_SLUG || '').trim();
+            const monogramUrl = buildStudioMonogramDataUrl(brandName);
+            const effectiveLogo = customLogo || monogramUrl;
+
+            const brandLink = document.querySelector('header .pf-brand, header .header-left');
+            if (brandLink) {
+                brandLink.setAttribute('aria-label', brandName);
+                brandLink.title = brandName;
+                if (!brandLink.dataset.guestBrandBound) {
+                    brandLink.dataset.guestBrandBound = '1';
+                    brandLink.addEventListener('click', (event) => {
+                        const q = new URLSearchParams(window.location.search);
+                        const isShared = CONFIG.IS_SHARED_ALBUM || q.has('share') || q.has('a') || q.has('s');
+                        if (!isShared) return;
+                        event.preventDefault();
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                    });
+                }
+                const logoEl = brandLink.querySelector('.pf-brand-logo, .header-logo');
+                if (logoEl) {
+                    logoEl.alt = brandName;
+                    logoEl.onerror = () => {
+                        if (logoEl.src !== monogramUrl) {
+                            logoEl.src = monogramUrl;
+                            logoEl.style.objectFit = 'contain';
+                        }
+                    };
+                    if (logoEl.getAttribute('src') !== effectiveLogo) {
+                        logoEl.src = effectiveLogo;
+                    }
+                    logoEl.style.objectFit = customLogo ? 'cover' : 'contain';
+                }
+                const nameEl = brandLink.querySelector('.pf-studio-name');
+                if (nameEl) {
+                    nameEl.textContent = brandName;
+                }
+            }
+
+            const studioPill = document.getElementById('guestHeroStudioPill');
+            if (studioPill) {
+                studioPill.replaceChildren();
+                const pillLogo = document.createElement('img');
+                pillLogo.className = 'guest-hero-studio-logo';
+                pillLogo.src = effectiveLogo;
+                pillLogo.alt = '';
+                pillLogo.decoding = 'async';
+                pillLogo.onerror = () => {
+                    if (pillLogo.src !== monogramUrl) pillLogo.src = monogramUrl;
+                };
+                const pillName = document.createElement('span');
+                pillName.className = 'guest-hero-studio-name';
+                pillName.textContent = brandName;
+                const pillSep = document.createElement('span');
+                pillSep.className = 'guest-hero-studio-sep';
+                pillSep.setAttribute('aria-hidden', 'true');
+                pillSep.textContent = '·';
+                const pillTag = document.createElement('span');
+                pillTag.className = 'guest-hero-studio-tag';
+                pillTag.textContent = 'GALLERY';
+                studioPill.append(pillLogo, pillName, pillSep, pillTag);
+            }
+
+            const topbarLeft = document.querySelector('.guest-hero-topbar-left');
+            if (topbarLeft) {
+                let phoneLink = document.getElementById('guestHeroStudioPhone');
+                const telHref = brandPhone.replace(/[^+\d]/g, '');
+                if (brandPhone && telHref) {
+                    if (!phoneLink) {
+                        phoneLink = document.createElement('a');
+                        phoneLink.id = 'guestHeroStudioPhone';
+                        phoneLink.className = 'guest-hero-studio-phone';
+                        topbarLeft.appendChild(phoneLink);
+                    }
+                    phoneLink.href = `tel:${telHref}`;
+                    phoneLink.textContent = `☎ ${brandPhone}`;
+                    phoneLink.title = `Liên hệ ${brandName}`;
+                } else if (phoneLink) {
+                    phoneLink.remove();
+                }
+            }
+
+            const backPortfolioBtn = document.getElementById('guestBackPortfolioBtn');
+            if (backPortfolioBtn && !backPortfolioBtn.hidden) {
+                backPortfolioBtn.textContent = `← Portfolio ${brandName}`;
+                if (brandSlug) {
+                    const portfolioBase = window.location.protocol === 'file:' ? 'portfolio.html' : 'portfolio';
+                    backPortfolioBtn.href = `${portfolioBase}?studio=${encodeURIComponent(brandSlug)}`;
+                }
+            }
+
+            const displayAlbum = String(CONFIG.ALBUM_NAME || '').trim();
+            document.title = displayAlbum ? `${displayAlbum} — ${brandName}` : `${brandName} — Gallery ảnh`;
+            setDocumentFavicon(effectiveLogo);
+            window.PhotoSelectFooter?.setStudioBrand?.({ name: brandName, phone: brandPhone });
+
+            const gateLogo = document.getElementById('staticShareGateLogo');
+            if (gateLogo) {
+                gateLogo.src = effectiveLogo;
+                gateLogo.alt = brandName;
+                gateLogo.style.objectFit = customLogo ? 'cover' : 'contain';
+            }
+            const gateStudio = document.getElementById('staticShareGateStudio');
+            if (gateStudio) gateStudio.textContent = brandName;
+            const gateAlbum = document.getElementById('staticShareGateAlbum');
+            if (gateAlbum && displayAlbum) gateAlbum.textContent = displayAlbum;
+
+            document.body.classList.remove('guest-brand-pending');
+        }
+
         async function resolveStaticShareToken() {
             if (CONFIG.DRIVE_FOLDER_ID || !window.PhotoSelectAPI) return;
             const searchParams = new URLSearchParams(window.location.search);
@@ -88,7 +269,10 @@
                             f: result.share.folder_id,
                             n: result.share.album_name || 'Album ảnh',
                             a: result.share.allow_save,
-                            o: result.share.owner_name || 'PicflowPro',
+                            o: result.share.owner_name || 'PicFlow Studio',
+                            ph: result.share.owner_phone || '',
+                            ss: result.share.owner_slug || '',
+                            l: result.share.owner_logo || '',
                             ch: result.share.access_code_hash || ''
                         };
                         unlockSeed = `slug:${slugParam}`;
@@ -99,32 +283,112 @@
                 unlockSeed = shareParam.slice(0, 32);
             }
 
-            if (!payload || !payload.f) return;
+            if (!payload || !payload.f) {
+                document.body.classList.remove('guest-brand-pending');
+                return;
+            }
+
+            CONFIG.ALBUM_NAME = String(payload.n || 'Album ảnh');
+            CONFIG.OWNER_NAME = normalizeSharedStudioName(payload.o);
+            CONFIG.OWNER_LOGO = String(payload.l || '').trim();
+            CONFIG.OWNER_PHONE = String(payload.ph || '').trim();
+            CONFIG.OWNER_SLUG = String(payload.ss || '').trim();
+            applySharedStudioBranding();
 
             if (payload.ch) {
                 const unlockKey = `photoSelectShareUnlocked:${unlockSeed}`;
                 if (sessionStorage.getItem(unlockKey) !== payload.ch) {
+                    const gateStudioName = normalizeSharedStudioName(CONFIG.OWNER_NAME);
+                    const gateLogoUrl = CONFIG.OWNER_LOGO || buildStudioMonogramDataUrl(gateStudioName);
                     const gate = document.createElement('div');
-                    gate.style.cssText = 'position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:1rem;background:rgba(15,15,15,.94);backdrop-filter:blur(8px);';
-                    gate.innerHTML = `<form style="width:min(100%,390px);padding:1.6rem;border-radius:18px;background:#1e1b17;border:1px solid rgba(212,175,55,.35);color:#f7f3ea;box-shadow:0 24px 48px rgba(0,0,0,.45);">
-                        <h2 style="margin:0 0 .45rem;font-size:1.25rem;">Album được bảo vệ</h2>
-                        <p style="margin:0 0 1rem;color:#c8c1b4;font-size:.84rem;line-height:1.5;">Vui lòng nhập mã bảo mật để xem album <strong>${String(payload.n || '').replace(/</g, '&lt;')}</strong>.</p>
-                        <input id="staticShareCodeInput" type="password" placeholder="Nhập mã bảo mật..." required autofocus style="width:100%;box-sizing:border-box;padding:.75rem;border-radius:10px;border:1px solid rgba(212,175,55,.35);background:#12110f;color:#fff;font:inherit;margin-bottom:.75rem;">
-                        <button type="submit" style="width:100%;padding:.8rem;border:0;border-radius:10px;background:linear-gradient(135deg,#d4af37,#f0cb5f);color:#171510;font:inherit;font-weight:800;cursor:pointer;">Mở album</button>
-                        <p id="staticShareGateErr" style="min-height:1.1rem;margin:.6rem 0 0;color:#ff8f86;font-size:.82rem;"></p>
-                    </form>`;
+                    gate.id = 'staticShareGateOverlay';
+                    gate.className = 'guest-share-gate-overlay';
+
+                    const form = document.createElement('form');
+                    form.className = 'guest-share-gate-card';
+
+                    const brandRow = document.createElement('div');
+                    brandRow.className = 'guest-share-gate-brand';
+                    const logoImg = document.createElement('img');
+                    logoImg.id = 'staticShareGateLogo';
+                    logoImg.className = 'guest-share-gate-logo';
+                    logoImg.src = gateLogoUrl;
+                    logoImg.alt = gateStudioName;
+                    logoImg.style.objectFit = CONFIG.OWNER_LOGO ? 'cover' : 'contain';
+                    const studioMeta = document.createElement('div');
+                    studioMeta.className = 'guest-share-gate-studio-meta';
+                    const studioLabel = document.createElement('span');
+                    studioLabel.className = 'guest-share-gate-eyebrow';
+                    studioLabel.textContent = 'GALLERY RIÊNG TƯ';
+                    const studioTitle = document.createElement('strong');
+                    studioTitle.id = 'staticShareGateStudio';
+                    studioTitle.textContent = gateStudioName;
+                    studioMeta.append(studioLabel, studioTitle);
+                    brandRow.append(logoImg, studioMeta);
+
+                    const heading = document.createElement('h2');
+                    heading.className = 'guest-share-gate-title';
+                    heading.textContent = 'Album được bảo vệ';
+
+                    const desc = document.createElement('p');
+                    desc.className = 'guest-share-gate-desc';
+                    const albumStrong = document.createElement('strong');
+                    albumStrong.id = 'staticShareGateAlbum';
+                    albumStrong.textContent = CONFIG.ALBUM_NAME;
+                    desc.append('Vui lòng nhập mã bảo mật để xem album ', albumStrong, '.');
+
+                    const codeInput = document.createElement('input');
+                    codeInput.id = 'staticShareCodeInput';
+                    codeInput.className = 'guest-share-gate-input';
+                    codeInput.type = 'password';
+                    codeInput.placeholder = 'Nhập mã bảo mật...';
+                    codeInput.required = true;
+                    codeInput.autofocus = true;
+
+                    const submitBtn = document.createElement('button');
+                    submitBtn.className = 'guest-share-gate-submit';
+                    submitBtn.type = 'submit';
+                    submitBtn.textContent = 'Mở album';
+
+                    const errText = document.createElement('p');
+                    errText.id = 'staticShareGateErr';
+                    errText.className = 'guest-share-gate-err';
+
+                    form.append(brandRow, heading, desc, codeInput, submitBtn, errText);
+                    gate.appendChild(form);
                     document.body.appendChild(gate);
+
+                    if (shareParam) {
+                        window.PhotoSelectAPI.callJson({
+                            action: 'get_share_permission',
+                            share_token: shareParam,
+                            share_slug: slugParam
+                        }).then(({ ok, result }) => {
+                            if (!ok || !result?.success) return;
+                            if (result.album_name) CONFIG.ALBUM_NAME = String(result.album_name).trim();
+                            if (result.studio && typeof result.studio === 'object') {
+                                applySharedStudioBranding({
+                                    name: result.studio.name,
+                                    logo: result.studio.logo,
+                                    phone: result.studio.phone,
+                                    slug: result.studio.slug,
+                                    albumName: CONFIG.ALBUM_NAME
+                                });
+                            }
+                        }).catch(() => {});
+                    }
+
                     await new Promise(resolve => {
-                        gate.querySelector('form').addEventListener('submit', async event => {
+                        form.addEventListener('submit', async event => {
                             event.preventDefault();
-                            const input = gate.querySelector('#staticShareCodeInput').value.trim();
+                            const input = codeInput.value.trim();
                             const hash = await window.PhotoSelectAPI.sha256Hex(input);
                             if (hash === payload.ch) {
                                 sessionStorage.setItem(unlockKey, payload.ch);
                                 gate.remove();
                                 resolve();
                             } else {
-                                gate.querySelector('#staticShareGateErr').textContent = 'Mã bảo mật không chính xác.';
+                                errText.textContent = 'Mã bảo mật không chính xác.';
                             }
                         });
                     });
@@ -132,21 +396,13 @@
             }
 
             CONFIG.DRIVE_FOLDER_ID = String(payload.f);
-            CONFIG.ALBUM_NAME = String(payload.n || 'Album ảnh');
-            const rawOwner = String(payload.o || 'PicflowPro').trim();
-            CONFIG.OWNER_NAME = /(hd[\s-]*design|photo[\s-]*select|luna[\s-]*frame|selectphoto|teemedia|picflowpro)/i.test(rawOwner)
-                ? 'PicflowPro'
-                : rawOwner;
             CONFIG.IS_SHARED_ALBUM = true;
             CONFIG.SHARED_OWNER_USER_ID = 1;
             CONFIG.SHARED_ALBUM_ALLOW_SAVE = Boolean(payload.a);
             window.__SHARED_FOLDER_ID__ = CONFIG.DRIVE_FOLDER_ID;
             window.__SHARED_OWNER_USER_ID__ = 1;
             window.__SHARED_ALBUM_ALLOW_SAVE__ = CONFIG.SHARED_ALBUM_ALLOW_SAVE;
-            const studioPill = document.getElementById('guestHeroStudioPill');
-            if (studioPill && CONFIG.OWNER_NAME) {
-                studioPill.textContent = `✨ ${CONFIG.OWNER_NAME} · GALLERY`;
-            }
+            applySharedStudioBranding();
             setActiveAlbumName(CONFIG.ALBUM_NAME);
         }
 
@@ -231,7 +487,10 @@
 
     const backPortfolioBtn = document.getElementById('guestBackPortfolioBtn');
     if (backPortfolioBtn && urlParams.get('from') === 'portfolio') {
-        backPortfolioBtn.href = portfolioPath;
+        const brandName = normalizeSharedStudioName(CONFIG.OWNER_NAME);
+        const brandSlug = String(CONFIG.OWNER_SLUG || '').trim();
+        backPortfolioBtn.href = brandSlug ? `${portfolioPath}?studio=${encodeURIComponent(brandSlug)}` : portfolioPath;
+        backPortfolioBtn.textContent = `← Portfolio ${brandName}`;
         backPortfolioBtn.hidden = false;
     }
 
@@ -2035,6 +2294,20 @@ updateGuestPermissionStatus();
 setScreenshotProtection(!window.__SHARED_ALBUM_ALLOW_SAVE__);
 updateLightboxDownloadAvailability();
 
+if (result.album_name && String(result.album_name).trim() && String(result.album_name).trim() !== CONFIG.ALBUM_NAME) {
+    CONFIG.ALBUM_NAME = String(result.album_name).trim();
+    setActiveAlbumName(CONFIG.ALBUM_NAME);
+}
+if (result.studio && typeof result.studio === 'object') {
+    applySharedStudioBranding({
+        name: result.studio.name,
+        logo: result.studio.logo,
+        phone: result.studio.phone,
+        slug: result.studio.slug,
+        albumName: CONFIG.ALBUM_NAME
+    });
+}
+
 // Chỉ thông báo khi chuyển từ OFF → ON
 if (!previousPermission && window.__SHARED_ALBUM_ALLOW_SAVE__) {
     showToast('Chức năng này hoạt động tốt trên Safari Điện thoại.');
@@ -2159,12 +2432,7 @@ if (!previousPermission && window.__SHARED_ALBUM_ALLOW_SAVE__) {
             const showcase = document.getElementById('guestHeroShowcase');
             if (!section || !strip || !CONFIG.IS_SHARED_ALBUM) return;
 
-            if (studioPill) {
-                const ownerLabel = /(hd[\s-]*design|photo[\s-]*select|luna[\s-]*frame|selectphoto|teemedia|picflowpro)/i.test(String(CONFIG.OWNER_NAME || ''))
-                    ? 'PicflowPro'
-                    : (CONFIG.OWNER_NAME || 'PicflowPro');
-                studioPill.textContent = `✨ ${ownerLabel} · GALLERY`;
-            }
+            applySharedStudioBranding();
 
             if (!Array.isArray(photos) || !photos.length) {
                 section.classList.remove('has-hero-media');
@@ -2234,6 +2502,10 @@ if (!previousPermission && window.__SHARED_ALBUM_ALLOW_SAVE__) {
         function setActiveAlbumName(name) {
             const customerAlbumTitle = document.getElementById('customerAlbumTitle');
             if (customerAlbumTitle) customerAlbumTitle.textContent = name;
+            if (CONFIG.IS_SHARED_ALBUM && name) {
+                const brandName = normalizeSharedStudioName(CONFIG.OWNER_NAME);
+                document.title = `${name} — ${brandName}`;
+            }
         }
 
         async function getDriveFolderName(folderId, forceRefresh = false) {
