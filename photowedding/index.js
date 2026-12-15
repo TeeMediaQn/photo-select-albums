@@ -97,7 +97,7 @@
                 .replace(/&/g, '&amp;')
                 .replace(/</g, '&lt;')
                 .replace(/>/g, '&gt;');
-            const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"><rect x="2" y="2" width="60" height="60" rx="16" fill="#181512" stroke="#D8B668" stroke-width="2.5"/><text x="32" y="34" text-anchor="middle" dominant-baseline="central" fill="#F5E6C4" font-family="Georgia,'Times New Roman',serif" font-size="25" font-weight="700" letter-spacing="1">${initials}</text></svg>`;
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"><rect width="64" height="64" rx="16" fill="#181512"/><rect x="1.5" y="1.5" width="61" height="61" rx="14.5" fill="none" stroke="#E0BE72" stroke-opacity="0.72" stroke-width="2"/><text x="32" y="33.5" text-anchor="middle" dominant-baseline="central" fill="#F8E9C8" font-family="Georgia,'Times New Roman',serif" font-size="26" font-weight="700" letter-spacing="0.5">${initials}</text></svg>`;
             return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
         }
 
@@ -223,11 +223,15 @@
             }
 
             const backPortfolioBtn = document.getElementById('guestBackPortfolioBtn');
-            if (backPortfolioBtn && !backPortfolioBtn.hidden) {
-                backPortfolioBtn.textContent = `← Portfolio ${brandName}`;
+            if (backPortfolioBtn) {
+                const portfolioBase = window.location.protocol === 'file:' ? 'portfolio.html' : 'portfolio';
                 if (brandSlug) {
-                    const portfolioBase = window.location.protocol === 'file:' ? 'portfolio.html' : 'portfolio';
                     backPortfolioBtn.href = `${portfolioBase}?studio=${encodeURIComponent(brandSlug)}`;
+                    backPortfolioBtn.textContent = `← Portfolio ${brandName}`;
+                    backPortfolioBtn.title = `Xem Portfolio của ${brandName}`;
+                    backPortfolioBtn.hidden = false;
+                } else {
+                    backPortfolioBtn.hidden = true;
                 }
             }
 
@@ -486,12 +490,17 @@
     setupEventListeners();
 
     const backPortfolioBtn = document.getElementById('guestBackPortfolioBtn');
-    if (backPortfolioBtn && urlParams.get('from') === 'portfolio') {
+    if (backPortfolioBtn) {
         const brandName = normalizeSharedStudioName(CONFIG.OWNER_NAME);
         const brandSlug = String(CONFIG.OWNER_SLUG || '').trim();
-        backPortfolioBtn.href = brandSlug ? `${portfolioPath}?studio=${encodeURIComponent(brandSlug)}` : portfolioPath;
-        backPortfolioBtn.textContent = `← Portfolio ${brandName}`;
-        backPortfolioBtn.hidden = false;
+        if (brandSlug) {
+            backPortfolioBtn.href = `${portfolioPath}?studio=${encodeURIComponent(brandSlug)}`;
+            backPortfolioBtn.textContent = `← Portfolio ${brandName}`;
+            backPortfolioBtn.title = `Xem Portfolio của ${brandName}`;
+            backPortfolioBtn.hidden = false;
+        } else {
+            backPortfolioBtn.hidden = true;
+        }
     }
 
     document.body.classList.toggle(

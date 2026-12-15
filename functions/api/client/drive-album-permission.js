@@ -19,7 +19,7 @@ async function loadOwnerStudioBrand(db, ownerKey) {
         if (row) {
             return {
                 name: String(row.name || '').trim(),
-                slug: '',
+                slug: 'admin',
                 phone: String(row.phone || '').trim(),
                 logo: String(row.logo_url || '').trim()
             };

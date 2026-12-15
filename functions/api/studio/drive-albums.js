@@ -81,7 +81,7 @@ export async function onRequestPost({ request, env, data }) {
                     if (aRow) {
                         studio = {
                             name: String(aRow.name || '').trim(),
-                            slug: '',
+                            slug: 'admin',
                             phone: String(aRow.phone || '').trim(),
                             logo: String(aRow.logo_url || '').trim()
                         };
