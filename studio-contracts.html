@@ -9,8 +9,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-    <script src="js/theme-init.js?v=20261207-smooth2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
+    <script src="js/theme-init.js?v=20261214-brand1"></script>
     <script>
         try {
             const savedSettings = JSON.parse(localStorage.getItem('photoSelectInterfaceSettings') || '{}');
@@ -174,18 +174,18 @@
         .contract-list-success:not(:empty) { margin: 0 0 .8rem; padding: .7rem .9rem; border-radius: var(--radius-md); color: var(--text); background: var(--soft); font-size: var(--text-sm); font-weight: 700; }
         .contract-save-status { margin: 0; color: var(--text); font-size: var(--text-sm); }
         .contract-save-status:not(:empty) { margin-bottom: .85rem; }
-        .editor, .preview-shell { min-width: 0; max-width: 100%; border: 1px solid rgba(88, 89, 85, .16); border-radius: var(--radius-lg); background: rgba(255,255,255,.92); box-shadow: 0 18px 40px rgba(18, 18, 18, .05); }
+        .editor, .preview-shell { min-width: 0; max-width: 100%; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); box-shadow: 0 18px 40px rgba(18, 18, 18, .05); }
         .editor { padding: 1.25rem; overflow: hidden; }
         .editor h2 { margin: 0; font-size: var(--text-md); letter-spacing: .06em; text-transform: uppercase; }
         .editor-intro { margin: .35rem 0 1rem; color: var(--muted); font-size: var(--text-xs); line-height: 1.55; }
         .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; }
         .form-section { display: contents; }
         .form-section-label { grid-column: 1 / -1; margin: .65rem 0 .2rem; color: var(--accent); font-size: var(--text-xs); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
-        label { display: grid; gap: .38rem; min-width: 0; color: #555b58; font-size: var(--text-xs); font-weight: 700; }
+        label { display: grid; gap: .38rem; min-width: 0; color: var(--muted); font-size: var(--text-xs); font-weight: 700; }
         label.wide { grid-column: 1 / -1; }
-        input, select, textarea { width: 100%; max-width: 100%; min-width: 0; min-height: 42px; padding: .68rem .75rem; border: 1px solid rgba(105,110,106,.28); border-radius: var(--radius-md); color: var(--text); background: rgba(248,247,245,.96); font-size: var(--text-sm); outline: none; }
+        input, select, textarea { width: 100%; max-width: 100%; min-width: 0; min-height: 42px; padding: .68rem .75rem; border: 1px solid var(--border-input, rgba(105,110,106,.28)); border-radius: var(--radius-md); color: var(--text); background: var(--soft); font-size: var(--text-sm); outline: none; }
         textarea { min-height: 82px; resize: vertical; }
-        input:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(63,80,69,.12); background: #fff; }
+        input:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(134,96,47,.14); background: var(--surface); }
         .money-field { position: relative; display: block; }
         .money-field input { padding-right: 3.1rem; font-variant-numeric: lining-nums tabular-nums; }
         .money-field span { position: absolute; top: 50%; right: .68rem; color: var(--muted); font-size: var(--text-xs); font-weight: 700; transform: translateY(-50%); pointer-events: none; }
@@ -213,170 +213,399 @@
         .header-actions { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
         .form-actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1rem; }
         .form-actions .button { flex: 1 1 130px; }
-        .export-dialog { position: fixed; inset: 0; z-index: 60; display: none; align-items: center; justify-content: center; padding: 1rem; background: rgba(9, 14, 18, .52); }
+        .export-dialog { position: fixed; inset: 0; z-index: 60; display: none; align-items: center; justify-content: center; padding: 1rem; background: rgba(9, 14, 18, .58); backdrop-filter: blur(5px); }
         .export-dialog.is-open { display: flex; }
-        .export-panel { width: min(420px, calc(100vw - 2rem)); padding: 1.2rem; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow); }
-        .export-panel h3 { margin: 0 0 .35rem; font-size: var(--text-md); }
-        .export-panel p { margin: 0 0 .9rem; color: var(--muted); font-size: var(--text-xs); line-height: 1.5; }
-        .export-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
-        .export-option { min-height: 46px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--soft); color: var(--text); font: inherit; font-weight: 700; cursor: pointer; }
-        .export-option:hover { border-color: var(--accent); }
+        .export-panel { position: relative; width: min(470px, calc(100vw - 2rem)); padding: 1.35rem; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
+        .export-panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: .75rem; margin-bottom: .45rem; }
+        .export-panel h3 { margin: 0; font-size: var(--text-md); }
+        .export-close-btn { width: 32px; height: 32px; border: 1px solid var(--border); border-radius: 50%; background: var(--soft); color: var(--text); font-size: 1.1rem; line-height: 1; cursor: pointer; flex: 0 0 32px; }
+        .export-panel p { margin: 0 0 1rem; color: var(--muted); font-size: var(--text-xs); line-height: 1.55; }
+        .export-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; }
+        .export-option { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .25rem; min-height: 76px; padding: .65rem .55rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--soft); color: var(--text); font: inherit; text-align: center; cursor: pointer; transition: border-color .16s ease, background .16s ease, transform .14s ease; }
+        .export-option strong { font-size: var(--text-sm); font-weight: 700; }
+        .export-option small { color: var(--muted); font-size: 0.7rem; font-weight: 500; line-height: 1.3; }
+        .export-option:hover:not(:disabled) { border-color: var(--accent); background: var(--surface); transform: translateY(-1px); }
+        .export-option:disabled { opacity: .6; cursor: wait; }
+        .export-status { min-height: 1.2rem; margin: .8rem 0 0 !important; color: var(--accent) !important; font-size: var(--text-xs) !important; font-weight: 600; text-align: center; }
         .preview-shell { padding: 1rem; }
         .preview-toolbar { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: .75rem; }
         .preview-toolbar h2 { margin: 0; font-size: var(--text-md); }
-        .preview-toolbar span { color: var(--muted); font-size: var(--text-xs); }
+        .preview-toolbar span { padding: .2rem .6rem; border-radius: var(--radius-pill); background: var(--soft); color: var(--muted); font-size: var(--text-xs); font-weight: 600; }
+
+        /* =====================================================
+           A4 CONTRACT DOCUMENT SHEET (PREVIEW & EXPORT)
+           ===================================================== */
         .contract {
-            min-height: 850px;
-            padding: clamp(1.2rem, 3vw, 2.4rem);
-            border: 1px solid #d9d5ce;
-            color: #111;
-            background: #fff;
-            box-shadow: 0 5px 20px rgba(0, 0, 0, .04);
-            font-family: var(--font-sans);
-            font-size: var(--text-md);
-            line-height: 1.7;
+            min-height: 920px;
+            padding: clamp(1.35rem, 3vw, 2.35rem);
+            border: 1px solid #dfd9cf;
+            border-radius: 6px;
+            color: #1c1b18;
+            background: #ffffff;
+            box-shadow: 0 8px 28px rgba(22, 19, 16, .06);
+            font-family: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', sans-serif;
+            font-size: 13px;
+            line-height: 1.62;
+            font-variant-numeric: lining-nums tabular-nums;
+            overflow-wrap: break-word;
         }
-        .contract-topline { text-align: center; }
+        .contract p { margin: 0 0 .48rem; color: #24221e; }
+        .contract strong { color: #141310; font-weight: 700; }
+        .contract-block { break-inside: avoid; page-break-inside: avoid; }
+        .contract-topline {
+            text-align: center;
+            margin-bottom: .8rem;
+        }
         .contract-topline .gov-line {
             margin: 0;
-            font-size: var(--text-md);
-            font-weight: 700;
-            letter-spacing: .08em;
-            text-transform: uppercase;
-        }
-        .contract-topline .gov-slogan {
-            margin: .15rem 0 0;
-            font-size: var(--text-base);
-            font-style: italic;
-        }
-        .contract-separator {
-            width: 100%;
-            height: 1px;
-            margin: 1rem 0 .7rem;
-            background: #222;
-        }
-        .contract-title-row {
-            display: flex;
-            align-items: flex-end;
-            justify-content: center;
-            gap: 1.2rem;
-            margin: .2rem 0 1.2rem;
-        }
-        .contract-title-row h2 {
-            margin: 0;
-            font-size: var(--text-2xl);
+            color: #141310;
+            font-size: 12.5px;
             font-weight: 700;
             letter-spacing: .04em;
+            text-transform: uppercase;
+            line-height: 1.35;
+        }
+        .contract-topline .gov-slogan {
+            margin: .16rem 0 0;
+            color: #1c1b18;
+            font-size: 12px;
+            font-weight: 600;
+            line-height: 1.35;
+        }
+        .contract-slogan-rule {
+            width: 148px;
+            height: 1px;
+            margin: .36rem auto 0;
+            background: #1c1b18;
+        }
+        .contract-brand-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            margin: .85rem 0 1rem;
+            padding: .68rem .85rem;
+            border: 1px solid #e6dfd4;
+            border-radius: 8px;
+            background: #faf8f4;
+        }
+        .contract-brand-left {
+            display: flex;
+            align-items: center;
+            gap: .68rem;
+            min-width: 0;
+        }
+        .contract-studio-logo {
+            width: 38px;
+            height: 38px;
+            flex: 0 0 38px;
+            border-radius: 9px;
+            object-fit: contain;
+            background: #181512;
+            border: 1px solid rgba(216, 182, 104, .45);
+            display: block;
+        }
+        .contract-brand-copy {
+            min-width: 0;
+        }
+        .contract-brand-copy .brand-eyebrow {
+            margin: 0;
+            color: #86602f;
+            font-size: 9.5px;
+            font-weight: 700;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            line-height: 1.25;
+        }
+        .contract-brand-copy .brand-name {
+            margin: .12rem 0 0;
+            color: #141310;
+            font-size: 14px;
+            font-weight: 700;
+            line-height: 1.25;
+        }
+        .contract-brand-meta {
+            text-align: right;
+            flex: 0 0 auto;
+            font-size: 11.5px;
+            line-height: 1.5;
+            color: #4b463e;
+        }
+        .contract-brand-meta .meta-code {
+            font-family: 'JetBrains Mono', ui-monospace, monospace;
+            font-size: 11.5px;
+            font-weight: 600;
+            color: #141310;
+        }
+        .contract-title-block {
+            text-align: center;
+            margin: .3rem 0 .95rem;
+        }
+        .contract .contract-title-heading {
+            margin: 0 !important;
+            color: #141310 !important;
+            font-family: 'Be Vietnam Pro', system-ui, sans-serif !important;
+            font-size: 21px !important;
+            font-weight: 700 !important;
+            letter-spacing: .05em;
+            line-height: 1.28 !important;
             text-align: center;
             text-transform: uppercase;
         }
-        .contract-date-ink {
-            flex: 0 0 auto;
-            margin: 0;
-            white-space: nowrap;
-            font-size: var(--text-xs);
+        .contract-subtitle-date {
+            margin: .26rem 0 0 !important;
+            color: #544e44 !important;
+            font-size: 12px;
             font-style: italic;
+            text-align: center;
         }
-        .contract-meta-row {
-            display: flex;
-            justify-content: space-between;
-            gap: .75rem;
-            margin: .6rem 0 1.2rem;
-            padding: .4rem .65rem;
-            border-top: 1px solid #d8d1c7;
-            border-bottom: 1px solid #d8d1c7;
-            font-size: var(--text-xs);
-            text-transform: uppercase;
-            letter-spacing: .04em;
+        .contract-party-block {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1.15rem;
+            margin: .7rem 0 .9rem;
+            padding: .82rem .92rem;
+            border: 1px solid #dcd5c9;
+            border-radius: 8px;
+            background: #fdfcf9;
         }
-        .contract-meta-row strong {
-            font-weight: 700;
+        .contract-party-col {
+            min-width: 0;
         }
-        .contract-meta-label {
-            display: inline-block;
-            margin-right: .3rem;
-            color: #3f3f3f;
-            font-weight: 700;
+        .contract-party-col + .contract-party-col {
+            padding-left: 1rem;
+            border-left: 1px solid #e6dfd4;
         }
-        .contract-section { margin-top: .7rem; }
-        .contract-party-block { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; margin: 1rem 0 1.1rem; }
-        .contract-party-block p { margin: .18rem 0; }
-        .party-title { margin: 0 0 .4rem; font-size: var(--text-md); font-weight: 700; }
-        .contract-intro { margin: .7rem 0 1rem; }
-        .contract h3 {
-            margin: 1rem 0 .4rem;
-            font-size: var(--text-md);
-            font-weight: 700;
+        .party-title {
+            margin: 0 0 .42rem !important;
+            padding-bottom: .3rem;
+            border-bottom: 1px solid #e6dfd4;
+            color: #86602f !important;
+            font-size: 11px !important;
+            font-weight: 700 !important;
+            letter-spacing: .06em;
             text-transform: uppercase;
         }
-        .contract ul { margin: .35rem 0; padding-left: 1.2rem; }
+        .party-row {
+            margin: .2rem 0 !important;
+            font-size: 12.2px;
+            line-height: 1.48;
+            color: #2c2924 !important;
+        }
+        .party-row .party-lbl {
+            color: #5f594f;
+            font-weight: 600;
+        }
+        .contract-intro {
+            margin: .62rem 0 .82rem !important;
+            text-align: justify;
+            color: #24221e;
+        }
+        .contract .contract-article-title {
+            margin: .88rem 0 .36rem !important;
+            padding-left: .52rem;
+            border-left: 3px solid #86602f;
+            color: #141310 !important;
+            font-family: 'Be Vietnam Pro', system-ui, sans-serif !important;
+            font-size: 13px !important;
+            font-weight: 700 !important;
+            line-height: 1.35 !important;
+            text-transform: uppercase;
+            letter-spacing: .02em;
+        }
+        .contract-preline {
+            white-space: pre-line;
+        }
+        .contract ul {
+            margin: .28rem 0 .52rem;
+            padding-left: 1.25rem;
+        }
+        .contract ul li {
+            margin-bottom: .26rem;
+            color: #24221e;
+            text-align: justify;
+        }
         .contract-payment-table {
-            margin: 1rem 0;
-            border: 1px solid #222;
+            margin: .82rem 0 .92rem;
             overflow-x: auto;
             -webkit-overflow-scrolling: touch;
-            background: #fff;
-            box-shadow: inset 0 0 0 1px rgba(17,17,17,.06);
+            background: #ffffff;
         }
         .contract-payment-table table {
             width: 100%;
             border-collapse: collapse;
+            table-layout: fixed;
+            border: 1px solid #cfc8bc;
         }
+        .contract-payment-table col.col-stt { width: 7%; }
+        .contract-payment-table col.col-desc { width: 33%; }
+        .contract-payment-table col.col-qty { width: 7%; }
+        .contract-payment-table col.col-price { width: 18%; }
+        .contract-payment-table col.col-deposit { width: 17.5%; }
+        .contract-payment-table col.col-balance { width: 17.5%; }
         .contract-payment-table th,
         .contract-payment-table td {
-            padding: .46rem .42rem;
-            border: 1px solid #222;
-            text-align: center;
-            font-size: var(--text-xs);
+            padding: .5rem .48rem;
+            border: 1px solid #d8d2c7;
+            font-size: 11.6px;
+            line-height: 1.4;
             vertical-align: middle;
+            color: #1c1b18;
         }
         .contract-payment-table thead th {
-            background: linear-gradient(180deg, #f7f6f3 0%, #f0efeb 100%);
+            background: #f4f1ea;
+            border-bottom: 1.5px solid #1c1b18;
+            color: #141310;
+            font-size: 10.6px;
             font-weight: 700;
             text-transform: uppercase;
+            letter-spacing: .03em;
+            text-align: center;
         }
-        .contract-payment-table tbody tr:nth-child(odd) td {
-            background: rgba(0,0,0,.012);
+        .contract-payment-table th.is-num,
+        .contract-payment-table td.is-num {
+            text-align: right;
+            white-space: nowrap;
+            font-variant-numeric: lining-nums tabular-nums;
         }
-        .contract-payment-table td:nth-child(2),
-        .contract-payment-table td:nth-child(4),
-        .contract-payment-table td:nth-child(5),
-        .contract-payment-table td:nth-child(6) {
-            white-space: normal;
-            overflow-wrap: anywhere;
+        .contract-payment-table td.is-center {
+            text-align: center;
+        }
+        .contract-payment-table td.is-desc {
+            text-align: left;
+            overflow-wrap: break-word;
+            word-break: break-word;
         }
         .contract-payment-table .total-row td {
             font-weight: 700;
-            background: #f5f3ee;
+            background: #f8f5ef;
+            color: #141310;
+            border-top: 1.5px solid #1c1b18;
         }
-        .contract-party-block {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 1.2rem;
-            margin: 1rem 0 1.1rem;
-            padding: .8rem .9rem;
-            border: 1px solid rgba(17,17,17,.18);
-            background: linear-gradient(180deg, rgba(245,243,238,.7), rgba(255,255,255,.25));
+        .contract-payment-table .total-row td.total-label {
+            text-align: right;
+            text-transform: uppercase;
+            font-size: 11px;
+            letter-spacing: .03em;
+        }
+        .contract-extra-box {
+            margin: .7rem 0 .35rem;
+            padding: .62rem .8rem;
+            border-left: 3px solid #cfc5b4;
+            background: #faf8f4;
+            border-radius: 0 6px 6px 0;
+            font-size: 12.4px;
         }
         .signature-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 2rem;
-            margin-top: 1.8rem;
+            margin-top: 1.45rem;
             text-align: center;
         }
-        .signature-grid strong {
+        .signature-col strong.sig-role {
             display: block;
-            font-size: var(--text-md);
+            color: #141310;
+            font-size: 12.4px;
+            font-weight: 700;
+            letter-spacing: .04em;
             text-transform: uppercase;
         }
+        .signature-col .sig-hint {
+            margin: .18rem 0 0 !important;
+            color: #6b655c !important;
+            font-size: 11.2px;
+            font-style: italic;
+        }
         .signature-space {
-            height: 86px;
+            height: 74px;
+        }
+        .signature-name {
+            display: inline-block;
+            min-width: 148px;
+            padding-top: .32rem;
+            border-top: 1px dashed #c8c0b4;
+            color: #141310;
+            font-size: 12.4px;
+            font-weight: 700;
         }
         .contract-footnote {
-            margin-top: 1.2rem !important;
-            font-size: var(--text-xs);
+            margin: 1.2rem 0 0 !important;
+            padding-top: .62rem;
+            border-top: 1px solid #ebe6dd;
+            color: #5f594f !important;
+            font-size: 11px;
             font-style: italic;
+            text-align: center;
+        }
+
+        /* Off-screen fixed A4 canvas host for crisp PDF/PNG rendering */
+        .contract-export-host {
+            position: fixed;
+            top: 0;
+            left: -12000px;
+            z-index: -1;
+            pointer-events: none;
+            background: #ffffff;
+        }
+        .contract-export-page {
+            width: 794px;
+            min-height: 1123px;
+            padding: 44px 52px 44px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            background: #ffffff;
+            color: #1c1b18;
+            border: 0 !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
+        }
+        .contract-export-page.is-fixed-a4 {
+            height: 1123px;
+            overflow: hidden;
+        }
+        .contract-export-page.is-png-flow {
+            height: auto;
+            min-height: 0;
+            padding-bottom: 48px;
+        }
+        .contract-export-body {
+            flex: 1 1 auto;
+        }
+        .contract-export-page-footer {
+            margin-top: auto;
+            padding-top: 10px;
+            border-top: 1px solid #ebe6dd;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 10.5px;
+            color: #6f685c;
+        }
+        .contract-export-host .contract-party-block {
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            gap: 1.15rem !important;
+        }
+        .contract-export-host .contract-party-col + .contract-party-col {
+            padding-left: 1rem !important;
+            border-left: 1px solid #e6dfd4 !important;
+            border-top: 0 !important;
+            padding-top: 0 !important;
+        }
+        .contract-export-host .contract-brand-bar {
+            flex-direction: row !important;
+            align-items: center !important;
+        }
+        .contract-export-host .contract-brand-meta {
+            text-align: right !important;
+        }
+        .contract-export-host .contract-payment-table {
+            overflow: visible !important;
+        }
+        .contract-export-host .contract-payment-table table {
+            table-layout: fixed !important;
+            min-width: 0 !important;
         }
         .notice { margin: .8rem 0 0; color: var(--muted); font-size: var(--text-xs); line-height: 1.5; }
         @media (max-width: 1240px) {
@@ -401,10 +630,13 @@
             .preview-shell { padding: .75rem; }
             .form-grid { grid-template-columns: minmax(0, 1fr); }
             label.wide { grid-column: auto; }
-            .contract { min-height: 0; padding: 1rem; font-size: var(--text-sm); }
-            .contract-head, .contract-title-row, .contract-meta-row { flex-direction: column; align-items: flex-start; gap: .35rem; }
+            .export-options { grid-template-columns: minmax(0, 1fr); }
+            .contract { min-height: 0; padding: 1rem; font-size: 12.5px; }
+            .contract-brand-bar { flex-direction: column; align-items: flex-start; }
+            .contract-brand-meta { text-align: left; }
             .contract-party-block { grid-template-columns: 1fr; gap: .75rem; }
-            .contract-id { text-align: left; }
+            .contract-party-col + .contract-party-col { padding-left: 0; padding-top: .75rem; border-left: 0; border-top: 1px solid #e6dfd4; }
+            .contract-payment-table table { table-layout: auto; min-width: 520px; }
             .signature-grid { grid-template-columns: 1fr 1fr; gap: .8rem; }
             .settings-panel { padding: 1rem; }
             .settings-layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
@@ -414,21 +646,23 @@
             .theme-options { grid-template-columns: 1fr; }
         }
         @media print {
-            @page { size: A4; margin: 16mm; }
-            body { min-height: auto; background: #fff; }
-            .topbar, .dashboard-sidebar, .heading, #contractsOverview, .editor, .preview-toolbar, .notice, .settings-dialog { display: none !important; }
+            @page { size: A4 portrait; margin: 14mm 15mm; }
+            body { min-height: auto; background: #fff !important; color: #1c1b18 !important; }
+            .topbar, .dashboard-sidebar, .heading, #contractsOverview, .editor, .preview-toolbar, .notice, .settings-dialog, .export-dialog, .pf-global-footer { display: none !important; }
             .dashboard-shell { display: block; min-height: 0; }
             main { width: auto; margin: 0; padding: 0; }
             .workspace { display: block; }
-            .preview-shell { padding: 0; border: 0; border-radius: 0; box-shadow: none; }
-            .contract { min-height: 0; padding: 0; border: 0; box-shadow: none; font-size: 11pt; }
-            .contract h2 { margin-top: 0; }
+            .preview-shell { padding: 0; border: 0; border-radius: 0; box-shadow: none; background: #fff; }
+            .contract { min-height: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; font-size: 10.5pt; line-height: 1.55; }
+            .contract-payment-table { overflow: visible; }
+            .contract-payment-table table { min-width: 0; }
+            .contract-block { break-inside: avoid; page-break-inside: avoid; }
         }
     </style>
     <link rel="stylesheet" href="css/shell.css?v=20261207-smooth2">
     <script src="js/shell.js?v=20261207-smooth2"></script>
     <link rel="stylesheet" href="css/global-footer.css?v=4">
-    <script src="js/global-footer.js?v=3" defer></script>
+    <script src="js/global-footer.js?v=20261214-brand1" defer></script>
     <link rel="stylesheet" href="css/brand-accessibility.css">
     <link rel="stylesheet" href="css/brand-components.css?v=stable-header">
 </head>
@@ -710,108 +944,138 @@
                     <span>Khổ A4</span>
                 </div>
                 <article class="contract" id="contractPreview">
-                    <div class="contract-topline">
-                        <p class="gov-line">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</p>
-                        <p class="gov-slogan">Độc lập - Tự do - Hạnh phúc</p>
-                    </div>
-                    <div class="contract-separator"></div>
+                    <div class="contract-block" data-pdf-block="1">
+                        <div class="contract-topline">
+                            <p class="gov-line">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</p>
+                            <p class="gov-slogan">Độc lập - Tự do - Hạnh phúc</p>
+                            <div class="contract-slogan-rule" aria-hidden="true"></div>
+                        </div>
 
-                    <div class="contract-title-row">
-                        <h2>HỢP ĐỒNG DỊCH VỤ</h2>
-                        <p class="contract-date-ink">Ngày <span id="previewDateText">Chưa xác định</span></p>
-                    </div>
-
-                    <div class="contract-meta-row">
-                        <div><span class="contract-meta-label">Mã HĐ:</span><strong id="previewNumber">Chưa cấp</strong></div>
-                        <div><span class="contract-meta-label">Đơn vị:</span><strong id="previewStudioName">PicFlow Studio</strong></div>
-                        <div><span class="contract-meta-label">Ngày ký:</span><span id="previewContractDate">Chưa xác định</span></div>
-                    </div>
-
-                    <div class="contract-section">
-                        <div class="contract-party-block">
-                            <div>
-                                <p class="party-title">BÊN A - BÊN CUNG CẤP DỊCH VỤ</p>
-                                <p>Đơn vị: <strong id="previewStudioNameParty">PicFlow Studio</strong></p>
-                                <p>SĐT: <span id="previewStudioPhoneParty">Chưa cập nhật</span></p>
-                                <p>Địa chỉ: <span id="previewStudioAddressParty">Chưa cập nhật</span></p>
+                        <div class="contract-brand-bar">
+                            <div class="contract-brand-left">
+                                <img class="contract-studio-logo" id="previewStudioLogo" src="photowedding/logo/picflowpro-monogram.svg" alt="">
+                                <div class="contract-brand-copy">
+                                    <p class="brand-eyebrow">Đơn vị thực hiện</p>
+                                    <p class="brand-name" id="previewStudioName">PicFlow Studio</p>
+                                </div>
                             </div>
-                            <div>
-                                <p class="party-title">BÊN B - BÊN SỬ DỤNG DỊCH VỤ</p>
-                                <p>Họ và tên: <strong id="previewClientName">Chưa nhập</strong></p>
-                                <p>SĐT: <span id="previewClientPhone">Chưa cập nhật</span></p>
-                                <p>Email: <span id="previewClientEmail">Chưa cập nhật</span></p>
+                            <div class="contract-brand-meta">
+                                <div>Số HĐ: <span class="meta-code" id="previewNumber">Chưa cấp</span></div>
+                                <div>Ngày ký: <strong id="previewContractDate">Chưa xác định</strong></div>
                             </div>
                         </div>
 
-                        <p class="contract-intro">Căn cứ vào thỏa thuận của hai bên; ngày hôm nay, Bên A và Bên B thống nhất ký kết Hợp đồng dịch vụ chụp ảnh theo các điều khoản dưới đây.</p>
+                        <div class="contract-title-block">
+                            <h2 class="contract-title-heading">HỢP ĐỒNG DỊCH VỤ</h2>
+                            <p class="contract-subtitle-date" id="previewDateText">Ngày ... tháng ... năm ...</p>
+                        </div>
+                    </div>
 
-                        <h3>Điều 1. Nội dung dịch vụ</h3>
+                    <div class="contract-block" data-pdf-block="1">
+                        <div class="contract-party-block">
+                            <div class="contract-party-col">
+                                <p class="party-title">BÊN A — BÊN CUNG CẤP DỊCH VỤ</p>
+                                <p class="party-row"><span class="party-lbl">Đơn vị:</span> <strong id="previewStudioNameParty">PicFlow Studio</strong></p>
+                                <p class="party-row"><span class="party-lbl">Điện thoại:</span> <span id="previewStudioPhoneParty">Chưa cập nhật</span></p>
+                                <p class="party-row"><span class="party-lbl">Địa chỉ:</span> <span id="previewStudioAddressParty">Chưa cập nhật</span></p>
+                            </div>
+                            <div class="contract-party-col">
+                                <p class="party-title">BÊN B — BÊN SỬ DỤNG DỊCH VỤ</p>
+                                <p class="party-row"><span class="party-lbl">Họ và tên:</span> <strong id="previewClientName">Chưa nhập</strong></p>
+                                <p class="party-row"><span class="party-lbl">Điện thoại:</span> <span id="previewClientPhone">Chưa cập nhật</span></p>
+                                <p class="party-row"><span class="party-lbl">Email:</span> <span id="previewClientEmail">Chưa cập nhật</span></p>
+                            </div>
+                        </div>
+                        <p class="contract-intro">Căn cứ nhu cầu và thỏa thuận tự nguyện của hai bên; hôm nay, Bên A và Bên B cùng thống nhất ký kết Hợp đồng dịch vụ chụp ảnh với các điều khoản cụ thể dưới đây:</p>
+                    </div>
+
+                    <div class="contract-block" data-pdf-block="1">
+                        <h3 class="contract-article-title">Điều 1. Nội dung dịch vụ</h3>
                         <p>Bên A đồng ý cung cấp cho Bên B gói <strong id="previewServiceName">Chưa nhập</strong> theo đúng lịch trình, nội dung, thời lượng, chất lượng hình ảnh, video và mức hoàn thiện đã thống nhất.</p>
-                        <p>Ngày chụp dự kiến: <strong id="previewShootDate">Chưa xác định</strong>. Địa điểm chụp: <strong id="previewShootLocation">Chưa nhập</strong>.</p>
-                        <p>Phạm vi sản phẩm, định dạng bàn giao, số lượng ảnh, video và tiêu chí chỉnh sửa: <span id="previewDeliverables">Theo nội dung hai bên thống nhất.</span></p>
-                        <p>Nội dung bổ sung nếu có thêm chụp ngày cưới, sự kiện hoặc khung hình phụ: <span id="previewWeddingAddon">Không có gói bổ sung thêm ngày cưới hoặc sự kiện khác.</span></p>
+                        <p><strong>Thời gian &amp; lịch chụp:</strong> <span class="contract-preline" id="previewShootDate">Chưa xác định</span>.</p>
+                        <p><strong>Địa điểm thực hiện:</strong> <strong id="previewShootLocation">Chưa nhập</strong>.</p>
+                        <p><strong>Sản phẩm &amp; hạng mục bàn giao:</strong> <span class="contract-preline" id="previewDeliverables">Theo nội dung hai bên thống nhất.</span></p>
+                        <p id="previewWeddingAddonRow"><strong>Hạng mục bổ sung (nếu có):</strong> <span class="contract-preline" id="previewWeddingAddon">Không có gói bổ sung thêm ngày cưới hoặc sự kiện khác.</span></p>
+                    </div>
 
+                    <div class="contract-block" data-pdf-block="1">
                         <div class="contract-payment-table" aria-label="Bảng thanh toán hợp đồng">
                             <table>
+                                <colgroup>
+                                    <col class="col-stt">
+                                    <col class="col-desc">
+                                    <col class="col-qty">
+                                    <col class="col-price">
+                                    <col class="col-deposit">
+                                    <col class="col-balance">
+                                </colgroup>
                                 <thead>
                                     <tr>
                                         <th>STT</th>
-                                        <th>Nội dung</th>
-                                        <th>Đơn giá</th>
-                                        <th>Số lượng</th>
-                                        <th>Đặt cọc</th>
-                                        <th>Còn lại</th>
+                                        <th style="text-align:left;">Nội dung dịch vụ</th>
+                                        <th>SL</th>
+                                        <th class="is-num">Đơn giá</th>
+                                        <th class="is-num">Đặt cọc</th>
+                                        <th class="is-num">Còn lại</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     <tr>
-                                        <td>1</td>
-                                        <td><strong id="previewServiceNameTable">Chưa nhập</strong></td>
-                                        <td id="previewTotal">0 VNĐ</td>
-                                        <td>1</td>
-                                        <td id="previewDeposit">0 VNĐ</td>
-                                        <td id="previewBalance">0 VNĐ</td>
+                                        <td class="is-center">1</td>
+                                        <td class="is-desc"><strong id="previewServiceNameTable">Chưa nhập</strong></td>
+                                        <td class="is-center">1</td>
+                                        <td class="is-num" id="previewTotal">0 VNĐ</td>
+                                        <td class="is-num" id="previewDeposit">0 VNĐ</td>
+                                        <td class="is-num" id="previewBalance">0 VNĐ</td>
                                     </tr>
                                     <tr class="total-row">
-                                        <td colspan="5">Tổng giá trị hợp đồng</td>
-                                        <td id="previewTotalTotal">0 VNĐ</td>
+                                        <td colspan="5" class="total-label">Tổng giá trị hợp đồng</td>
+                                        <td class="is-num" id="previewTotalTotal">0 VNĐ</td>
                                     </tr>
                                 </tbody>
                             </table>
                         </div>
+                    </div>
 
-                        <h3>Điều 2. Thời gian thực hiện</h3>
+                    <div class="contract-block" data-pdf-block="1">
+                        <h3 class="contract-article-title">Điều 2. Thời gian thực hiện</h3>
                         <p>Bên A cam kết thực hiện đúng lịch chụp, quy trình làm việc và thời hạn bàn giao sản phẩm đã thống nhất. Trong trường hợp có sự thay đổi về lịch, địa điểm hoặc thời lượng thực hiện, hai bên sẽ trao đổi và xác nhận bằng văn bản để điều chỉnh phù hợp.</p>
+                    </div>
 
-                        <h3>Điều 3. Thanh toán</h3>
-                        <p>Bên B xác nhận thanh toán theo thỏa thuận: <span id="previewPaymentTerms">Theo thỏa thuận hai bên.</span></p>
+                    <div class="contract-block" data-pdf-block="1">
+                        <h3 class="contract-article-title">Điều 3. Thanh toán</h3>
+                        <p>Bên B xác nhận thanh toán theo thỏa thuận: <span class="contract-preline" id="previewPaymentTerms">Theo thỏa thuận hai bên.</span></p>
                         <p>Hình thức thanh toán có thể là chuyển khoản hoặc tiền mặt theo thông tin do Bên A cung cấp, kèm theo hóa đơn hoặc xác nhận giao dịch đầy đủ. Tiền đặt cọc được xác định là khoản thanh toán trước và sẽ được khấu trừ vào tổng giá trị hợp đồng.</p>
+                    </div>
 
-                        <h3>Điều 4. Quyền và nghĩa vụ</h3>
+                    <div class="contract-block" data-pdf-block="1">
+                        <h3 class="contract-article-title">Điều 4. Quyền và nghĩa vụ các bên</h3>
                         <ul>
                             <li>Bên A có trách nhiệm thực hiện đúng nội dung dịch vụ, đúng tiến độ, đúng tiêu chuẩn kỹ thuật và chất lượng đã thỏa thuận.</li>
                             <li>Bên B có trách nhiệm cung cấp đầy đủ thông tin, lịch trình, địa điểm, tư liệu liên quan và thanh toán đúng hạn theo hợp đồng.</li>
-                            <li>Hai bên cam kết vận hành trên tinh thần thiện chí, tôn trọng quyền lợi hợp pháp của nhau và không làm sai lệch các điều kiện ký kết.</li>
+                            <li>Hai bên cam kết hợp tác trên tinh thần thiện chí, tôn trọng quyền lợi hợp pháp của nhau và không tự ý thay đổi các điều kiện đã ký kết.</li>
                         </ul>
+                        <div class="contract-extra-box" id="previewExtraTermsBox">
+                            <strong>Thỏa thuận bổ sung:</strong> <span class="contract-preline" id="previewExtraTerms">Không có.</span>
+                        </div>
+                    </div>
 
-                        <p><strong>Thỏa thuận bổ sung:</strong> <span id="previewExtraTerms">Không có.</span></p>
-
+                    <div class="contract-block" data-pdf-block="1">
                         <div class="signature-grid">
-                            <div>
-                                <strong>ĐẠI DIỆN BÊN A</strong>
-                                <p>(Ký, ghi rõ họ tên)</p>
+                            <div class="signature-col">
+                                <strong class="sig-role">ĐẠI DIỆN BÊN A</strong>
+                                <p class="sig-hint">(Ký, ghi rõ họ tên)</p>
                                 <div class="signature-space"></div>
-                                <span id="previewSignStudio">PicFlow Studio</span>
+                                <span class="signature-name" id="previewSignStudio">PicFlow Studio</span>
                             </div>
-                            <div>
-                                <strong>ĐẠI DIỆN BÊN B</strong>
-                                <p>(Ký, ghi rõ họ tên)</p>
+                            <div class="signature-col">
+                                <strong class="sig-role">ĐẠI DIỆN BÊN B</strong>
+                                <p class="sig-hint">(Ký, ghi rõ họ tên)</p>
                                 <div class="signature-space"></div>
-                                <span id="previewSignClient">Khách hàng</span>
+                                <span class="signature-name" id="previewSignClient">Khách hàng</span>
                             </div>
                         </div>
-
-                        <p class="contract-footnote">Hợp đồng này được lập thành 02 bản có giá trị pháp lý ngang nhau, mỗi bên giữ 01 bản để thực hiện và giám sát việc thực hiện dịch vụ theo thỏa thuận.</p>
+                        <p class="contract-footnote">Hợp đồng này được lập thành 02 bản có giá trị pháp lý ngang nhau, mỗi bên giữ 01 bản để thực hiện và đối chiếu.</p>
                     </div>
                 </article>
             </section>
@@ -836,15 +1100,29 @@
     </div>
     <div class="export-dialog" id="exportDialog" aria-hidden="true">
         <div class="export-panel" role="dialog" aria-modal="true" aria-labelledby="exportDialogTitle">
-            <h3 id="exportDialogTitle">Chọn định dạng tải xuống</h3>
-            <p>Chọn PDF để tải tài liệu hoặc PNG để tải ảnh.</p>
-            <div class="export-options">
-                <button class="export-option" type="button" data-export-format="pdf">PDF</button>
-                <button class="export-option" type="button" data-export-format="png">PNG</button>
+            <div class="export-panel-head">
+                <h3 id="exportDialogTitle">Xuất &amp; tải hợp đồng chuẩn A4</h3>
+                <button class="export-close-btn" id="closeExportDialogBtn" type="button" aria-label="Đóng">×</button>
             </div>
+            <p>Bản tải xuống được dàn trang chuẩn khổ A4 (tự tách trang gọn, không cắt ngang chữ và bảng).</p>
+            <div class="export-options">
+                <button class="export-option" type="button" data-export-format="pdf">
+                    <strong>Tải PDF</strong>
+                    <small>Chuẩn in A4 nhiều trang</small>
+                </button>
+                <button class="export-option" type="button" data-export-format="png">
+                    <strong>Tải ảnh PNG</strong>
+                    <small>Gửi nhanh qua Zalo</small>
+                </button>
+                <button class="export-option" type="button" data-export-format="print">
+                    <strong>In trực tiếp</strong>
+                    <small>Khổ A4 sắc nét</small>
+                </button>
+            </div>
+            <p class="export-status" id="exportDialogStatus" role="status" aria-live="polite"></p>
         </div>
     </div>
-    <script src="js/api.js?v=20261207-smooth2"></script>
+    <script src="js/api.js?v=20261214-brand1"></script>
     <script src="js/state.js?v=20261202-shared-r2"></script>
     <script src="js/theme.js?v=20261202-d1-workspace"></script>
     <script src="js/dialog.js?v=20261204-admin-switch-fix"></script>
@@ -991,15 +1269,67 @@
                     }
                     dashboardUser = session.user;
                     window.PhotoSelectDialog?.updateDashboardUser?.(session.user);
+                    applyStudioProfileDefaults(session.user);
                 } catch (error) {
                     dashboardUserLoadError = error.message || 'Không thể tải thông tin tài khoản.';
                     console.error('Không thể tải thông tin tài khoản Dashboard.', error);
                 }
             }
+            const DEFAULT_STUDIO_NAMES = new Set(['', 'PicFlow Studio', 'PicflowPro Studio', 'PicflowPro']);
+            const DEFAULT_STUDIO_PHONES = new Set(['', '0901 234 567', '0901234567']);
+            let studioProfileBrand = { name: '', phone: '', logo: '' };
+
+            function getStudioInitials(studioName) {
+                const cleaned = String(studioName || '').trim();
+                if (!cleaned) return 'PF';
+                const words = cleaned.split(/[\s\-_·]+/).filter(Boolean);
+                if (words.length >= 2) {
+                    const pair = ((Array.from(words[0])[0] || '') + (Array.from(words[1])[0] || '')).toUpperCase();
+                    if (pair) return pair;
+                }
+                return Array.from(cleaned.replace(/[^0-9A-Za-zÀ-ỹ]/g, '')).slice(0, 2).join('').toUpperCase() || 'PF';
+            }
+
+            function buildStudioMonogramDataUrl(studioName) {
+                const initials = getStudioInitials(studioName)
+                    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"><rect width="64" height="64" rx="14" fill="#181512"/><rect x="2" y="2" width="60" height="60" rx="12" fill="none" stroke="#E0BE72" stroke-opacity="0.72" stroke-width="2"/><text x="32" y="34" text-anchor="middle" dominant-baseline="central" fill="#F8E9C8" font-family="Georgia,'Times New Roman',serif" font-size="25" font-weight="700">${initials}</text></svg>`;
+                return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+            }
+
+            function applyStudioProfileDefaults(user) {
+                if (!user) return;
+                const activeName = String((user.isSuperAdminViewing ? user.viewingStudioName : user.name) || '').trim();
+                const activePhone = String(user.phone || '').trim();
+                const activeLogo = String((user.isSuperAdminViewing ? '' : (user.logo || user.avatar)) || '').trim();
+                studioProfileBrand = { name: activeName, phone: activePhone, logo: activeLogo };
+
+                if (!activeSavedContractId) {
+                    const studioNameInput = byId('studioName');
+                    const studioPhoneInput = byId('studioPhone');
+                    if (studioNameInput && activeName && DEFAULT_STUDIO_NAMES.has(studioNameInput.value.trim())) {
+                        studioNameInput.value = activeName;
+                    }
+                    if (studioPhoneInput && activePhone && DEFAULT_STUDIO_PHONES.has(studioPhoneInput.value.trim())) {
+                        studioPhoneInput.value = activePhone;
+                    }
+                }
+                updatePreview();
+            }
+
             const formatDate = value => {
                 if (!value) return 'Chưa xác định';
-                const [year, month, day] = value.split('-').map(Number);
+                const parts = String(value).split('-').map(Number);
+                if (parts.length !== 3 || parts.some(Number.isNaN)) return String(value);
+                const [year, month, day] = parts;
                 return new Intl.DateTimeFormat('vi-VN').format(new Date(year, month - 1, day));
+            };
+            const formatVietnameseDateLine = value => {
+                if (!value) return 'Ngày ... tháng ... năm ...';
+                const parts = String(value).split('-').map(Number);
+                if (parts.length !== 3 || parts.some(Number.isNaN)) return `Ngày ${value}`;
+                const [year, month, day] = parts;
+                return `Ngày ${String(day).padStart(2, '0')} tháng ${String(month).padStart(2, '0')} năm ${year}`;
             };
             const formatMoney = value => `${new Intl.NumberFormat('vi-VN').format(Math.max(0, Number(value) || 0))} VNĐ`;
             const setText = (id, value, fallback) => {
@@ -1101,19 +1431,42 @@
                 const values = Object.fromEntries(Object.keys(fields).map(id => [id, byId(id).value]));
                 const total = Math.max(0, Number(values.totalPrice) || 0);
                 const deposit = Math.max(0, Number(values.deposit) || 0);
-                const primaryShootDate = values.shootDate ? formatDate(values.shootDate) : 'Chưa xác định';
-                const secondaryShootDate = values.shootDateSecondary ? `; ngày phụ: ${formatDate(values.shootDateSecondary)}` : '';
                 const eventLabel = values.eventType ? values.eventType : 'Sự kiện chụp';
                 const scheduleText = (values.shootSchedule || '').trim();
-                const shootDateDisplay = scheduleText ? scheduleText : `${eventLabel}: ${primaryShootDate}${secondaryShootDate}`;
+                const dateParts = [];
+                if (values.shootDate) dateParts.push(`${eventLabel}: ${formatDate(values.shootDate)}`);
+                if (values.shootDateSecondary) dateParts.push(`Ngày phụ: ${formatDate(values.shootDateSecondary)}`);
+                let shootDateDisplay = 'Chưa xác định';
+                if (dateParts.length && scheduleText) {
+                    shootDateDisplay = `${dateParts.join(' · ')} (${scheduleText})`;
+                } else if (dateParts.length) {
+                    shootDateDisplay = dateParts.join(' · ');
+                } else if (scheduleText) {
+                    shootDateDisplay = scheduleText;
+                }
+
                 byId('deposit').setCustomValidity(deposit > total ? 'Tiền đặt cọc không thể lớn hơn tổng giá trị hợp đồng.' : '');
-                setText('previewStudioName', values.studioName, 'PicflowPro Studio');
-                setText('previewStudioAddress', values.studioAddress, '');
-                setText('previewStudioPhone', values.studioPhone, '');
+                const studioDisplayName = (values.studioName || '').trim() || studioProfileBrand.name || 'PicFlow Studio';
+                const logoEl = byId('previewStudioLogo');
+                if (logoEl) {
+                    const monogram = buildStudioMonogramDataUrl(studioDisplayName);
+                    const customLogo = studioProfileBrand.logo;
+                    logoEl.src = customLogo || monogram;
+                    logoEl.alt = studioDisplayName;
+                    logoEl.style.objectFit = customLogo ? 'cover' : 'contain';
+                    logoEl.onerror = () => {
+                        if (logoEl.src !== monogram) {
+                            logoEl.src = monogram;
+                            logoEl.style.objectFit = 'contain';
+                        }
+                    };
+                }
+
+                setText('previewStudioName', studioDisplayName, 'PicFlow Studio');
                 setText('previewNumber', values.contractNumber, 'Chưa cấp');
                 setText('previewContractDate', formatDate(values.contractDate), 'Chưa xác định');
-                setText('previewDateText', formatDate(values.contractDate), 'Chưa xác định');
-                setText('previewStudioNameParty', values.studioName, 'PicflowPro Studio');
+                setText('previewDateText', formatVietnameseDateLine(values.contractDate), 'Ngày ... tháng ... năm ...');
+                setText('previewStudioNameParty', studioDisplayName, 'PicFlow Studio');
                 setText('previewStudioAddressParty', values.studioAddress, 'Chưa cập nhật');
                 setText('previewStudioPhoneParty', values.studioPhone, 'Chưa cập nhật');
                 setText('previewClientName', values.clientName, 'Chưa nhập');
@@ -1124,7 +1477,10 @@
                 setText('previewShootDate', shootDateDisplay, 'Chưa xác định');
                 setText('previewShootLocation', values.shootLocation, 'Chưa nhập');
                 setText('previewDeliverables', values.deliverables, 'Theo nội dung hai bên thống nhất.');
-                setText('previewWeddingAddon', values.weddingAddon, 'Không có gói bổ sung thêm ngày cưới hoặc sự kiện khác.');
+                const addonText = (values.weddingAddon || '').trim();
+                const addonRow = byId('previewWeddingAddonRow');
+                if (addonRow) addonRow.hidden = !addonText;
+                setText('previewWeddingAddon', addonText, '');
                 setText('previewTotal', formatMoney(total), '');
                 setText('previewDeposit', formatMoney(deposit), '');
                 setText('previewBalance', formatMoney(Math.max(0, total - deposit)), '');
@@ -1133,86 +1489,269 @@
                 byId('summaryDepositValue').textContent = formatMoney(deposit);
                 byId('summaryBalanceValue').textContent = formatMoney(Math.max(0, total - deposit));
                 setText('previewPaymentTerms', values.paymentTerms, 'Theo thỏa thuận hai bên.');
-                setText('previewExtraTerms', values.extraTerms, 'Không có.');
-                setText('previewSignStudio', values.studioName, 'Đại diện Bên A');
+                const extraText = (values.extraTerms || '').trim();
+                const extraBox = byId('previewExtraTermsBox');
+                if (extraBox) extraBox.hidden = !extraText;
+                setText('previewExtraTerms', extraText, 'Không có.');
+                setText('previewSignStudio', studioDisplayName, 'Đại diện Bên A');
                 setText('previewSignClient', values.clientName, 'Khách hàng');
             }
+
             const exportDialog = byId('exportDialog');
+            const exportStatusEl = byId('exportDialogStatus');
+            let isExportingContract = false;
+
+            function setExportBusy(busy, message = '') {
+                isExportingContract = busy;
+                if (exportStatusEl) exportStatusEl.textContent = message;
+                exportDialog.querySelectorAll('[data-export-format], #closeExportDialogBtn').forEach(btn => {
+                    btn.disabled = busy;
+                });
+            }
             function openExportDialog() {
+                setExportBusy(false, '');
                 exportDialog.classList.add('is-open');
                 exportDialog.setAttribute('aria-hidden', 'false');
-                exportDialog.querySelector('button').focus();
+                exportDialog.querySelector('[data-export-format]')?.focus();
             }
             function closeExportDialog() {
+                if (isExportingContract) return;
                 exportDialog.classList.remove('is-open');
                 exportDialog.setAttribute('aria-hidden', 'true');
-                byId('downloadContract').focus();
+                byId('downloadContract')?.focus();
             }
+
+            function buildExportFilename(ext) {
+                const normalizePart = text => String(text || '')
+                    .normalize('NFD')
+                    .replace(/[\u0300-\u036f]/g, '')
+                    .replace(/đ/g, 'd')
+                    .replace(/Đ/g, 'D')
+                    .replace(/[^a-zA-Z0-9]+/g, '-')
+                    .replace(/^-+|-+$/g, '');
+                const code = normalizePart(byId('contractNumber')?.value || '');
+                const client = normalizePart(byId('clientName')?.value || '').slice(0, 36);
+                const parts = ['HopDong', code, client].filter(Boolean);
+                return `${parts.join('_') || 'hop-dong-studio'}.${ext}`;
+            }
+
+            async function rasterizeLogoForCanvas(imgEl) {
+                if (!imgEl || !imgEl.getAttribute('src')) return;
+                try {
+                    const src = imgEl.getAttribute('src');
+                    const loader = new Image();
+                    if (!src.startsWith('data:')) loader.crossOrigin = 'anonymous';
+                    await new Promise((resolve, reject) => {
+                        loader.onload = resolve;
+                        loader.onerror = reject;
+                        loader.src = src;
+                    });
+                    if (!loader.naturalWidth || !loader.naturalHeight) return;
+                    const size = 114;
+                    const canvas = document.createElement('canvas');
+                    canvas.width = size;
+                    canvas.height = size;
+                    const ctx = canvas.getContext('2d');
+                    const isCover = imgEl.style.objectFit === 'cover';
+                    const ratio = isCover
+                        ? Math.max(size / loader.naturalWidth, size / loader.naturalHeight)
+                        : Math.min(size / loader.naturalWidth, size / loader.naturalHeight);
+                    const drawW = loader.naturalWidth * ratio;
+                    const drawH = loader.naturalHeight * ratio;
+                    ctx.drawImage(loader, (size - drawW) / 2, (size - drawH) / 2, drawW, drawH);
+                    imgEl.removeAttribute('crossorigin');
+                    imgEl.src = canvas.toDataURL('image/png');
+                    if (imgEl.decode) await imgEl.decode().catch(() => {});
+                } catch {}
+            }
+
+            async function captureExportPage(pageEl) {
+                const rect = pageEl.getBoundingClientRect();
+                const width = Math.max(1, Math.round(rect.width));
+                const height = Math.max(1, Math.round(rect.height));
+                const safeScale = Math.min(2, 16384 / height, Math.sqrt(16777216 / (width * height)));
+                return window.html2canvas(pageEl, {
+                    backgroundColor: '#ffffff',
+                    scale: safeScale,
+                    useCORS: true,
+                    logging: false,
+                    scrollX: 0,
+                    scrollY: 0,
+                    width,
+                    height,
+                    windowWidth: 1280,
+                    windowHeight: Math.max(1123, height),
+                    onclone(docClone) {
+                        const clonedHost = docClone.querySelector('.contract-export-host');
+                        if (clonedHost) clonedHost.style.left = '0';
+                    }
+                });
+            }
+
+            function createA4PageShell(fixedA4) {
+                const page = document.createElement('article');
+                page.className = `contract contract-export-page ${fixedA4 ? 'is-fixed-a4' : 'is-png-flow'}`;
+                const body = document.createElement('div');
+                body.className = 'contract-export-body';
+                page.appendChild(body);
+                return { page, body };
+            }
+
+            function paginateContractIntoA4Pages(host, sourceClone) {
+                const A4_HEIGHT = 1123;
+                const PAD_TOP = 44;
+                const PAD_BOTTOM = 44;
+                const FOOTER_RESERVE = 30;
+                const maxBodyHeight = A4_HEIGHT - PAD_TOP - PAD_BOTTOM - FOOTER_RESERVE;
+
+                const blocks = Array.from(sourceClone.querySelectorAll(':scope > [data-pdf-block="1"]'))
+                    .filter(el => !el.hidden);
+
+                const pages = [];
+                let current = createA4PageShell(true);
+                host.appendChild(current.page);
+                pages.push(current);
+
+                for (const block of blocks) {
+                    current.body.appendChild(block);
+                    const overflowed = current.body.scrollHeight > maxBodyHeight + 2;
+                    if (overflowed && current.body.children.length > 1) {
+                        block.remove();
+                        current = createA4PageShell(true);
+                        host.appendChild(current.page);
+                        pages.push(current);
+                        current.body.appendChild(block);
+                    }
+                    if (current.body.scrollHeight > maxBodyHeight + 2) {
+                        current.page.classList.remove('is-fixed-a4');
+                        current.page.classList.add('is-png-flow');
+                    }
+                }
+
+                const contractNo = (byId('contractNumber')?.value || '').trim();
+                const studioTitle = (byId('studioName')?.value || '').trim() || studioProfileBrand.name || 'PicFlow Studio';
+                if (pages.length > 1) {
+                    pages.forEach(({ page }, index) => {
+                        const footer = document.createElement('div');
+                        footer.className = 'contract-export-page-footer';
+                        const left = document.createElement('span');
+                        left.textContent = contractNo ? `${studioTitle} · Hợp đồng số ${contractNo}` : studioTitle;
+                        const right = document.createElement('span');
+                        right.textContent = `Trang ${index + 1} / ${pages.length}`;
+                        footer.append(left, right);
+                        page.appendChild(footer);
+                    });
+                }
+                return pages.map(item => item.page);
+            }
+
             async function downloadContractFile(format) {
+                if (isExportingContract) return;
                 if (!form.checkValidity()) {
                     closeExportDialog();
-                    form.reportValidity();
+                    const firstInvalid = form.querySelector(':invalid');
+                    if (firstInvalid) {
+                        firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        setTimeout(() => {
+                            firstInvalid.focus({ preventScroll: true });
+                            form.reportValidity();
+                        }, 200);
+                    } else {
+                        form.reportValidity();
+                    }
                     return;
                 }
                 updatePreview();
+
+                if (format === 'print') {
+                    closeExportDialog();
+                    setTimeout(() => window.print(), 80);
+                    return;
+                }
+
                 if (!window.html2canvas) {
                     window.alert('Thư viện xuất ảnh chưa sẵn sàng. Hãy thử lại sau vài giây.');
                     return;
                 }
-                const source = byId('contractPreview');
+                if (format === 'pdf' && !window.jspdf?.jsPDF) {
+                    window.alert('Thư viện xuất PDF chưa sẵn sàng. Hãy thử lại sau vài giây.');
+                    return;
+                }
+
+                setExportBusy(true, format === 'pdf' ? 'Đang dàn trang A4 và tạo file PDF...' : 'Đang kết xuất ảnh hợp đồng chất lượng cao...');
+                const host = document.createElement('div');
+                host.className = 'contract-export-host';
+                host.setAttribute('aria-hidden', 'true');
+                document.body.appendChild(host);
+
                 try {
-                    const canvas = await window.html2canvas(source, {
-                        backgroundColor: '#ffffff',
-                        scale: 2,
-                        useCORS: true,
-                        scrollX: 0,
-                        scrollY: 0
-                    });
+                    if (document.fonts?.ready) {
+                        await document.fonts.ready;
+                    }
+                    const sourceClone = byId('contractPreview').cloneNode(true);
+                    sourceClone.removeAttribute('id');
+                    sourceClone.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+                    await rasterizeLogoForCanvas(sourceClone.querySelector('.contract-studio-logo'));
+
                     if (format === 'pdf') {
-                        if (!window.jspdf || !window.jspdf.jsPDF) {
-                            window.alert('Thư viện xuất PDF chưa sẵn sàng. Hãy thử lại sau vài giây.');
-                            return;
-                        }
+                        const pageEls = paginateContractIntoA4Pages(host, sourceClone);
                         const { jsPDF } = window.jspdf;
                         const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
                         const pageWidth = pdf.internal.pageSize.getWidth();
                         const pageHeight = pdf.internal.pageSize.getHeight();
-                        const margin = 12;
-                        const usableWidth = pageWidth - margin * 2;
-                        const usableHeight = pageHeight - margin * 2;
-                        const scale = usableWidth / canvas.width;
-                        const pageSliceHeightPx = Math.max(1, Math.round((usableHeight / scale)));
-                        let offsetY = 0;
-                        let pageIndex = 0;
-                        while (offsetY < canvas.height) {
-                            const remaining = canvas.height - offsetY;
-                            const sliceHeight = Math.min(pageSliceHeightPx, remaining);
-                            const pageCanvas = document.createElement('canvas');
-                            pageCanvas.width = canvas.width;
-                            pageCanvas.height = sliceHeight;
-                            const context = pageCanvas.getContext('2d');
-                            context.drawImage(canvas, 0, offsetY, canvas.width, sliceHeight, 0, 0, canvas.width, sliceHeight);
-                            const imageData = pageCanvas.toDataURL('image/png');
-                            const scaledHeight = (sliceHeight * usableWidth) / canvas.width;
-                            if (pageIndex > 0) pdf.addPage();
-                            pdf.addImage(imageData, 'PNG', margin, margin, usableWidth, scaledHeight, undefined, 'FAST');
-                            offsetY += sliceHeight;
-                            pageIndex += 1;
+
+                        let pdfPageCount = 0;
+                        for (let i = 0; i < pageEls.length; i += 1) {
+                            const canvas = await captureExportPage(pageEls[i]);
+                            const expectedPagePx = Math.round((canvas.width * pageHeight) / pageWidth);
+                            if (canvas.height <= expectedPagePx + 4) {
+                                const imgData = canvas.toDataURL('image/png');
+                                const drawH = Math.min(pageHeight, (canvas.height * pageWidth) / canvas.width);
+                                if (pdfPageCount > 0) pdf.addPage();
+                                pdf.addImage(imgData, 'PNG', 0, 0, pageWidth, drawH, undefined, 'FAST');
+                                pdfPageCount += 1;
+                            } else {
+                                let offsetY = 0;
+                                while (offsetY < canvas.height) {
+                                    const sliceH = Math.min(expectedPagePx, canvas.height - offsetY);
+                                    const sliceCanvas = document.createElement('canvas');
+                                    sliceCanvas.width = canvas.width;
+                                    sliceCanvas.height = sliceH;
+                                    const ctx = sliceCanvas.getContext('2d');
+                                    ctx.fillStyle = '#ffffff';
+                                    ctx.fillRect(0, 0, sliceCanvas.width, sliceCanvas.height);
+                                    ctx.drawImage(canvas, 0, offsetY, canvas.width, sliceH, 0, 0, canvas.width, sliceH);
+                                    const drawH = (sliceH * pageWidth) / canvas.width;
+                                    if (pdfPageCount > 0) pdf.addPage();
+                                    pdf.addImage(sliceCanvas.toDataURL('image/png'), 'PNG', 0, 0, pageWidth, drawH, undefined, 'FAST');
+                                    pdfPageCount += 1;
+                                    offsetY += sliceH;
+                                }
+                            }
                         }
-                        pdf.save('hop-dong-studio.pdf');
-                        closeExportDialog();
-                        return;
+                        pdf.save(buildExportFilename('pdf'));
+                    } else {
+                        const { page, body } = createA4PageShell(false);
+                        Array.from(sourceClone.children).forEach(child => {
+                            if (!child.hidden) body.appendChild(child);
+                        });
+                        host.appendChild(page);
+                        const canvas = await captureExportPage(page);
+                        const link = document.createElement('a');
+                        link.href = canvas.toDataURL('image/png');
+                        link.download = buildExportFilename('png');
+                        document.body.appendChild(link);
+                        link.click();
+                        link.remove();
                     }
-                    const link = document.createElement('a');
-                    link.href = canvas.toDataURL('image/png');
-                    link.download = 'hop-dong-studio.png';
-                    document.body.appendChild(link);
-                    link.click();
-                    link.remove();
+                    setExportBusy(false, '');
                     closeExportDialog();
                 } catch (error) {
                     console.error('Không thể xuất hợp đồng.', error);
-                    window.alert('Không thể tải file hợp đồng. Vui lòng thử lại.');
+                    setExportBusy(false, '');
+                    window.alert('Không thể tải file hợp đồng. Vui lòng thử lại hoặc dùng nút In trực tiếp.');
+                } finally {
+                    host.remove();
                 }
             }
             const today = new Date();
@@ -1242,9 +1781,9 @@
             form.addEventListener('input', updatePreview);
             form.addEventListener('change', updatePreview);
             form.addEventListener('reset', () => setTimeout(() => {
-                byId('studioName').value = 'PicflowPro Studio';
+                byId('studioName').value = studioProfileBrand.name || 'PicFlow Studio';
                 byId('studioAddress').value = '12 Nguyễn Huệ, Quận 1, TP.HCM';
-                byId('studioPhone').value = '0901 234 567';
+                byId('studioPhone').value = studioProfileBrand.phone || '0901 234 567';
                 byId('clientName').value = 'Nguyễn Văn A';
                 byId('clientPhone').value = '0987 654 321';
                 byId('clientEmail').value = 'khachhang@gmail.com';
@@ -1269,6 +1808,7 @@
             }, 0));
             applyServicePreset();
             byId('downloadContract').addEventListener('click', () => openExportDialog());
+            byId('closeExportDialogBtn')?.addEventListener('click', () => closeExportDialog());
             exportDialog.addEventListener('click', event => {
                 if (event.target === exportDialog) closeExportDialog();
             });
@@ -1308,6 +1848,7 @@
                     event.preventDefault();
                     await window.PhotoSelectDialog?.submitProfileForm?.(profileForm, updatedUser => {
                         dashboardUser = updatedUser;
+                        applyStudioProfileDefaults(updatedUser);
                     });
                     return;
                 }
