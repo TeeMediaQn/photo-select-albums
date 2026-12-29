@@ -153,7 +153,7 @@
                     brandLink.dataset.guestBrandBound = '1';
                     brandLink.addEventListener('click', (event) => {
                         const q = new URLSearchParams(window.location.search);
-                        const isShared = CONFIG.IS_SHARED_ALBUM || q.has('share') || q.has('a') || q.has('s');
+                        const isShared = CONFIG.IS_SHARED_ALBUM || q.has('share') || q.has('a') || q.has('s') || /^\/album\/[^/]+/i.test(window.location.pathname || '') || Boolean(window.__SHARED_ALBUM_BOOTSTRAP__);
                         if (!isShared) return;
                         event.preventDefault();
                         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -259,10 +259,16 @@
             const searchParams = new URLSearchParams(window.location.search);
             const slugParam = (searchParams.get('a') || searchParams.get('s') || '').trim();
             const shareParam = searchParams.get('share') || '';
+            const bootstrap = window.__SHARED_ALBUM_BOOTSTRAP__ && typeof window.__SHARED_ALBUM_BOOTSTRAP__ === 'object'
+                ? window.__SHARED_ALBUM_BOOTSTRAP__
+                : null;
             let payload = null;
             let unlockSeed = '';
 
-            if (slugParam) {
+            if (bootstrap && bootstrap.f) {
+                payload = bootstrap;
+                unlockSeed = `key:${String(bootstrap.p || bootstrap.f).slice(0, 32)}`;
+            } else if (slugParam) {
                 try {
                     const { ok, result } = await window.PhotoSelectAPI.callJson({
                         action: 'resolve_share_slug',
@@ -437,7 +443,7 @@
     await restoreUserSession();
 
     const requestedFolderId = urlParams.get('folder') || '';
-    const hasShareParam = urlParams.has('share') || urlParams.has('a') || urlParams.has('s');
+    const hasShareParam = urlParams.has('share') || urlParams.has('a') || urlParams.has('s') || /^\/album\/[^/]+/i.test(window.location.pathname || '') || Boolean(window.__SHARED_ALBUM_BOOTSTRAP__) || Boolean(window.__SHARED_ALBUM_INVALID__);
     const isGuestOrFolderMode = CONFIG.IS_SHARED_ALBUM || Boolean(requestedFolderId) || hasShareParam;
     const isLoggedIn = Boolean((window.__APP_USER__ || {}).id);
 
@@ -2274,8 +2280,9 @@
     const sp = new URLSearchParams(window.location.search);
     const shareToken = sp.get('share') || '';
     const shareSlug = sp.get('a') || sp.get('s') || '';
+    const shareKey = String(window.__SHARED_ALBUM_BOOTSTRAP__?.p || '').trim();
 
-    if (!shareToken && !shareSlug) return;
+    if (!shareToken && !shareSlug && !shareKey) return;
 
     try {
         const response = await fetch('photowedding/app.php', {
@@ -2289,7 +2296,8 @@
             body: JSON.stringify({
                 action: 'get_share_permission',
                 share_token: shareToken,
-                share_slug: shareSlug
+                share_slug: shareSlug,
+                share_key: shareKey
             })
         });
 

@@ -1,6 +1,6 @@
 import { jsonResponse } from '../_security.js';
 
-async function loadOwnerStudioBrand(db, ownerKey) {
+export async function loadOwnerStudioBrand(db, ownerKey) {
     const [kind, rawId] = String(ownerKey || '').split(':');
     const id = Number(rawId || 0);
     if (kind === 'studio' && id > 0) {

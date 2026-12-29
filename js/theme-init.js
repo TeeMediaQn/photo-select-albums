@@ -25,6 +25,7 @@
         if (window.location.protocol === 'file:') return;
         const path = String(window.location.pathname || '/').toLowerCase();
         if (/^\/(login|portfolio)(\.html)?$/i.test(path)) return;
+        if (/^\/album\/[^/]+/i.test(path)) return;
         const params = new URLSearchParams(window.location.search || '');
         if ((path === '/' || /^\/index(\.html)?$/i.test(path)) && (params.has('a') || params.has('share') || params.has('s'))) return;
 
@@ -94,7 +95,7 @@
                     document.body.classList.remove('studio-auth-pending');
                 }
 
-                const isSharedGuestLink = /[?&](share|a|s)=/.test(window.location.search);
+                const isSharedGuestLink = /[?&](share|a|s)=/.test(window.location.search) || /^\/album\/[^/]+/i.test(window.location.pathname || '') || Boolean(window.__SHARED_ALBUM_BOOTSTRAP__);
                 const brandEl = document.querySelector('header .brand, header .header-left');
                 if (!isSharedGuestLink && brandEl) {
                     const spanEl = brandEl.querySelector('span');

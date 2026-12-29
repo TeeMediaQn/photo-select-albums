@@ -525,7 +525,7 @@
     }
 
     const RESERVED_APP_ROUTES = new Set([
-        '', 'index', 'index.html', 'albums', 'albums.html', 'portfolio', 'portfolio.html',
+        '', 'index', 'index.html', 'album', 'albums', 'albums.html', 'portfolio', 'portfolio.html',
         'login', 'login.html', 'admin', 'admin.html', 'studio-contracts', 'studio-contracts.html',
         'contracts', 'studio-invoices', 'studio-invoices.html', 'invoices',
         'studio-photographers', 'studio-photographers.html', 'team',
@@ -753,6 +753,7 @@
         // Public routes that never require login
         if (/^\/login(\.html)?$/i.test(lowerPath)) return;
         if (/^\/portfolio(\.html)?$/i.test(lowerPath)) return;
+        if (/^\/album\/[^/]+/i.test(lowerPath)) return;
         if ((lowerPath === '/' || /^\/index(\.html)?$/i.test(lowerPath)) && (params.has('a') || params.has('share') || params.has('s'))) {
             return;
         }
@@ -2160,7 +2161,12 @@
                 return response;
             }
             case 'get_share_permission': {
-                const key = decodeBase64Url(payload.share_token)?.p;
+                const key = String(
+                    payload.share_key ||
+                    decodeBase64Url(payload.share_token)?.p ||
+                    global.__SHARED_ALBUM_BOOTSTRAP__?.p ||
+                    ''
+                ).trim();
                 if (key) return fetchWorkspaceJson(`/api/client/drive-album-permission?key=${encodeURIComponent(key)}`);
                 break;
             }
@@ -2194,11 +2200,11 @@
             'load_all_comments','load_comments','save_comment','get_notifications','mark_notification_read'];
         if (activityActions.includes(payload.action)) {
             const query = new URLSearchParams(global.location.search);
-            const share = decodeBase64Url(payload.share_token || query.get('share'));
+            const share = decodeBase64Url(payload.share_token || query.get('share')) || global.__SHARED_ALBUM_BOOTSTRAP__ || null;
             const stateFolder = payload.keys?.find(key => String(key).startsWith('photoSelectionsByAlbum:'));
             const folder = payload.folder_id || stateFolder?.slice('photoSelectionsByAlbum:'.length) || share?.f || '';
             return fetchWorkspaceJson('/api/client/drive-activity', {
-                ...payload, folder_id: folder, share_key: share?.p || '', studio_slug: workspaceSlug()
+                ...payload, folder_id: folder, share_key: payload.share_key || share?.p || '', studio_slug: workspaceSlug()
             });
         }
         if (payload.action === 'load_public_portfolio') {
@@ -2265,14 +2271,29 @@
             if (ownerStudio?.phone) share.ph = String(ownerStudio.phone).trim();
             if (ownerStudio?.slug) share.ss = String(ownerStudio.slug).trim();
             const code = String(payload.access_code || '').trim();
-            if (code) share.ch = await sha256Hex(code);
+            const codeHash = code ? await sha256Hex(code) : '';
+            if (codeHash) share.ch = codeHash;
             const token = `v1.${encodeBase64Url(share)}`;
+            const titleSlug = String(album.album_name || '')
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .replace(/đ/g, 'd')
+                .replace(/Đ/g, 'd')
+                .toLowerCase()
+                .replace(/[^a-z0-9]+/g, '-')
+                .replace(/^-+|-+$/g, '')
+                .slice(0, 56)
+                .replace(/-+$/, '') || 'album-anh';
+            const shortKey = String(album.share_key || '').trim().toLowerCase().slice(0, 10);
+            const cleanUrl = shortKey
+                ? `${global.location.origin}/album/${titleSlug}-${shortKey}${codeHash ? `?k=${encodeURIComponent(codeHash)}` : ''}`
+                : `${global.location.origin}/?share=${encodeURIComponent(token)}`;
             response.result = {
                 success: true,
                 token,
-                requires_code: Boolean(code),
+                requires_code: Boolean(codeHash),
                 studio: ownerStudio,
-                url: `${global.location.origin}/?share=${encodeURIComponent(token)}`
+                url: cleanUrl
             };
         }
         return response;
@@ -2990,7 +3011,7 @@
             }
 
             const shareSearch = new URLSearchParams(global.location.search);
-            const isSharedCustomerView = shareSearch.has('share') || shareSearch.has('a') || shareSearch.has('s') || Boolean(global.__SHARED_FOLDER_ID__);
+            const isSharedCustomerView = shareSearch.has('share') || shareSearch.has('a') || shareSearch.has('s') || /^\/album\/[^/]+/i.test(global.location.pathname || '') || Boolean(global.__SHARED_FOLDER_ID__) || Boolean(global.__SHARED_ALBUM_BOOTSTRAP__);
 
             const brandLogoEl = document.querySelector('header .brand-logo, header .header-logo');
             if (!isSharedCustomerView && brandLogoEl) {
