@@ -38,7 +38,7 @@ export async function onRequest(context) {
         'studio-photographers', 'studio-photographers.html', 'team',
         'studio-customers', 'studio-customers.html', 'customers',
         'studio-reports', 'studio-reports.html', 'reports',
-        '404', '404.html', 'api', 'css', 'js', 'photowedding'
+        '404', '404.html', 'album', 'og', 'api', 'css', 'js', 'photowedding'
     ]);
 
     if (reserved.has(slug)) {

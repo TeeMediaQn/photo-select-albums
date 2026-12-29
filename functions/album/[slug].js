@@ -32,6 +32,7 @@ async function handleAlbumRequest(context) {
     return renderSharedAlbumPage({
         request,
         env,
+        waitUntil: context.waitUntil,
         album,
         passcodeHash,
         canonicalUrl: canonical.toString(),

@@ -525,7 +525,7 @@
     }
 
     const RESERVED_APP_ROUTES = new Set([
-        '', 'index', 'index.html', 'album', 'albums', 'albums.html', 'portfolio', 'portfolio.html',
+        '', 'index', 'index.html', 'album', 'og', 'albums', 'albums.html', 'portfolio', 'portfolio.html',
         'login', 'login.html', 'admin', 'admin.html', 'studio-contracts', 'studio-contracts.html',
         'contracts', 'studio-invoices', 'studio-invoices.html', 'invoices',
         'studio-photographers', 'studio-photographers.html', 'team',

@@ -1,4 +1,5 @@
 import { loadOwnerStudioBrand } from './client/drive-album-permission.js';
+import { serveOgImageByKey } from './og-image.js';
 
 export function escapeHtml(value) {
     return String(value ?? '')
@@ -90,9 +91,16 @@ export async function fetchIndexHtmlAsset(env, origin) {
     return null;
 }
 
+function stripNoCacheMetaTags(html) {
+    return html
+        .replace(/<!--\s*CHỐNG CACHE TOÀN TRANG\s*-->\s*/gi, '')
+        .replace(/<meta\s+http-equiv="(?:Cache-Control|Pragma|Expires)"[^>]*>\s*/gi, '');
+}
+
 export async function renderSharedAlbumPage({
     request,
     env,
+    waitUntil,
     album = null,
     passcodeHash = '',
     canonicalUrl = '',
@@ -105,9 +113,9 @@ export async function renderSharedAlbumPage({
         return new Response('Not Found', { status: 404 });
     }
 
-    let html = htmlSource;
+    let html = stripNoCacheMetaTags(htmlSource);
     if (includeBaseTag && !/<base\b/i.test(html)) {
-        html = html.replace(/<head([^>]*)>/i, '<head$1>\n    <base href="/">');
+        html = html.replace(/<meta\s+charset="[^"]*"[^>]*>/i, match => `${match}\n    <base href="/">`);
     }
 
     if (invalid || !album) {
@@ -115,7 +123,6 @@ export async function renderSharedAlbumPage({
             '<title>Liên kết album không hợp lệ — PicFlow Pro</title>',
             '<meta property="og:title" content="Liên kết album không hợp lệ">',
             '<meta property="og:description" content="Đường dẫn chia sẻ album này không còn tồn tại hoặc đã hết hạn.">',
-            '<meta name="robots" content="noindex,nofollow">',
             '<script>window.__SHARED_ALBUM_INVALID__ = true;</script>'
         ].join('\n    ');
         html = html.replace(/<title>[\s\S]*?<\/title>/i, () => invalidMeta);
@@ -141,16 +148,29 @@ export async function renderSharedAlbumPage({
         ? `Album ảnh trực tuyến từ ${studioName} · Xem, chọn ảnh yêu thích và tải ảnh chất lượng gốc.`
         : `Album ảnh trực tuyến từ ${studioName} · Mời bạn xem và chọn những khoảnh khắc yêu thích.`;
 
-    const ogImageUrl = new URL('/api/og-image', url.origin);
-    ogImageUrl.searchParams.set('key', album.share_key);
-    if (cleanPasscode) ogImageUrl.searchParams.set('p', '1');
+    const ogImagePath = `/og/${album.share_key}${cleanPasscode ? '-p' : ''}.jpg`;
+    const ogImageUrl = new URL(ogImagePath, url.origin).toString();
+
+    // Pre-warm the OG image in Edge Cache so Zalo/Facebook receives an instant HIT with Content-Length
+    if (typeof waitUntil === 'function') {
+        waitUntil(
+            serveOgImageByKey({
+                request: new Request(ogImageUrl, { method: 'GET' }),
+                env,
+                waitUntil,
+                shareKey: album.share_key,
+                isProtected: Boolean(cleanPasscode),
+                cacheUrl: ogImageUrl
+            }).catch(() => {})
+        );
+    }
 
     const safeCanonical = canonicalUrl || url.toString();
     const escTitle = escapeHtml(fullTitle);
     const escStudio = escapeHtml(studioName);
     const escDesc = escapeHtml(description);
     const escUrl = escapeHtml(safeCanonical);
-    const escImg = escapeHtml(ogImageUrl.toString());
+    const escImg = escapeHtml(ogImageUrl);
 
     const bootstrapPayload = {
         f: String(album.folder_id),
@@ -167,6 +187,9 @@ export async function renderSharedAlbumPage({
     const metaBlock = [
         `<title>${escTitle}</title>`,
         `<link rel="canonical" href="${escUrl}">`,
+        `<meta itemprop="name" content="${escTitle}">`,
+        `<meta itemprop="description" content="${escDesc}">`,
+        `<meta itemprop="image" content="${escImg}">`,
         `<meta property="og:type" content="website">`,
         `<meta property="og:locale" content="vi_VN">`,
         `<meta property="og:site_name" content="${escStudio}">`,
@@ -175,6 +198,7 @@ export async function renderSharedAlbumPage({
         `<meta property="og:description" content="${escDesc}">`,
         `<meta property="og:image" content="${escImg}">`,
         `<meta property="og:image:secure_url" content="${escImg}">`,
+        `<meta property="og:image:type" content="image/jpeg">`,
         `<meta property="og:image:width" content="1200">`,
         `<meta property="og:image:height" content="630">`,
         `<meta property="og:image:alt" content="${escTitle}">`,
@@ -182,7 +206,6 @@ export async function renderSharedAlbumPage({
         `<meta name="twitter:title" content="${escTitle}">`,
         `<meta name="twitter:description" content="${escDesc}">`,
         `<meta name="twitter:image" content="${escImg}">`,
-        `<meta name="robots" content="noindex,nofollow">`,
         `<script>window.__SHARED_ALBUM_BOOTSTRAP__ = ${safeJsonForScript(bootstrapPayload)};</script>`
     ].join('\n    ');
 

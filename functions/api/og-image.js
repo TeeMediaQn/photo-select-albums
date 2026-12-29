@@ -62,12 +62,15 @@ async function fetchDriveCoverImage(file) {
                 redirect: 'follow',
                 headers: {
                     'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
-                    'Accept': 'image/jpeg,image/png,image/webp,image/*;q=0.8'
+                    'Accept': 'image/jpeg,image/png,image/*;q=0.8'
                 }
             });
             const ct = (res.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
             if (res.ok && IMAGE_MIME_ALLOWED.has(ct)) {
-                return { body: res.body, contentType: ct === 'image/jpg' ? 'image/jpeg' : ct };
+                const bytes = new Uint8Array(await res.arrayBuffer());
+                if (bytes.byteLength > 200) {
+                    return { bytes, contentType: ct === 'image/jpg' ? 'image/jpeg' : ct };
+                }
             }
         } catch {}
     }
@@ -86,7 +89,7 @@ function decodeDataUrlImage(dataUrl) {
         for (let i = 0; i < binary.length; i += 1) {
             bytes[i] = binary.charCodeAt(i);
         }
-        return { body: bytes, contentType: mime };
+        return { bytes, contentType: mime };
     } catch {
         return null;
     }
@@ -107,7 +110,10 @@ async function resolveStudioLogoImage(logo, origin) {
             const res = await fetch(target.toString(), { redirect: 'follow' });
             const ct = (res.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
             if (res.ok && IMAGE_MIME_ALLOWED.has(ct)) {
-                return { body: res.body, contentType: ct === 'image/jpg' ? 'image/jpeg' : ct };
+                const bytes = new Uint8Array(await res.arrayBuffer());
+                if (bytes.byteLength > 100) {
+                    return { bytes, contentType: ct === 'image/jpg' ? 'image/jpeg' : ct };
+                }
             }
         } catch {}
     }
@@ -118,7 +124,10 @@ async function fetchDefaultBrandFallback(env, origin) {
     try {
         const res = await env.ASSETS.fetch(new Request(new URL('/photowedding/logo/photo-select-logo-mark.png', origin).toString()));
         if (res.ok) {
-            return { body: res.body, contentType: 'image/png' };
+            const bytes = new Uint8Array(await res.arrayBuffer());
+            if (bytes.byteLength > 100) {
+                return { bytes, contentType: 'image/png' };
+            }
         }
     } catch {}
     return null;
@@ -127,21 +136,20 @@ async function fetchDefaultBrandFallback(env, origin) {
 function buildImageResponse(payload, isHead) {
     const headers = {
         'Content-Type': payload.contentType,
+        'Content-Length': String(payload.bytes.byteLength),
         'Cache-Control': 'public, max-age=3600, s-maxage=86400',
         'Access-Control-Allow-Origin': '*',
         'X-Content-Type-Options': 'nosniff'
     };
-    return new Response(isHead ? null : payload.body, { status: 200, headers });
+    return new Response(isHead ? null : payload.bytes, { status: 200, headers });
 }
 
-async function handleOgImage(context) {
-    const { request, env } = context;
-    const url = new URL(request.url);
+export async function serveOgImageByKey({ request, env, waitUntil, shareKey, isProtected, cacheUrl }) {
+    const url = new URL(cacheUrl || request.url);
     const isHead = request.method === 'HEAD';
-    const shareKey = (url.searchParams.get('key') || '').trim().toLowerCase();
-    const isProtected = url.searchParams.get('p') === '1';
+    const cleanKey = String(shareKey || '').trim().toLowerCase();
 
-    if (!/^[a-f0-9]{32}$/.test(shareKey) || !env.DB) {
+    if (!/^[a-f0-9]{32}$/.test(cleanKey) || !env.DB) {
         const fallback = await fetchDefaultBrandFallback(env, url.origin);
         if (fallback) return buildImageResponse(fallback, isHead);
         return new Response('Not Found', { status: 404 });
@@ -156,7 +164,7 @@ async function handleOgImage(context) {
 
     const album = await env.DB.prepare(
         'SELECT folder_id, owner_key FROM drive_albums WHERE share_key = ? AND deleted_at IS NULL'
-    ).bind(shareKey).first().catch(() => null);
+    ).bind(cleanKey).first().catch(() => null);
 
     let imagePayload = null;
     if (album && !isProtected) {
@@ -182,16 +190,30 @@ async function handleOgImage(context) {
     }
 
     const response = buildImageResponse(imagePayload, isHead);
-    if (cache && !isHead && typeof context.waitUntil === 'function') {
-        context.waitUntil(cache.put(cacheKey, response.clone()).catch(() => {}));
+    if (cache && !isHead) {
+        const putPromise = cache.put(cacheKey, response.clone()).catch(() => {});
+        if (typeof waitUntil === 'function') waitUntil(putPromise);
+        else await putPromise;
     }
     return response;
 }
 
+async function handleApiOgImage(context) {
+    const url = new URL(context.request.url);
+    return serveOgImageByKey({
+        request: context.request,
+        env: context.env,
+        waitUntil: context.waitUntil,
+        shareKey: url.searchParams.get('key') || '',
+        isProtected: url.searchParams.get('p') === '1',
+        cacheUrl: url.toString()
+    });
+}
+
 export async function onRequestGet(context) {
-    return handleOgImage(context);
+    return handleApiOgImage(context);
 }
 
 export async function onRequestHead(context) {
-    return handleOgImage(context);
+    return handleApiOgImage(context);
 }

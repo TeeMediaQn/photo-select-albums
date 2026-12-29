@@ -3,7 +3,8 @@ import {
     renderSharedAlbumPage
 } from './api/_share-og.js';
 
-export async function onRequest({ request, env }) {
+export async function onRequest(context) {
+    const { request, env, waitUntil } = context;
     const url = new URL(request.url);
     const token = url.searchParams.get('share') || '';
 
@@ -29,6 +30,7 @@ export async function onRequest({ request, env }) {
     return renderSharedAlbumPage({
         request,
         env,
+        waitUntil,
         album,
         passcodeHash: String(decoded?.ch || '').trim(),
         canonicalUrl: url.toString(),

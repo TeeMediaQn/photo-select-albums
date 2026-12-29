@@ -1,5 +1,7 @@
 User-agent: *
 Allow: /
+Allow: /album/
+Allow: /og/
 Disallow: /api/
 Disallow: /admin
 Disallow: /studio-

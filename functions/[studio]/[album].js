@@ -5,7 +5,7 @@ export async function onRequest(context) {
     const studio = String(context.params.studio || '').toLowerCase();
     const sub = String(context.params.album || '').toLowerCase().replace(/\.html$/, '');
 
-    const reserved = new Set(['admin', 'album', 'api', 'css', 'js', 'photowedding']);
+    const reserved = new Set(['admin', 'album', 'og', 'api', 'css', 'js', 'photowedding']);
     if (reserved.has(studio)) {
         return env.ASSETS.fetch(request);
     }
