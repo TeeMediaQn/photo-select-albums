@@ -91,6 +91,49 @@ export async function fetchIndexHtmlAsset(env, origin) {
     return null;
 }
 
+const SOCIAL_BOT_RE = /(zalo|facebookexternalhit|facebot|twitterbot|telegrambot|discordbot|whatsapp|slackbot|linkedinbot|viber|line\/|kakaotalk|skypeuripreview|applebot|pinterest|embedly|quora link preview|outbrain|vkshare)/i;
+
+function isSocialPreviewBot(request) {
+    const ua = request.headers.get('User-Agent') || '';
+    return SOCIAL_BOT_RE.test(ua);
+}
+
+function buildLightweightBotHtml({ escTitle, escStudio, escDesc, escUrl, escImg }) {
+    return `<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>${escTitle}</title>
+    <meta name="description" content="${escDesc}">
+    <link rel="canonical" href="${escUrl}">
+    <meta itemprop="name" content="${escTitle}">
+    <meta itemprop="description" content="${escDesc}">
+    <meta itemprop="image" content="${escImg}">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="vi_VN">
+    <meta property="og:site_name" content="${escStudio}">
+    <meta property="og:url" content="${escUrl}">
+    <meta property="og:title" content="${escTitle}">
+    <meta property="og:description" content="${escDesc}">
+    <meta property="og:image" content="${escImg}">
+    <meta property="og:image:secure_url" content="${escImg}">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="${escTitle}">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="${escTitle}">
+    <meta name="twitter:description" content="${escDesc}">
+    <meta name="twitter:image" content="${escImg}">
+</head>
+<body>
+    <h1>${escTitle}</h1>
+    <p>${escDesc}</p>
+    <img src="${escImg}" alt="${escTitle}" width="1200" height="630">
+</body>
+</html>`;
+}
+
 function stripNoCacheMetaTags(html) {
     return html
         .replace(/<!--\s*CHỐNG CACHE TOÀN TRANG\s*-->\s*/gi, '')
@@ -171,6 +214,20 @@ export async function renderSharedAlbumPage({
     const escDesc = escapeHtml(description);
     const escUrl = escapeHtml(safeCanonical);
     const escImg = escapeHtml(ogImageUrl);
+
+    if (isSocialPreviewBot(request)) {
+        const botHtml = buildLightweightBotHtml({ escTitle, escStudio, escDesc, escUrl, escImg });
+        const botBytes = new TextEncoder().encode(botHtml);
+        return new Response(request.method === 'HEAD' ? null : botBytes, {
+            status: 200,
+            headers: {
+                'Content-Type': 'text/html; charset=utf-8',
+                'Content-Length': String(botBytes.byteLength),
+                'Cache-Control': 'public, max-age=300, s-maxage=600',
+                'Vary': 'User-Agent'
+            }
+        });
+    }
 
     const bootstrapPayload = {
         f: String(album.folder_id),
